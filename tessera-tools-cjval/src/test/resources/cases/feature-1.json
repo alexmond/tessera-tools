@@ -1,0 +1,34 @@
+{
+          "type": "CityJSON",
+          "version": "2.0",
+          "CityObjects": {},
+          "vertices": [],
+          "transform": {
+            "scale": [
+              0.001,
+              0.001,
+              0.001
+            ],
+            "translate": [
+              -1.0,
+              -1.0,
+              0.0
+            ]
+          },
+          "metadata": {
+            "geographicalExtent": [
+              -1.0,
+              -1.0,
+              0.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "extensions": {
+            "Generic": {
+              "url": "https://cityjson.org/extensions/download/v20/generic.ext.json",
+              "version": "1.0"
+            }
+          }
+        }

@@ -3,22 +3,22 @@ package org.alexmond.tesseratools.spring;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Binds {@code tessera-tools.*} properties.
+ * Binds {@code tessera.tools.*} properties.
  */
-@ConfigurationProperties(prefix = "tessera-tools")
+@ConfigurationProperties(prefix = "tessera.tools")
 public class TesseraToolsProperties {
 
 	/**
-	 * Greeting used by the auto-configured Greeter.
+	 * When true, {@link Cjval#accepts} rejects a report that has warnings.
 	 */
-	private String greeting = "Hello";
+	private boolean failOnWarning;
 
-	public String getGreeting() {
-		return this.greeting;
+	public boolean isFailOnWarning() {
+		return this.failOnWarning;
 	}
 
-	public void setGreeting(String greeting) {
-		this.greeting = greeting;
+	public void setFailOnWarning(boolean failOnWarning) {
+		this.failOnWarning = failOnWarning;
 	}
 
 }

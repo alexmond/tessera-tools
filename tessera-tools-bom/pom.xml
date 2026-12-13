@@ -20,7 +20,7 @@
         <dependencies>
             <dependency>
                 <groupId>org.alexmond</groupId>
-                <artifactId>tessera-tools-core</artifactId>
+                <artifactId>tessera-tools-cjval</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

@@ -13,12 +13,12 @@
 
     <artifactId>tessera-tools-spring-boot-starter</artifactId>
     <name>tessera-tools-spring-boot-starter</name>
-    <description>Spring Boot auto-configuration for tessera-tools-core.</description>
+    <description>Spring Boot auto-configuration for tessera-tools-cjval.</description>
 
     <dependencies>
         <dependency>
             <groupId>org.alexmond</groupId>
-            <artifactId>tessera-tools-core</artifactId>
+            <artifactId>tessera-tools-cjval</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

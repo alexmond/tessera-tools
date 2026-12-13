@@ -2,4 +2,4 @@
 
 == 0.1.0 (unreleased)
 
-* *New:* initial version, seeded from java-seedproject.
+* *New:* Java port of cjval 0.10.0 as `tessera-tools-cjval`, plus a Spring Boot starter.

@@ -2,31 +2,46 @@
 :toc: macro
 :icons: font
 
-image:https://img.shields.io/maven-central/v/org.alexmond/tessera-tools-core.svg[Maven Central,link=https://central.sonatype.com/artifact/org.alexmond/tessera-tools-core]
+image:https://img.shields.io/maven-central/v/org.alexmond/tessera-tools-cjval.svg[Maven Central,link=https://central.sonatype.com/artifact/org.alexmond/tessera-tools-cjval]
 image:https://img.shields.io/badge/license-Apache--2.0-blue.svg[License,link=https://www.apache.org/licenses/LICENSE-2.0]
 image:https://github.com/alexmond/tessera-tools/actions/workflows/maven.yml/badge.svg[Build,link=https://github.com/alexmond/tessera-tools/actions/workflows/maven.yml]
 image:https://img.shields.io/badge/Java-21%2B-blue.svg[Java 21+]
 
-TODO: one-paragraph pitch. What it is, and what it is not.
+A Java port of https://github.com/cityjson/cjval[cjval] 0.10.0.
+It checks one CityJSON file: JSON syntax, the CityJSON schema (1.0, 1.1 and 2.0), extension schemas you supply, and the structural checks cjval runs (parents and children, vertex indexes, semantics, textures, materials).
+The same three warnings are reported and do not make the file invalid.
+
+`tessera-tools-cjval` has no Spring.
+`tessera-tools-spring-boot-starter` is a thin auto-configuration around it.
+The command-line tool is not in this version.
+The behaviour follows cjval 0.10.0. The artifact version is this project's own version.
 
 toc::[]
 
-== Why tessera-tools
-
-* TODO: the two or three reasons to pick this over the alternatives.
-
 == Get started
+
+The library:
 
 [source,xml]
 ----
 <dependency>
     <groupId>org.alexmond</groupId>
-    <artifactId>tessera-tools-spring-boot-starter</artifactId>
+    <artifactId>tessera-tools-cjval</artifactId>
     <version>0.1.0</version>
 </dependency>
 ----
 
-TODO: the smallest working configuration or code sample.
+[source,java]
+----
+CjValidator validator = CjValidator.fromString(json);
+boolean ok = validator.isValid();
+CjReport report = validator.getReport("city.json");
+----
+
+Pass an extension with `validator.addExtension(extensionJson)` before `validate()`.
+
+The Spring Boot starter binds `tessera.tools.fail-on-warning` (default `false`).
+When that flag is true, `Cjval.accepts` rejects a valid file that has warnings.
 
 == Documentation
 
@@ -35,3 +50,4 @@ Full docs live under `docs/` (Antora). See link:CONTRIBUTING.adoc[CONTRIBUTING] 
 == License
 
 Apache License 2.0. See link:LICENSE[LICENSE].
+The port includes the MIT copyright notice for cjval. See link:NOTICE[NOTICE].

@@ -1,14 +1,21 @@
 = Getting started
 
-Add the Spring Boot starter:
+The library:
 
 [source,xml]
 ----
 <dependency>
     <groupId>org.alexmond</groupId>
-    <artifactId>tessera-tools-spring-boot-starter</artifactId>
+    <artifactId>tessera-tools-cjval</artifactId>
     <version>0.1.0</version>
 </dependency>
 ----
 
-Configure it under the `tessera-tools.*` properties.
+[source,java]
+----
+CjValidator validator = CjValidator.fromString(json);
+boolean ok = validator.isValid();
+----
+
+The Spring Boot starter binds `tessera.tools.fail-on-warning` (default `false`).
+When that flag is true, a valid file with warnings is rejected.

@@ -1,6 +1,6 @@
 package org.alexmond.tesseratools.sample;
 
-import org.alexmond.tesseratools.Greeter;
+import org.alexmond.tesseratools.spring.Cjval;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,11 +12,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SampleApplicationTest {
 
 	@Autowired
-	Greeter greeter;
+	Cjval cjval;
 
 	@Test
-	void starterWiresGreeter() {
-		assertThat(this.greeter.greet("tessera-tools")).isEqualTo("Hello, tessera-tools!");
+	void starterWiresCjval() {
+		assertThat(this.cjval.validate(SampleApplication.MINIMAL).isValid()).isTrue();
+		assertThat(this.cjval.accepts(this.cjval.validate(SampleApplication.MINIMAL))).isTrue();
 	}
 
 }

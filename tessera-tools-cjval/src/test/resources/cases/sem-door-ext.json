@@ -1,0 +1,36 @@
+{
+        "type": "CityJSONExtension",
+        "name": "MyExtension",
+        "uri": "",
+        "version": "1.0",
+        "versionCityJSON": "2.0",
+        "description": "",
+        "extraRootProperties": {},
+        "extraAttributes": {},
+        "extraSemanticSurfaces": {
+          "+Door": {
+            "allOf": [
+              {
+                "$ref": "geomprimitives.schema.json#/Semantics"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "+Door"
+                    ]
+                  },
+                  "colour": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "type", "colour"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "extraCityObjects": {}
+      }

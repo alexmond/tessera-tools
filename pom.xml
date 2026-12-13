@@ -10,7 +10,7 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>tessera-tools-parent</name>
-    <description>TODO describe this project. Seeded structure: parent POM, BOM, Spring-free core, Spring Boot starter and sample.</description>
+    <description>Tessera tools: a CityJSON validator (cjval) as a Java library, plus a Spring Boot starter.</description>
     <url>https://github.com/alexmond/tessera-tools</url>
 
     <parent>
@@ -48,7 +48,7 @@
 
     <modules>
         <module>tessera-tools-bom</module>
-        <module>tessera-tools-core</module>
+        <module>tessera-tools-cjval</module>
         <module>tessera-tools-spring-boot-starter</module>
     </modules>
 
@@ -63,13 +63,15 @@
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <spring-javaformat.version>0.0.47</spring-javaformat.version>
         <checkstyle.version>9.3</checkstyle.version>
+        <jackson-bom.version>3.1.8</jackson-bom.version>
+        <json-schema-validator.version>3.0.9</json-schema-validator.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId>org.alexmond</groupId>
-                <artifactId>tessera-tools-core</artifactId>
+                <artifactId>tessera-tools-cjval</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

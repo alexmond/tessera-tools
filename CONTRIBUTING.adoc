@@ -18,10 +18,10 @@ cd tessera-tools
 
 [source,shell]
 ----
-./mvnw verify -Pdefault                                   # build + test + all quality gates (CI command)
-./mvnw -pl tessera-tools-core test                                 # test one module
-./mvnw -pl tessera-tools-core test -Dtest=GreeterTest#greetsByName # a single test method
-./mvnw spring-javaformat:apply                            # auto-fix formatting
+./mvnw verify -Pdefault                                          # build + test + all quality gates (CI command)
+./mvnw -pl tessera-tools-cjval test                             # test one module
+./mvnw -pl tessera-tools-cjval test -Dtest=TextureTest#validMultisolid
+./mvnw spring-javaformat:apply                                  # auto-fix formatting
 ----
 
 == Quality gates
@@ -39,7 +39,7 @@ Running `spring-javaformat:apply` before committing avoids the most common red b
 
 . Create a focused branch: `feature/<short-name>` or `bugfix/<issue>`.
 . One logical change per pull request. Update tests and docs with the code.
-. Write clear commit messages that reference the issue (for example `Fix null greeting #12`).
+. Write clear commit messages that reference the issue (for example `Fix texture ring check #12`).
 . Open the pull request against `main` and describe the change.
 
 == License

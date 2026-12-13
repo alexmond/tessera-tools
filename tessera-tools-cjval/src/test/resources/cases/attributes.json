@@ -1,0 +1,22 @@
+{
+            "type": "CityJSON",
+            "version": "2.0",
+            "CityObjects":
+            {
+                "LondonTower": { 
+                    "type": "Building",
+                    "attributes": {
+                      "size": 23232.1,
+                      "+building-type": "residential",
+                      "function": "something"
+                    },
+                    "geometry": []
+                }
+            },
+            "vertices": [],
+            "transform":
+            {
+                "scale": [0.001, 0.001, 0.001],
+                "translate": [ 0.0, 0.0, 0.0]
+            }
+        }
