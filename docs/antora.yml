@@ -1,0 +1,13 @@
+name: tessera-tools
+title: tessera-tools
+version: true
+start_page: ROOT:index.adoc
+asciidoc:
+  attributes:
+    api-core: https://javadoc.io/doc/org.alexmond/tessera-tools-core/latest
+    api-starter: https://javadoc.io/doc/org.alexmond/tessera-tools-spring-boot-starter/latest
+    toc: left
+    sectnums: ''
+    author: 'Alexander Mondshain'
+nav:
+  - modules/ROOT/nav.adoc

@@ -1,0 +1,47 @@
+= Contributing to tessera-tools
+:toc:
+
+Thanks for your interest in contributing. Bug fixes, documentation and tests are welcome.
+
+== Setting up
+
+[source,shell]
+----
+git clone https://github.com/alexmond/tessera-tools.git
+cd tessera-tools
+./mvnw verify -Pdefault
+----
+
+*Requirements:* Java 21+. The bundled Maven wrapper (`./mvnw`) is all you need.
+
+== Build and test
+
+[source,shell]
+----
+./mvnw verify -Pdefault                                   # build + test + all quality gates (CI command)
+./mvnw -pl tessera-tools-core test                                 # test one module
+./mvnw -pl tessera-tools-core test -Dtest=GreeterTest#greetsByName # a single test method
+./mvnw spring-javaformat:apply                            # auto-fix formatting
+----
+
+== Quality gates
+
+Every `verify` runs these and fails the build on any violation:
+
+* *spring-javaformat*: strict format check. Run `spring-javaformat:apply`; do not hand-format.
+* *Checkstyle*: `checkstyle.xml` and `checkstyle-suppressions.xml` at the repo root; includes tests.
+* *PMD*: `pmd-ruleset.xml` at the repo root; main sources only.
+* *JaCoCo*: line coverage must stay at or above 80%.
+
+Running `spring-javaformat:apply` before committing avoids the most common red build.
+
+== Submitting changes
+
+. Create a focused branch: `feature/<short-name>` or `bugfix/<issue>`.
+. One logical change per pull request. Update tests and docs with the code.
+. Write clear commit messages that reference the issue (for example `Fix null greeting #12`).
+. Open the pull request against `main` and describe the change.
+
+== License
+
+By contributing you agree your contributions are licensed under the project's link:LICENSE[Apache License 2.0].

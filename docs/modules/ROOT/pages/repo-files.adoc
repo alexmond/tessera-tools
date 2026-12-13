@@ -1,0 +1,54 @@
+= Repository files guide
+
+Every repo seeded from here carries the files below. "Sisters" counts how many of 11 sampled sister projects have the file (2026-11-25), so you can see which are universal and which are optional.
+
+[cols="2,1,1,4",options="header"]
+|===
+|File |Required |Sisters |Purpose
+|`LICENSE` |yes |11 |Apache 2.0 text, unmodified.
+|`docs/antora.yml`, `docs/modules/ROOT/` |yes |11 |Antora docs source; published to the alexmond.org hub.
+|`README.adoc` |yes |7 (+4 `.md`) |Pitch, badges, install snippet, link to docs.
+|`CHANGELOG.adoc` |yes |6 (+3 `.md`) |What changed per release.
+|`.editorconfig`, `.gitattributes` |yes |5, 6 |Editor and line-ending consistency.
+|`.github/dependabot.yml` |yes |4 |Weekly Maven and GitHub Actions bumps.
+|`SECURITY.md` |yes |3 |How to report a vulnerability, supported versions.
+|`CONTRIBUTING.adoc` |yes |2 |Build, test, quality gates, how to submit a change.
+|`CLAUDE.md` |yes |all with Claude |Guidance for Claude Code. Format: see the seed's CLAUDE.md.
+|`NOTICE`, `codecov.yml`, issue/PR templates |no |0-1 |Add only when needed.
+|===
+
+== README.adoc
+
+AsciiDoc, not Markdown. Order: title, badges (Maven Central, License, Build, Java version, optional Codecov), one-paragraph pitch, "Why", "Get started" with the dependency snippet, "Documentation", "License".
+
+IMPORTANT: the release workflow rewrites *every* `<version>...</version>` in `README.adoc` to the release version. Show only your own artifact's version in `<version>` tags. Write any other version as text or in a property, or the release will change it.
+
+== CHANGELOG.adoc
+
+Newest first. Headings are `== X.Y.Z (YYYY-MM-DD)`, and the top one is `== X.Y.Z (unreleased)` until release. One bullet per change, starting with a bold type and optional module:
+
+* `*New:*`, `*Fix (core):*`, `*Change:*`, `*Breaking:*`
+* Add the issue number at the end of the bullet: `(#96)`.
+* Explain the *why* in one or two sentences. The diff already shows the what.
+
+Release versions are numeric `MAJOR.MINOR.PATCH`, never `-RC1` or `-M1`.
+
+== SECURITY.md
+
+Markdown, because GitHub renders it in the Security tab. State the private reporting route, the response expectation, and the supported versions. Add a "Security model" section only if the library handles secrets or makes outbound calls.
+
+== CONTRIBUTING.adoc
+
+Setup, the build and single-test commands, the quality gates, branch and commit conventions, and the license line. Keep the commands identical to `CLAUDE.md`.
+
+== docs/ (Antora)
+
+`docs/antora.yml` holds the component name and attributes. `docs/modules/ROOT/nav.adoc` lists pages; each page lives under `pages/`. Minimum pages: `index`, `getting-started`, and this guide's counterpart for the project (architecture or configuration). Keep one source of truth: README pitch and `index.adoc` say the same thing.
+
+== .github/
+
+`workflows/maven.yml` (CI), `maven_release.yml` (manual release), `security-scan.yml`, and `dependabot.yml`. Do not add lab-specific steps (internal hosts, UniTrack, registries) to files that live in a public repo.
+
+== How this guide improves
+
+If a seeded project hits a missing or wrong file here, fix it here and add a Decisions & Learnings entry in the seed's `CLAUDE.md`.

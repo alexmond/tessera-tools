@@ -1,0 +1,14 @@
+= Getting started
+
+Add the Spring Boot starter:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.alexmond</groupId>
+    <artifactId>tessera-tools-spring-boot-starter</artifactId>
+    <version>0.1.0</version>
+</dependency>
+----
+
+Configure it under the `tessera-tools.*` properties.

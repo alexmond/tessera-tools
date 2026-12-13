@@ -1,0 +1,37 @@
+= tessera-tools
+:toc: macro
+:icons: font
+
+image:https://img.shields.io/maven-central/v/org.alexmond/tessera-tools-core.svg[Maven Central,link=https://central.sonatype.com/artifact/org.alexmond/tessera-tools-core]
+image:https://img.shields.io/badge/license-Apache--2.0-blue.svg[License,link=https://www.apache.org/licenses/LICENSE-2.0]
+image:https://github.com/alexmond/tessera-tools/actions/workflows/maven.yml/badge.svg[Build,link=https://github.com/alexmond/tessera-tools/actions/workflows/maven.yml]
+image:https://img.shields.io/badge/Java-21%2B-blue.svg[Java 21+]
+
+TODO: one-paragraph pitch. What it is, and what it is not.
+
+toc::[]
+
+== Why tessera-tools
+
+* TODO: the two or three reasons to pick this over the alternatives.
+
+== Get started
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.alexmond</groupId>
+    <artifactId>tessera-tools-spring-boot-starter</artifactId>
+    <version>0.1.0</version>
+</dependency>
+----
+
+TODO: the smallest working configuration or code sample.
+
+== Documentation
+
+Full docs live under `docs/` (Antora). See link:CONTRIBUTING.adoc[CONTRIBUTING] to build and contribute.
+
+== License
+
+Apache License 2.0. See link:LICENSE[LICENSE].
