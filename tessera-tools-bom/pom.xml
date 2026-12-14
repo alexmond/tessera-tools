@@ -35,6 +35,16 @@
             </dependency>
             <dependency>
                 <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-tessera</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-temporal</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
                 <artifactId>tessera-tools-geojson-cli</artifactId>
                 <version>${project.version}</version>
             </dependency>

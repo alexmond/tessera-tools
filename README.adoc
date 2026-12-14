@@ -15,6 +15,7 @@ The same three warnings are reported and do not make the file invalid.
 `tessera-tools-geojson` checks one GeoJSON document with NetworkNT against the geojson.org schema, then checks winding, polygon topology, bounding boxes, a `crs` member, antimeridian edges, and repeated positions. It uses Jackson 3.
 `tessera-tools-spring-boot-starter` is a thin auto-configuration around the CityJSON library.
 `tessera-tools-cjval-cli` and `tessera-tools-geojson-cli` are Spring Boot executables over those libraries.
+`tessera-tools-tessera` and `tessera-tools-temporal` are empty libraries for the schema 0.3.0 extensions `tessera` and `tessera_temporal`. They do not validate yet, and they do not vendor the 0.2.0 schemas.
 The behaviour follows cjval 0.10.0. The artifact version is this project's own version.
 
 toc::[]
