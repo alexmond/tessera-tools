@@ -19,3 +19,14 @@ boolean ok = validator.isValid();
 
 The Spring Boot starter binds `tessera.tools.fail-on-warning` (default `false`).
 When that flag is true, a valid file with warnings is rejected.
+
+== Executables
+
+[source,bash]
+----
+java -jar tessera-tools-cjval-cli-0.1.0-SNAPSHOT.jar city.json --report -e extension.json
+java -jar tessera-tools-geojson-cli-0.1.0-SNAPSHOT.jar city.geojson --report
+----
+
+Exit status is 0 when the file is valid, 1 when it is invalid, and 2 when the command cannot be run.
+Warnings do not change the status.

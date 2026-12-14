@@ -30,7 +30,15 @@ class CjValidatorReportTest {
 		assertThat(report.hasWarnings()).isFalse();
 		assertThat(report.getTimestamp()).contains("T");
 		assertThat(report.getChecks().getErrors()).containsKey("schema");
+		assertThat(report.getChecks().getErrors().get("schema").status()).isTrue();
 		assertThat(report.getChecks().getWarnings()).containsKey("duplicate_vertices");
+	}
+
+	@Test
+	void unrunCheckStaysNullInTheReport() {
+		CjReport report = CjValidator.fromString("{").getReport("broken.json");
+		assertThat(report.getChecks().getErrors().get("json_syntax").status()).isFalse();
+		assertThat(report.getChecks().getErrors().get("schema").status()).isNull();
 	}
 
 	@Test

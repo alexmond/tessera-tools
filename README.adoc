@@ -12,8 +12,9 @@ It checks one CityJSON file: JSON syntax, the CityJSON schema (1.0, 1.1 and 2.0)
 The same three warnings are reported and do not make the file invalid.
 
 `tessera-tools-cjval` has no Spring.
-`tessera-tools-spring-boot-starter` is a thin auto-configuration around it.
-The command-line tool is not in this version.
+`tessera-tools-geojson` checks one GeoJSON document with NetworkNT against the geojson.org schema, then checks winding, polygon topology, bounding boxes, a `crs` member, antimeridian edges, and repeated positions. It uses Jackson 3.
+`tessera-tools-spring-boot-starter` is a thin auto-configuration around the CityJSON library.
+`tessera-tools-cjval-cli` and `tessera-tools-geojson-cli` are Spring Boot executables over those libraries.
 The behaviour follows cjval 0.10.0. The artifact version is this project's own version.
 
 toc::[]
@@ -42,6 +43,17 @@ Pass an extension with `validator.addExtension(extensionJson)` before `validate(
 
 The Spring Boot starter binds `tessera.tools.fail-on-warning` (default `false`).
 When that flag is true, `Cjval.accepts` rejects a valid file that has warnings.
+
+The executables:
+
+[source,bash]
+----
+java -jar tessera-tools-cjval-cli/target/tessera-tools-cjval-cli-0.1.0-SNAPSHOT.jar city.json --report -e extension.json
+java -jar tessera-tools-geojson-cli/target/tessera-tools-geojson-cli-0.1.0-SNAPSHOT.jar city.geojson --report
+----
+
+Exit status is 0 when the file is valid, 1 when it is invalid, and 2 when the command cannot be run.
+Warnings do not change the status. CityJSONSeq and the cjval terminal UI are not in this version.
 
 == Documentation
 

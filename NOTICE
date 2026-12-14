@@ -30,3 +30,7 @@ SOFTWARE.
 The CityJSON schemas under tessera-tools-cjval/src/main/resources/cjval/schemas/
 are the schemas vendored by cjval 0.10.0 from https://www.cityjson.org/schemas
 (CityJSON 1.0.3, 1.1.3 and 2.0.2).
+
+The GeoJSON schema under tessera-tools-geojson/src/main/resources/geojson/GeoJSON.json
+is https://geojson.org/schema/GeoJSON.json.
+Polygon topology uses JTS (Eclipse Distribution License 1.0 and Eclipse Public License 2.0).

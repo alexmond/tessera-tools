@@ -61,6 +61,14 @@ public final class ValSummary {
 		return Boolean.FALSE.equals(this.valid);
 	}
 
+	/**
+	 * The raw result. Null when this check did not run.
+	 * @return true when it passed, false when it failed, null when it did not run
+	 */
+	public Boolean status() {
+		return this.valid;
+	}
+
 	public List<String> getErrors() {
 		return List.copyOf(this.errors);
 	}

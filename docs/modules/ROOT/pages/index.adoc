@@ -3,4 +3,9 @@
 A Java port of https://github.com/cityjson/cjval[cjval] 0.10.0.
 `tessera-tools-cjval` checks one CityJSON file the way cjval 0.10.0 does, and it has no Spring.
 `tessera-tools-spring-boot-starter` is a thin auto-configuration around that library.
-The command-line tool is not in this version.
+`tessera-tools-cjval-cli` and `tessera-tools-geojson-cli` are Spring Boot executables.
+The libraries they call have no Spring.
+
+`tessera-tools-geojson` checks one GeoJSON (RFC 7946) document.
+NetworkNT runs the geojson.org schema.
+The library then checks the geometry rules that schema cannot express.

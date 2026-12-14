@@ -10,7 +10,7 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>tessera-tools-parent</name>
-    <description>Tessera tools: a CityJSON validator (cjval) as a Java library, plus a Spring Boot starter.</description>
+    <description>Tessera tools: CityJSON and GeoJSON validators as Java libraries, Spring Boot executables, and a starter.</description>
     <url>https://github.com/alexmond/tessera-tools</url>
 
     <parent>
@@ -49,6 +49,9 @@
     <modules>
         <module>tessera-tools-bom</module>
         <module>tessera-tools-cjval</module>
+        <module>tessera-tools-geojson</module>
+        <module>tessera-tools-cjval-cli</module>
+        <module>tessera-tools-geojson-cli</module>
         <module>tessera-tools-spring-boot-starter</module>
     </modules>
 
@@ -65,6 +68,7 @@
         <checkstyle.version>9.3</checkstyle.version>
         <jackson-bom.version>3.1.8</jackson-bom.version>
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
+        <jts.version>1.20.0</jts.version>
     </properties>
 
     <dependencyManagement>
@@ -72,6 +76,21 @@
             <dependency>
                 <groupId>org.alexmond</groupId>
                 <artifactId>tessera-tools-cjval</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-geojson</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-cjval-cli</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-geojson-cli</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

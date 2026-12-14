@@ -3,3 +3,5 @@
 == 0.1.0 (unreleased)
 
 * *New:* Java port of cjval 0.10.0 as `tessera-tools-cjval`, plus a Spring Boot starter.
+* *New:* `tessera-tools-geojson`, a GeoJSON validator on Jackson 3 and NetworkNT.
+* *New:* `tessera-tools-cjval-cli` and `tessera-tools-geojson-cli`, Spring Boot executables. The libraries stay free of Spring.
