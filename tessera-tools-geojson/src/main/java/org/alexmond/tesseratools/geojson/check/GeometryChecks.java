@@ -1,6 +1,8 @@
 package org.alexmond.tesseratools.geojson.check;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.alexmond.tesseratools.geojson.GeoJsonIssue;
 
@@ -32,12 +34,14 @@ public final class GeometryChecks {
 		}
 		BboxCheck.check(node, path, issues);
 		if ("FeatureCollection".equals(type)) {
+			duplicateIds(node.get("features"), path + "/features", issues);
 			each(node.get("features"), path + "/features", issues);
 		}
 		else if ("Feature".equals(type)) {
 			visit(node.get("geometry"), path + "/geometry", issues);
 		}
 		else if ("GeometryCollection".equals(type)) {
+			nestedCollections(node.get("geometries"), path + "/geometries", issues);
 			each(node.get("geometries"), path + "/geometries", issues);
 		}
 		else {
@@ -54,6 +58,60 @@ public final class GeometryChecks {
 		int index = 0;
 		for (JsonNode child : array) {
 			visit(child, path + "/" + index, issues);
+			index++;
+		}
+	}
+
+	private static void duplicateIds(JsonNode features, String path, List<GeoJsonIssue> issues) {
+		if (features == null || !features.isArray()) {
+			return;
+		}
+		Set<String> seen = new HashSet<>();
+		int index = 0;
+		for (JsonNode feature : features) {
+			String key = idKey(feature);
+			if (key != null && !seen.add(key)) {
+				issues.add(GeoJsonIssue.warning("duplicate-id", path + "/" + index + "/id",
+						"feature id " + idText(feature.get("id")) + " is repeated in this collection"));
+			}
+			index++;
+		}
+	}
+
+	private static String idKey(JsonNode feature) {
+		if (feature == null || !feature.isObject()) {
+			return null;
+		}
+		JsonNode id = feature.get("id");
+		if (id == null) {
+			return null;
+		}
+		if (id.isString()) {
+			return "s:" + id.asString();
+		}
+		if (id.isNumber()) {
+			return "n:" + Double.toString(id.asDouble());
+		}
+		return null;
+	}
+
+	private static String idText(JsonNode id) {
+		if (id.isString()) {
+			return "\"" + id.asString() + "\"";
+		}
+		return id.asString();
+	}
+
+	private static void nestedCollections(JsonNode geometries, String path, List<GeoJsonIssue> issues) {
+		if (geometries == null || !geometries.isArray()) {
+			return;
+		}
+		int index = 0;
+		for (JsonNode child : geometries) {
+			if (child != null && child.isObject() && "GeometryCollection".equals(text(child))) {
+				issues.add(GeoJsonIssue.warning("nested-collection", path + "/" + index,
+						"GeometryCollection is nested inside a GeometryCollection"));
+			}
 			index++;
 		}
 	}

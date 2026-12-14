@@ -15,9 +15,12 @@ import org.alexmond.tesseratools.geojson.GeoJsonIssue;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The geojson.org Draft 7 schema, compiled once with NetworkNT.
+ * The geojson.org Draft 7 schema, compiled once with NetworkNT. Nested
+ * GeometryCollections are put back into {@code geometries} so the geometry check can warn
+ * about them instead of the schema rejecting them.
  */
 public final class GeoJsonSchemas {
 
@@ -38,17 +41,22 @@ public final class GeoJsonSchemas {
 	}
 
 	private static Schema compile() {
-		JsonNode tree = read();
+		ObjectNode tree = read();
+		CollectedGeometries.allowNesting(tree);
 		SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_7);
 		return registry.getSchema(SchemaLocation.of(ID), tree);
 	}
 
-	private static JsonNode read() {
+	private static ObjectNode read() {
 		try (InputStream in = GeoJsonSchemas.class.getResourceAsStream("/geojson/GeoJSON.json")) {
 			if (in == null) {
 				throw new IllegalStateException("Missing schema /geojson/GeoJSON.json");
 			}
-			return JsonMapper.builder().build().readTree(in);
+			JsonNode tree = JsonMapper.builder().build().readTree(in);
+			if (tree instanceof ObjectNode object) {
+				return object;
+			}
+			throw new IllegalStateException("GeoJSON schema is not an object");
 		}
 		catch (IOException ex) {
 			throw new IllegalStateException("Cannot read GeoJSON schema", ex);

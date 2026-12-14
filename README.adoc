@@ -13,7 +13,7 @@ The same three warnings are reported and do not make the file invalid.
 
 `tessera-tools-common` is the shared check result. A sequence runs validators in order on the same text. It has no Spring.
 `tessera-tools-cjval` has no Spring.
-`tessera-tools-geojson` checks one GeoJSON document with NetworkNT against the geojson.org schema, then checks winding, polygon topology, bounding boxes, a `crs` member, antimeridian edges, and repeated positions. It uses Jackson 3.
+`tessera-tools-geojson` checks one GeoJSON document with NetworkNT against the geojson.org schema, then checks winding, polygon topology, bounding boxes (a box may cross the antimeridian), a `crs` member, antimeridian edges, repeated positions, and a geometry whose positions do not all have the same length. Duplicate feature ids, and a GeometryCollection nested inside a GeometryCollection, are warnings. It uses Jackson 3.
 `tessera-tools-cjseq` converts CityJSON 1.1 and 2.0 to and from CityJSONSeq, and filters a stream by box, type, radius, or a random sample. It has no Spring.
 `tessera-tools-geometry` checks CityJSON surfaces and solids: ring faults, planarity, a closed shell, orientation, cavities, and faces that cut through each other. The error numbers are the val3dity catalogue numbers. It does not call val3dity, and it does not read extension attributes. Whether a point is inside a shell comes from Apache Commons Geometry. Catalogue numbers 205, 404, 501, 503, and 601 are not run.
 `tessera-tools-spring-boot-starter` is a thin auto-configuration around the CityJSON library. It checks schema and structure only.

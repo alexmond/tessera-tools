@@ -7,7 +7,8 @@ import org.alexmond.tesseratools.geojson.GeoJsonIssue;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Longitude and latitude ranges, and edges that jump the antimeridian.
+ * Longitude and latitude ranges, edges that jump the antimeridian, and one position
+ * length for every position in a geometry.
  */
 final class PositionCheck {
 
@@ -17,7 +18,9 @@ final class PositionCheck {
 	static void check(JsonNode geometry, String path, List<GeoJsonIssue> issues) {
 		JsonNode coordinates = geometry.get("coordinates");
 		if (coordinates != null) {
-			walk(coordinates, path + "/coordinates", issues);
+			String at = path + "/coordinates";
+			walk(coordinates, at, issues);
+			sameLength(coordinates, at, issues);
 		}
 	}
 
@@ -86,6 +89,52 @@ final class PositionCheck {
 		if (!ringClose) {
 			issues.add(GeoJsonIssue.warning("duplicate-vertex", path, "position repeats the previous position"));
 		}
+	}
+
+	private static void sameLength(JsonNode node, String path, List<GeoJsonIssue> issues) {
+		int expected = firstLength(node);
+		if (expected < 0) {
+			return;
+		}
+		String at = differentLength(node, path, expected);
+		if (at != null) {
+			issues.add(GeoJsonIssue.error("dimension", at, "position length differs from " + expected
+					+ "; every position in one geometry must have the same number of elements"));
+		}
+	}
+
+	private static int firstLength(JsonNode node) {
+		if (Positions.isPosition(node)) {
+			return node.size();
+		}
+		if (node == null || !node.isArray()) {
+			return -1;
+		}
+		for (JsonNode child : node) {
+			int length = firstLength(child);
+			if (length >= 0) {
+				return length;
+			}
+		}
+		return -1;
+	}
+
+	private static String differentLength(JsonNode node, String path, int expected) {
+		if (Positions.isPosition(node)) {
+			return (node.size() == expected) ? null : path;
+		}
+		if (node == null || !node.isArray()) {
+			return null;
+		}
+		int index = 0;
+		for (JsonNode child : node) {
+			String at = differentLength(child, path + "/" + index, expected);
+			if (at != null) {
+				return at;
+			}
+			index++;
+		}
+		return null;
 	}
 
 }

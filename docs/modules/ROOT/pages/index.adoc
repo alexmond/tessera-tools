@@ -29,3 +29,6 @@ The library has no Spring.
 `tessera-tools-geojson` checks one GeoJSON (RFC 7946) document.
 NetworkNT runs the geojson.org schema.
 The library then checks the geometry rules that schema cannot express.
+A geometry whose positions differ in length is invalid.
+A bounding box may cross the antimeridian.
+Duplicate feature ids and a nested GeometryCollection are warnings.

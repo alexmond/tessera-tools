@@ -9,7 +9,8 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * A {@code bbox} must have one pair of bounds per dimension and must contain the
- * coordinates.
+ * coordinates. When west is greater than east, the box crosses the antimeridian. Latitude
+ * does not wrap.
  */
 final class BboxCheck {
 
@@ -50,11 +51,13 @@ final class BboxCheck {
 			List<GeoJsonIssue> issues) {
 		double longitude = Positions.longitude(position);
 		double latitude = Positions.latitude(position);
-		double minLongitude = bbox.get(0).asDouble();
-		double minLatitude = bbox.get(1).asDouble();
-		double maxLongitude = bbox.get((dimensions == 2) ? 2 : 3).asDouble();
-		double maxLatitude = bbox.get((dimensions == 2) ? 3 : 4).asDouble();
-		if (longitude < minLongitude || longitude > maxLongitude || latitude < minLatitude || latitude > maxLatitude) {
+		int eastIndex = (dimensions == 2) ? 2 : 3;
+		int northIndex = (dimensions == 2) ? 3 : 4;
+		double west = bbox.get(0).asDouble();
+		double south = bbox.get(1).asDouble();
+		double east = bbox.get(eastIndex).asDouble();
+		double north = bbox.get(northIndex).asDouble();
+		if (!longitudeInside(longitude, west, east) || latitude < south || latitude > north) {
 			issues.add(GeoJsonIssue.error("bbox", path, "position is outside the bbox"));
 		}
 		if (dimensions == 3 && Positions.hasAltitude(position)) {
@@ -63,6 +66,17 @@ final class BboxCheck {
 				issues.add(GeoJsonIssue.error("bbox", path, "altitude is outside the bbox"));
 			}
 		}
+	}
+
+	/**
+	 * RFC 7946 section 5.2. West greater than east is the antimeridian crossing, so a
+	 * longitude is inside when it is at or east of west, or at or west of east.
+	 */
+	private static boolean longitudeInside(double longitude, double west, double east) {
+		if (west <= east) {
+			return longitude >= west && longitude <= east;
+		}
+		return longitude >= west || longitude <= east;
 	}
 
 	private static void collect(JsonNode node, List<JsonNode> positions) {
