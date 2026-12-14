@@ -16,7 +16,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CjvalCommandTest {
 
 	private static final String CITY = """
+			{"type":"CityJSON","version":"1.1","transform":{"scale":[1.0,1.0,1.0],"translate":[1.0,1.0,1.0]},"CityObjects":{},"vertices":[]}
+			""";
+
+	private static final String SCALE_ZERO = """
 			{"type":"CityJSON","version":"1.1","transform":{"scale":[0.0,0.0,0.0],"translate":[1.0,1.0,1.0]},"CityObjects":{},"vertices":[]}
+			""";
+
+	private static final String CLOSED_CUBE = """
+			{"type":"CityJSON","version":"1.1","transform":{"scale":[1.0,1.0,1.0],"translate":[0.0,0.0,0.0]},"CityObjects":{"b":{"type":"Building","geometry":[{"type":"Solid","lod":"1","boundaries":[[[[0,3,2,1]],[[4,5,6,7]],[[0,1,5,4]],[[3,7,6,2]],[[0,4,7,3]],[[1,2,6,5]]]]}]}},"vertices":[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]]}
+			""";
+
+	private static final String OPEN_CUBE = """
+			{"type":"CityJSON","version":"1.1","transform":{"scale":[1.0,1.0,1.0],"translate":[0.0,0.0,0.0]},"CityObjects":{"b":{"type":"Building","geometry":[{"type":"Solid","lod":"1","boundaries":[[[[0,3,2,1]],[[0,1,5,4]],[[3,7,6,2]],[[0,4,7,3]],[[1,2,6,5]]]]}]}},"vertices":[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]]}
 			""";
 
 	private static final String EXTENSION = """
@@ -33,12 +45,71 @@ class CjvalCommandTest {
 		Result result = run(file.toString(), "--report");
 		assertThat(result.code).isZero();
 		JsonNode report = JsonMapper.builder().build().readTree(result.out);
-		assertThat(report.get("type").asString()).isEqualTo("cjval_report");
-		assertThat(report.get("cjval_version").asString()).isEqualTo("0.1.0");
+		assertThat(report.get("type").asString()).isEqualTo("check_report");
 		assertThat(report.get("file").asString()).isEqualTo("city.json");
 		assertThat(report.get("valid").asBoolean()).isTrue();
 		assertThat(report.get("has_warnings").asBoolean()).isFalse();
-		assertThat(report.get("checks").get("errors").get("schema").get("valid").asBoolean()).isTrue();
+		assertThat(report.get("validators")).extracting((node) -> node.get("name").asString())
+			.containsExactly("cjval", "geometry");
+		assertThat(validator(report, "cjval").get("valid").asBoolean()).isTrue();
+		assertThat(validator(report, "geometry").get("valid").asBoolean()).isTrue();
+		assertThat(validator(report, "geometry").get("findings")).isEmpty();
+		assertThat(validator(report, "geometry").get("not_checked")).extracting(JsonNode::asString)
+			.containsExactly("205", "404", "501", "503", "601");
+	}
+
+	@Test
+	void closedCubePassesSchemaAndGeometry() throws Exception {
+		Path file = directory.resolve("cube.json");
+		Files.writeString(file, CLOSED_CUBE);
+		Result result = run(file.toString(), "--report");
+		assertThat(result.code).isZero();
+		JsonNode report = JsonMapper.builder().build().readTree(result.out);
+		assertThat(report.get("valid").asBoolean()).isTrue();
+		assertThat(validator(report, "cjval").get("valid").asBoolean()).isTrue();
+		assertThat(validator(report, "geometry").get("valid").asBoolean()).isTrue();
+	}
+
+	@Test
+	void openCubeFailsGeometryAndKeepsTheSchemaResult() throws Exception {
+		Path file = directory.resolve("open.json");
+		Files.writeString(file, OPEN_CUBE);
+		Result result = run(file.toString(), "--report");
+		assertThat(result.code).isEqualTo(1);
+		JsonNode report = JsonMapper.builder().build().readTree(result.out);
+		assertThat(report.get("valid").asBoolean()).isFalse();
+		assertThat(validator(report, "cjval").get("valid").asBoolean()).isTrue();
+		assertThat(validator(report, "geometry").get("valid").asBoolean()).isFalse();
+		JsonNode issue = validator(report, "geometry").get("findings").get(0);
+		assertThat(issue.get("code").asString()).isEqualTo("302");
+		assertThat(issue.get("path").asString()).isEqualTo("b");
+		assertThat(issue.get("message").asString()).contains("open edges");
+	}
+
+	@Test
+	void openCubeTextNamesTheGeometryCode() throws Exception {
+		Path file = directory.resolve("open.json");
+		Files.writeString(file, OPEN_CUBE);
+		Result result = run(file.toString());
+		assertThat(result.code).isEqualTo(1);
+		assertThat(result.out).startsWith("File is invalid");
+		assertThat(result.out).contains("geometry: 302 b");
+		Result summary = run("--summary", file.toString());
+		assertThat(summary.code).isEqualTo(1);
+		assertThat(summary.out).isEqualTo("File is invalid" + System.lineSeparator());
+	}
+
+	@Test
+	void scaleZeroIsValidForCjvalAndInvalidForGeometry() throws Exception {
+		Path file = directory.resolve("scale.json");
+		Files.writeString(file, SCALE_ZERO);
+		Result result = run(file.toString(), "-r");
+		assertThat(result.code).isEqualTo(1);
+		JsonNode report = JsonMapper.builder().build().readTree(result.out);
+		assertThat(report.get("valid").asBoolean()).isFalse();
+		assertThat(validator(report, "cjval").get("valid").asBoolean()).isTrue();
+		assertThat(validator(report, "geometry").get("valid").asBoolean()).isFalse();
+		assertThat(validator(report, "geometry").get("findings").get(0).get("code").asString()).isEqualTo("901");
 	}
 
 	@Test
@@ -49,7 +120,9 @@ class CjvalCommandTest {
 		assertThat(result.code).isEqualTo(1);
 		JsonNode report = JsonMapper.builder().build().readTree(result.out);
 		assertThat(report.get("valid").asBoolean()).isFalse();
-		assertThat(report.get("checks").get("errors").get("schema").get("valid").isNull()).isTrue();
+		assertThat(validator(report, "cjval").get("valid").asBoolean()).isFalse();
+		assertThat(validator(report, "cjval").get("not_checked")).extracting(JsonNode::asString).contains("schema");
+		assertThat(validator(report, "geometry").get("findings").get(0).get("code").asString()).isEqualTo("901");
 	}
 
 	@Test
@@ -87,12 +160,22 @@ class CjvalCommandTest {
 		Result help = run("--help");
 		assertThat(help.code).isZero();
 		assertThat(help.out).contains("cjval FILE");
+		assertThat(help.out).contains("surface or solid");
 		Result bare = run();
 		assertThat(bare.code).isEqualTo(2);
 		assertThat(bare.err).contains("required");
 		Result extension = run("-e");
 		assertThat(extension.code).isEqualTo(2);
 		assertThat(extension.err).contains("extension path");
+	}
+
+	private static JsonNode validator(JsonNode report, String name) {
+		for (JsonNode validator : report.get("validators")) {
+			if (name.equals(validator.get("name").asString())) {
+				return validator;
+			}
+		}
+		return null;
 	}
 
 	private Result run(String... args) {

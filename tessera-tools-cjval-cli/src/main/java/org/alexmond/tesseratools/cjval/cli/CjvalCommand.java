@@ -6,14 +6,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
-import org.alexmond.tesseratools.cjval.CjReport;
-import org.alexmond.tesseratools.cjval.CjValidator;
-import org.alexmond.tesseratools.cjval.ValSummary;
+import org.alexmond.tesseratools.cjval.CjChecks;
+import org.alexmond.tesseratools.common.CheckReportJson;
+import org.alexmond.tesseratools.common.CheckReportText;
+import org.alexmond.tesseratools.common.CheckSequence;
+import org.alexmond.tesseratools.common.SequenceResult;
+import org.alexmond.tesseratools.geometry.GeometryChecks;
 
 /**
- * Checks one CityJSON file. {@code --report} prints JSON. There is no terminal UI, and
+ * Checks one CityJSON file. The schema check runs first, then the surface and solid
+ * check. {@code --report} prints one shared report. There is no terminal UI, and
  * CityJSONSeq is not in this version.
  */
 public final class CjvalCommand {
@@ -45,9 +48,9 @@ public final class CjvalCommand {
 			return 2;
 		}
 		try {
-			CjReport report = validate(options);
-			print(options, report, out);
-			return report.isValid() ? 0 : 1;
+			SequenceResult result = validate(options);
+			print(options, result, out);
+			return result.isValid() ? 0 : 1;
 		}
 		catch (IOException | IllegalArgumentException ex) {
 			err.println(ex.getMessage());
@@ -55,12 +58,14 @@ public final class CjvalCommand {
 		}
 	}
 
-	private static CjReport validate(Options options) throws IOException {
-		CjValidator validator = CjValidator.fromString(read(options.file, "CityJSON file"));
+	private static SequenceResult validate(Options options) throws IOException {
+		String json = read(options.file, "CityJSON file");
+		List<String> extensions = new ArrayList<>();
 		for (Path extension : options.extensions) {
-			validator.addExtension(read(extension, "extension"));
+			extensions.add(read(extension, "extension"));
 		}
-		return validator.getReport(options.file.getFileName().toString());
+		String name = options.file.getFileName().toString();
+		return CheckSequence.of(CjChecks.file(name, extensions), GeometryChecks.file()).run(json);
 	}
 
 	private static String read(Path path, String label) throws IOException {
@@ -70,31 +75,15 @@ public final class CjvalCommand {
 		return Files.readString(path);
 	}
 
-	private static void print(Options options, CjReport report, PrintStream out) {
+	private static void print(Options options, SequenceResult result, PrintStream out) {
 		if (options.report) {
-			out.println(CjvalReportJson.text(report));
+			out.println(CheckReportJson.text(options.file.getFileName().toString(), result));
 			return;
 		}
-		out.println(status(report));
+		out.println(CheckReportText.status(result));
 		if (!options.summary) {
-			lines(report.getChecks().getErrors(), out);
-			lines(report.getChecks().getWarnings(), out);
-		}
-	}
-
-	private static String status(CjReport report) {
-		if (!report.isValid()) {
-			return "File is invalid";
-		}
-		return report.hasWarnings() ? "File is valid but has warnings" : "File is valid";
-	}
-
-	private static void lines(Map<String, ValSummary> checks, PrintStream out) {
-		for (Map.Entry<String, ValSummary> entry : checks.entrySet()) {
-			if (entry.getValue().hasErrors()) {
-				for (String error : entry.getValue().getErrors()) {
-					out.println(entry.getKey() + ": " + error);
-				}
+			for (String line : CheckReportText.lines(result)) {
+				out.println(line);
 			}
 		}
 	}
@@ -108,6 +97,8 @@ public final class CjvalCommand {
 				  -e EXT      read a CityJSON extension file; repeat for more than one
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
+				The file is invalid when the schema check fails or a surface or solid check fails.
+				--report prints one check_report. Each validator is one entry.
 				Warnings do not make the file invalid.
 				CityJSONSeq is not in this version.
 				""";

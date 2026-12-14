@@ -1,15 +1,22 @@
 = tessera-tools
 
 A Java port of https://github.com/cityjson/cjval[cjval] 0.10.0.
+`tessera-tools-common` holds the shared check result and a sequence that runs validators in order.
+It has no Spring.
 `tessera-tools-cjval` checks one CityJSON file the way cjval 0.10.0 does, and it has no Spring.
 `tessera-tools-spring-boot-starter` is a thin auto-configuration around that library.
-`tessera-tools-cjval-cli` and `tessera-tools-geojson-cli` are Spring Boot executables.
-The libraries they call have no Spring.
+It checks schema and structure only.
+`tessera-tools-cjval-cli` is the CityJSON executable.
+It runs the schema check, then the surface and solid check.
+`tessera-tools-geojson-cli` runs the GeoJSON check through the same sequence.
+There is no separate geometry command.
+The libraries the executables call have no Spring.
 
 `tessera-tools-tessera` and `tessera-tools-temporal` are reserved for schema 0.3.0.
 They are empty, and they do not vendor the 0.2.0 schemas.
 
 `tessera-tools-geometry` checks CityJSON surfaces and solids.
+The CityJSON executable calls it. You can also call the library on its own.
 The error numbers follow the val3dity catalogue.
 Extension attributes are not read. The library has no Spring.
 Whether a point is inside a shell comes from Apache Commons Geometry.

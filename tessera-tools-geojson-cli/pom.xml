@@ -18,6 +18,10 @@
     <dependencies>
         <dependency>
             <groupId>org.alexmond</groupId>
+            <artifactId>tessera-tools-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.alexmond</groupId>
             <artifactId>tessera-tools-geojson</artifactId>
         </dependency>
         <dependency>

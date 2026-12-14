@@ -11,12 +11,13 @@ A Java port of https://github.com/cityjson/cjval[cjval] 0.10.0.
 It checks one CityJSON file: JSON syntax, the CityJSON schema (1.0, 1.1 and 2.0), extension schemas you supply, and the structural checks cjval runs (parents and children, vertex indexes, semantics, textures, materials).
 The same three warnings are reported and do not make the file invalid.
 
+`tessera-tools-common` is the shared check result. A sequence runs validators in order on the same text. It has no Spring.
 `tessera-tools-cjval` has no Spring.
 `tessera-tools-geojson` checks one GeoJSON document with NetworkNT against the geojson.org schema, then checks winding, polygon topology, bounding boxes, a `crs` member, antimeridian edges, and repeated positions. It uses Jackson 3.
 `tessera-tools-cjseq` converts CityJSON 1.1 and 2.0 to and from CityJSONSeq, and filters a stream by box, type, radius, or a random sample. It has no Spring.
 `tessera-tools-geometry` checks CityJSON surfaces and solids: ring faults, planarity, a closed shell, orientation, cavities, and faces that cut through each other. The error numbers are the val3dity catalogue numbers. It does not call val3dity, and it does not read extension attributes. Whether a point is inside a shell comes from Apache Commons Geometry. Catalogue numbers 205, 404, 501, 503, and 601 are not run.
-`tessera-tools-spring-boot-starter` is a thin auto-configuration around the CityJSON library.
-`tessera-tools-cjval-cli` and `tessera-tools-geojson-cli` are Spring Boot executables over those libraries.
+`tessera-tools-spring-boot-starter` is a thin auto-configuration around the CityJSON library. It checks schema and structure only.
+`tessera-tools-cjval-cli` is the CityJSON executable. It runs the schema check, then the surface and solid check, through the shared sequence. `tessera-tools-geojson-cli` runs the GeoJSON check through the same sequence. There is no separate geometry command.
 `tessera-tools-tessera` and `tessera-tools-temporal` are empty libraries for the schema 0.3.0 extensions `tessera` and `tessera_temporal`. They do not validate yet, and they do not vendor the 0.2.0 schemas.
 The behaviour follows cjval 0.10.0. The artifact version is this project's own version.
 
@@ -44,6 +45,17 @@ CjReport report = validator.getReport("city.json");
 
 Pass an extension with `validator.addExtension(extensionJson)` before `validate()`.
 
+Run several checks on the same text:
+
+[source,java]
+----
+SequenceResult result = CheckSequence.of(CjChecks.file("city.json", List.of()), GeometryChecks.file())
+    .run(json);
+boolean ok = result.isValid();
+----
+
+`stopWhenInvalid()` skips the later checks after the first failure. By default every check runs.
+
 The Spring Boot starter binds `tessera.tools.fail-on-warning` (default `false`).
 When that flag is true, `Cjval.accepts` rejects a valid file that has warnings.
 
@@ -55,8 +67,10 @@ java -jar tessera-tools-cjval-cli/target/tessera-tools-cjval-cli-0.1.0-SNAPSHOT.
 java -jar tessera-tools-geojson-cli/target/tessera-tools-geojson-cli-0.1.0-SNAPSHOT.jar city.geojson --report
 ----
 
-Exit status is 0 when the file is valid, 1 when it is invalid, and 2 when the command cannot be run.
-Warnings do not change the status. The cjval executable still does not read a CityJSONSeq stream, and it has no terminal UI. Use `tessera-tools-cjseq` to convert a file before validating it line by line.
+Exit status is 0 when every check passed, 1 when any check failed, and 2 when the command cannot be run.
+Warnings do not change the status. `--report` prints one `check_report`. Each validator is an entry in `validators`, with `valid`, `not_checked`, and `findings`.
+`CjValidator.getReport` still returns the cjval 0.10.0 report for a caller that needs those field names.
+The cjval executable still does not read a CityJSONSeq stream, and it has no terminal UI. Use `tessera-tools-cjseq` to convert a file before validating it line by line.
 
 == Documentation
 

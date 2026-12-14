@@ -13,12 +13,20 @@
 
     <artifactId>tessera-tools-cjval-cli</artifactId>
     <name>tessera-tools-cjval-cli</name>
-    <description>Spring Boot executable for tessera-tools-cjval. The library has no Spring.</description>
+    <description>Spring Boot executable for one CityJSON file. It runs the schema checks and the surface and solid checks. The libraries have no Spring.</description>
 
     <dependencies>
         <dependency>
             <groupId>org.alexmond</groupId>
+            <artifactId>tessera-tools-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.alexmond</groupId>
             <artifactId>tessera-tools-cjval</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.alexmond</groupId>
+            <artifactId>tessera-tools-geometry</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

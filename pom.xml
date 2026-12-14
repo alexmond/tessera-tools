@@ -48,6 +48,7 @@
 
     <modules>
         <module>tessera-tools-bom</module>
+        <module>tessera-tools-common</module>
         <module>tessera-tools-cjval</module>
         <module>tessera-tools-geojson</module>
         <module>tessera-tools-cjseq</module>
@@ -78,6 +79,11 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.alexmond</groupId>
                 <artifactId>tessera-tools-cjval</artifactId>

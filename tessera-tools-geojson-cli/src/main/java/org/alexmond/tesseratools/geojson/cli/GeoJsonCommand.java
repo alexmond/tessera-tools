@@ -5,12 +5,14 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import org.alexmond.tesseratools.geojson.GeoJsonIssue;
-import org.alexmond.tesseratools.geojson.GeoJsonReport;
-import org.alexmond.tesseratools.geojson.GeoJsonValidator;
+import org.alexmond.tesseratools.common.CheckReportJson;
+import org.alexmond.tesseratools.common.CheckReportText;
+import org.alexmond.tesseratools.common.CheckSequence;
+import org.alexmond.tesseratools.common.SequenceResult;
+import org.alexmond.tesseratools.geojson.GeoJsonChecks;
 
 /**
- * Checks one GeoJSON file. {@code --report} prints JSON.
+ * Checks one GeoJSON file. {@code --report} prints the shared check report.
  */
 public final class GeoJsonCommand {
 
@@ -42,9 +44,9 @@ public final class GeoJsonCommand {
 		}
 		try {
 			String json = read(options.file);
-			GeoJsonReport report = GeoJsonValidator.fromString(json).validate();
-			print(options, report, out);
-			return report.isValid() ? 0 : 1;
+			SequenceResult result = CheckSequence.of(GeoJsonChecks.file()).run(json);
+			print(options, result, out);
+			return result.isValid() ? 0 : 1;
 		}
 		catch (IOException ex) {
 			err.println(ex.getMessage());
@@ -59,24 +61,17 @@ public final class GeoJsonCommand {
 		return Files.readString(path);
 	}
 
-	private static void print(Options options, GeoJsonReport report, PrintStream out) {
+	private static void print(Options options, SequenceResult result, PrintStream out) {
 		if (options.report) {
-			out.println(GeoJsonReportJson.text(options.file.getFileName().toString(), report));
+			out.println(CheckReportJson.text(options.file.getFileName().toString(), result));
 			return;
 		}
-		out.println(status(report));
+		out.println(CheckReportText.status(result));
 		if (!options.summary) {
-			for (GeoJsonIssue issue : report.getIssues()) {
-				out.println(issue.getCode() + " " + issue.getPath() + ": " + issue.getMessage());
+			for (String line : CheckReportText.lines(result)) {
+				out.println(line);
 			}
 		}
-	}
-
-	private static String status(GeoJsonReport report) {
-		if (!report.isValid()) {
-			return "File is invalid";
-		}
-		return report.hasWarnings() ? "File is valid but has warnings" : "File is valid";
 	}
 
 	static String usage() {

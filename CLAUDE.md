@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-tessera-tools: a Java port of cjval 0.10.0. `tessera-tools-cjval` is Spring-free and checks one CityJSON file (schema via NetworkNT 3.0.9 on Jackson 3.1.8, then the cjval structural checks). The starter is a thin auto-configuration. The artifact version is this project's version, not cjval's. Naming, dependency pins and quality gates follow java-seedproject.
+tessera-tools: a Java port of cjval 0.10.0. `tessera-tools-common` is the shared check result and `CheckSequence`, which runs validators in order. `tessera-tools-cjval` is Spring-free and checks one CityJSON file (schema via NetworkNT 3.0.9 on Jackson 3.1.8, then the cjval structural checks). `CjValidator.getReport` still returns the cjval 0.10.0 report. `tessera-tools-cjval-cli` runs `CjChecks` then `GeometryChecks`. The starter is a thin auto-configuration and does not run the geometry checks. The artifact version is this project's version, not cjval's. Naming, dependency pins and quality gates follow java-seedproject.
 
 ## Build commands
 

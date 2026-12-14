@@ -25,11 +25,12 @@ class GeoJsonCommandTest {
 		Result result = run(file.toString(), "--report");
 		assertThat(result.code).isZero();
 		JsonNode report = JsonMapper.builder().build().readTree(result.out);
-		assertThat(report.get("type").asString()).isEqualTo("geojson_report");
+		assertThat(report.get("type").asString()).isEqualTo("check_report");
 		assertThat(report.get("file").asString()).isEqualTo("point.geojson");
 		assertThat(report.get("valid").asBoolean()).isTrue();
 		assertThat(report.get("has_warnings").asBoolean()).isFalse();
-		assertThat(report.get("issues")).isEmpty();
+		assertThat(report.get("validators").get(0).get("name").asString()).isEqualTo("geojson");
+		assertThat(report.get("validators").get(0).get("findings")).isEmpty();
 	}
 
 	@Test
@@ -58,8 +59,9 @@ class GeoJsonCommandTest {
 		Result result = run(file.toString(), "-r");
 		assertThat(result.code).isEqualTo(1);
 		JsonNode report = JsonMapper.builder().build().readTree(result.out);
-		assertThat(report.get("issues").get(0).get("code").asString()).isEqualTo("position");
-		assertThat(report.get("issues").get(0).get("warning").asBoolean()).isFalse();
+		JsonNode finding = report.get("validators").get(0).get("findings").get(0);
+		assertThat(finding.get("code").asString()).isEqualTo("position");
+		assertThat(finding.get("warning").asBoolean()).isFalse();
 	}
 
 	@Test

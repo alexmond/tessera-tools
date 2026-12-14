@@ -17,6 +17,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.alexmond</groupId>
+            <artifactId>tessera-tools-common</artifactId>
+        </dependency>
+        <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>

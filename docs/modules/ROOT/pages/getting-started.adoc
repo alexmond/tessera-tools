@@ -17,13 +17,19 @@ CjValidator validator = CjValidator.fromString(json);
 boolean ok = validator.isValid();
 ----
 
-CityJSON surface and solid checks:
+Run the CityJSON checks in order. The schema check is first. The surface and solid check is second:
 
 [source,java]
 ----
-GeometryReport geometry = GeometryValidator.validate(json);
-boolean solid = geometry.isValid();
+SequenceResult result = CheckSequence.of(CjChecks.file("city.json", List.of()), GeometryChecks.file())
+    .run(json);
+boolean ok = result.isValid();
 ----
+
+`stopWhenInvalid()` skips later checks after the first failure. By default every check runs.
+The CityJSON executable uses that sequence. There is no separate geometry command.
+The starter still checks schema and structure only.
+`CjValidator.getReport` still returns the cjval 0.10.0 report.
 
 CityJSONSeq conversion:
 
@@ -44,5 +50,32 @@ java -jar tessera-tools-cjval-cli-0.1.0-SNAPSHOT.jar city.json --report -e exten
 java -jar tessera-tools-geojson-cli-0.1.0-SNAPSHOT.jar city.geojson --report
 ----
 
-Exit status is 0 when the file is valid, 1 when it is invalid, and 2 when the command cannot be run.
+Exit status is 0 when every check passed, 1 when any check failed, and 2 when the command cannot be run.
 Warnings do not change the status.
+
+`--report` prints one `check_report` for every command:
+
+[source,json]
+----
+{
+  "type": "check_report",
+  "file": "city.json",
+  "valid": false,
+  "has_warnings": false,
+  "validators": [
+    {"name": "cjval", "ran": true, "valid": true, "has_warnings": false, "not_checked": [], "findings": []},
+    {
+      "name": "geometry",
+      "ran": true,
+      "valid": false,
+      "has_warnings": false,
+      "not_checked": ["205", "404", "501", "503", "601"],
+      "findings": [
+        {"code": "302", "path": "b", "message": "geometry 0 shell 0 has 4 open edges", "warning": false}
+      ]
+    }
+  ]
+}
+----
+
+Text output prints one line per finding, as `geometry: 302 b: geometry 0 shell 0 has 4 open edges`.
