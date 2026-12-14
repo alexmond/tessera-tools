@@ -12,6 +12,7 @@ They are empty, and they do not vendor the 0.2.0 schemas.
 `tessera-tools-geometry` checks CityJSON surfaces and solids.
 The error numbers follow the val3dity catalogue.
 Extension attributes are not read. The library has no Spring.
+Whether a point is inside a shell comes from Apache Commons Geometry.
 Catalogue numbers 205, 404, 501, 503, and 601 are not run.
 
 `tessera-tools-cjseq` converts CityJSON 1.1 and 2.0 to and from CityJSONSeq.

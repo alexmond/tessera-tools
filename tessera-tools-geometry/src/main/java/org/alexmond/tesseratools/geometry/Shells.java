@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.commons.geometry.euclidean.threed.RegionBSPTree3D;
+
 /**
  * Shell topology. A solid shell must be closed. A composite surface may have a boundary.
  * An outer shell needs a positive volume. An inner shell needs a negative volume: its
@@ -119,8 +121,14 @@ final class Shells {
 
 	private static WhereCount countVertices(Face[] inner, int[][] outer, double[][] xyz, double eps) {
 		WhereCount count = new WhereCount();
-		for (int index : vertices(inner)) {
-			switch (Triangles.locate(xyz[index], outer, xyz, eps)) {
+		Set<Integer> indexes = vertices(inner);
+		RegionBSPTree3D tree = Volumes.tree(outer, xyz, eps);
+		if (tree == null) {
+			count.unknown = indexes.size();
+			return count;
+		}
+		for (int index : indexes) {
+			switch (Volumes.locate(tree, xyz[index], outer, xyz, eps)) {
 				case INSIDE -> count.inside++;
 				case OUTSIDE -> count.outside++;
 				case BOUNDARY -> count.boundary++;

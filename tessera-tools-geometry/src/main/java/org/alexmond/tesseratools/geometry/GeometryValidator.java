@@ -14,7 +14,8 @@ import tools.jackson.databind.json.JsonMapper;
  * not call val3dity. CityJSON rings do not repeat the first vertex, so a ring that is not
  * closed (103) is not an error. Points, lines, and geometry templates are left to the
  * schema check. Attributes are ignored, so an extension rule such as evidence is not
- * checked here.
+ * checked here. Whether a point is inside a shell comes from an Apache Commons Geometry
+ * volume.
  * <p>
  * Not checked yet, and listed by {@link GeometryReport#notChecked()}: a disconnected
  * polygon interior (205), a disconnected solid interior (404), composite solids that

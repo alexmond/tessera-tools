@@ -59,27 +59,13 @@ final class Triangles {
 	}
 
 	/**
-	 * Where a point sits relative to a closed shell. {@code UNKNOWN} means every probe
-	 * ray grazed an edge.
+	 * Where a point sits relative to a closed shell. {@code UNKNOWN} means the triangles
+	 * did not produce a volume.
 	 */
 	enum Where {
 
 		INSIDE, OUTSIDE, BOUNDARY, UNKNOWN
 
-	}
-
-	static Where locate(double[] point, int[][] tris, double[][] xyz, double eps) {
-		if (onBoundary(point, tris, xyz, eps)) {
-			return Where.BOUNDARY;
-		}
-		double[][] dirs = { { 0.137, 0.842, 0.522 }, { 0.713, 0.219, 0.667 }, { 0.401, 0.577, 0.713 } };
-		for (double[] dir : dirs) {
-			int hits = rayHits(point, Math3.normalize(dir), tris, xyz, eps);
-			if (hits >= 0) {
-				return (hits % 2 == 1) ? Where.INSIDE : Where.OUTSIDE;
-			}
-		}
-		return Where.UNKNOWN;
 	}
 
 	private static int[][] triangulateFace(Face face, double[][] xyz, double eps) {
@@ -278,7 +264,7 @@ final class Triangles {
 		}
 	}
 
-	private static boolean onBoundary(double[] point, int[][] tris, double[][] xyz, double eps) {
+	static boolean boundary(double[] point, int[][] tris, double[][] xyz, double eps) {
 		for (int[] tri : tris) {
 			if (onTriangle(point, xyz[tri[0]], xyz[tri[1]], xyz[tri[2]], eps)) {
 				return true;
@@ -300,43 +286,6 @@ final class Triangles {
 		double[] nb = Math3.cross(Math3.sub(c, p), Math3.sub(a, p));
 		double[] nc = Math3.cross(Math3.sub(a, p), Math3.sub(b, p));
 		return Math3.dot(na, n) >= -eps * area && Math3.dot(nb, n) >= -eps * area && Math3.dot(nc, n) >= -eps * area;
-	}
-
-	/** Hit count, or -1 when the ray grazes an edge. */
-	private static int rayHits(double[] origin, double[] dir, int[][] tris, double[][] xyz, double eps) {
-		int hits = 0;
-		for (int[] tri : tris) {
-			int hit = rayTriangle(origin, dir, xyz[tri[0]], xyz[tri[1]], xyz[tri[2]], eps);
-			if (hit < 0) {
-				return -1;
-			}
-			hits += hit;
-		}
-		return hits;
-	}
-
-	private static int rayTriangle(double[] origin, double[] dir, double[] a, double[] b, double[] c, double eps) {
-		double[] edge1 = Math3.sub(b, a);
-		double[] edge2 = Math3.sub(c, a);
-		double[] h = Math3.cross(dir, edge2);
-		double det = Math3.dot(edge1, h);
-		if (Math.abs(det) <= eps) {
-			return 0;
-		}
-		double inv = 1 / det;
-		double[] s = Math3.sub(origin, a);
-		double u = inv * Math3.dot(s, h);
-		double[] q = Math3.cross(s, edge1);
-		double v = inv * Math3.dot(dir, q);
-		if (u < -eps || v < -eps || u + v > 1 + eps) {
-			return 0;
-		}
-		if (u <= eps || v <= eps || u + v >= 1 - eps) {
-			double t = inv * Math3.dot(edge2, q);
-			return (t > eps) ? -1 : 0;
-		}
-		double t = inv * Math3.dot(edge2, q);
-		return (t > eps) ? 1 : 0;
 	}
 
 	/** A face projected onto its plane, with each 2D point still pointing at a vertex. */
