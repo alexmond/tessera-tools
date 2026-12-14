@@ -6,3 +6,4 @@
 * *New:* `tessera-tools-geojson`, a GeoJSON validator on Jackson 3 and NetworkNT.
 * *New:* `tessera-tools-cjval-cli` and `tessera-tools-geojson-cli`, Spring Boot executables. The libraries stay free of Spring.
 * *New:* `tessera-tools-tessera` and `tessera-tools-temporal`, empty libraries reserved for schema 0.3.0. No schema is vendored.
+* *New:* `tessera-tools-cjseq`, a Spring-free CityJSONSeq library. It converts CityJSON 1.1 and 2.0 to and from CityJSONSeq and filters a stream.

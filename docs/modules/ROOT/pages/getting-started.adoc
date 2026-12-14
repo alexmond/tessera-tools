@@ -17,6 +17,14 @@ CjValidator validator = CjValidator.fromString(json);
 boolean ok = validator.isValid();
 ----
 
+CityJSONSeq conversion:
+
+[source,java]
+----
+List<JsonNode> lines = CityJsonSeq.cat(city);
+JsonNode cityAgain = CityJsonSeq.collect(lines);
+----
+
 The Spring Boot starter binds `tessera.tools.fail-on-warning` (default `false`).
 When that flag is true, a valid file with warnings is rejected.
 

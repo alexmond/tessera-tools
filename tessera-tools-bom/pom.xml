@@ -30,6 +30,11 @@
             </dependency>
             <dependency>
                 <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-cjseq</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
                 <artifactId>tessera-tools-cjval-cli</artifactId>
                 <version>${project.version}</version>
             </dependency>

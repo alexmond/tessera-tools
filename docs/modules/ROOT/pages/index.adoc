@@ -9,6 +9,10 @@ The libraries they call have no Spring.
 `tessera-tools-tessera` and `tessera-tools-temporal` are reserved for schema 0.3.0.
 They are empty, and they do not vendor the 0.2.0 schemas.
 
+`tessera-tools-cjseq` converts CityJSON 1.1 and 2.0 to and from CityJSONSeq.
+It also filters a stream by box, CityObject type, radius, or a random sample.
+The library has no Spring.
+
 `tessera-tools-geojson` checks one GeoJSON (RFC 7946) document.
 NetworkNT runs the geojson.org schema.
 The library then checks the geometry rules that schema cannot express.
