@@ -10,7 +10,7 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>tessera-tools-parent</name>
-    <description>Tessera tools: CityJSON and GeoJSON validators, CityJSONSeq conversion, Spring Boot executables, and a starter.</description>
+    <description>Tessera tools: CityJSON and GeoJSON validators, CityJSON geometry checks, CityJSONSeq conversion, Spring Boot executables, and a starter.</description>
     <url>https://github.com/alexmond/tessera-tools</url>
 
     <parent>
@@ -51,6 +51,7 @@
         <module>tessera-tools-cjval</module>
         <module>tessera-tools-geojson</module>
         <module>tessera-tools-cjseq</module>
+        <module>tessera-tools-geometry</module>
         <module>tessera-tools-tessera</module>
         <module>tessera-tools-temporal</module>
         <module>tessera-tools-cjval-cli</module>
@@ -89,6 +90,11 @@
             <dependency>
                 <groupId>org.alexmond</groupId>
                 <artifactId>tessera-tools-cjseq</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-geometry</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

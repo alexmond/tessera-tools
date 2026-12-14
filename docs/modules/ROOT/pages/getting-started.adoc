@@ -17,6 +17,14 @@ CjValidator validator = CjValidator.fromString(json);
 boolean ok = validator.isValid();
 ----
 
+CityJSON surface and solid checks:
+
+[source,java]
+----
+GeometryReport geometry = GeometryValidator.validate(json);
+boolean solid = geometry.isValid();
+----
+
 CityJSONSeq conversion:
 
 [source,java]

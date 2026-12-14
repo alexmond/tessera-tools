@@ -35,6 +35,11 @@
             </dependency>
             <dependency>
                 <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-geometry</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
                 <artifactId>tessera-tools-cjval-cli</artifactId>
                 <version>${project.version}</version>
             </dependency>

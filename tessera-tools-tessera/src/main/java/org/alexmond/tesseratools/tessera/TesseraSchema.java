@@ -2,7 +2,9 @@ package org.alexmond.tesseratools.tessera;
 
 /**
  * Placeholder for the {@code tessera} extension validator. The schema it will load is
- * release 0.3.0. This seed vendors no schema, including 0.2.0. No Spring.
+ * release 0.3.0. This seed vendors no schema, including 0.2.0. Geometry checks that apply
+ * to any CityJSON file live in {@code tessera-tools-geometry}. Extension rules, including
+ * evidence, will be checked here once 0.3.0 is published. No Spring.
  */
 public final class TesseraSchema {
 
