@@ -109,6 +109,45 @@ class TesseraCommandTest {
 		assertThat(result.out).contains("json_syntax");
 	}
 
+	/**
+	 * A city with a word of its own ({@code street.street_kind: lane}): the release
+	 * folder the core built with that layer passes it; the format's own files do not.
+	 */
+	@Test
+	void aCityLayerWordNeedsTheCitysOwnFiles() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) doc.path("CityObjects").path("demo-street-south").path("attributes").path("street"))
+			.put("street_kind", "lane");
+		Files.writeString(this.city, doc.toString());
+		Path release = layerRelease();
+		Result own = run(this.city.toString(), "--schema-dir", release.toString(), "-r");
+		assertThat(own.code).as(own.out + own.err).isZero();
+		Result generic = run(this.city.toString(), "-r");
+		assertThat(generic.code).isEqualTo(1);
+		assertThat(generic.out).contains("schema-cityjson").contains("street_kind").contains("\"cjval\"");
+	}
+
+	@Test
+	void aReleaseFolderMissingAFileExitsTwo() throws IOException {
+		Path release = layerRelease();
+		Files.delete(release.resolve(TesseraCommand.EXTENSION));
+		Result missing = run(this.city.toString(), "-d", release.toString());
+		assertThat(missing.code).isEqualTo(2);
+		assertThat(missing.err).contains("Cannot read file").contains(TesseraCommand.EXTENSION);
+		Result none = run(this.city.toString(), "-d", this.directory.resolve("nowhere").toString());
+		assertThat(none.code).isEqualTo(2);
+		assertThat(none.err).contains("Cannot read schema folder");
+	}
+
+	private Path layerRelease() throws IOException {
+		Path release = Files.createDirectories(this.directory.resolve("release"));
+		for (String name : List.of(TesseraCommand.CITYJSON_SCHEMA, TesseraCommand.GEOJSON_SCHEMA,
+				TesseraCommand.EXTENSION)) {
+			Files.writeString(release.resolve(name), resource("layer-release/" + name));
+		}
+		return release;
+	}
+
 	@Test
 	void badArgumentsAndUnreadableFilesExitTwo() throws IOException {
 		assertThat(run("--nope").err).contains("Unknown option");

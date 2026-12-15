@@ -28,6 +28,14 @@ public final class TesseraCommand {
 
 	private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
+	static final String CITYJSON_SCHEMA = "tessera-model.cityjson.schema.json";
+
+	static final String GEOJSON_SCHEMA = "tessera-model.geojson.schema.json";
+
+	static final String EXTENSION = "tessera.ext.json";
+
+	static final String TEMPORAL_EXTENSION = "tessera-temporal.ext.json";
+
 	public int run(String[] args, PrintStream out, PrintStream err) {
 		try {
 			return execute(args, out, err);
@@ -56,7 +64,8 @@ public final class TesseraCommand {
 		}
 		try {
 			String city = read(options.file);
-			TesseraValidator validator = new TesseraValidator();
+			TesseraValidator validator = (options.schemaDir != null) ? fromDirectory(options.schemaDir)
+					: new TesseraValidator();
 			List<Check> checks = new ArrayList<>();
 			checks.add(TesseraChecks.file(validator, (options.geojson != null) ? parse(options.geojson) : null));
 			for (Path copy : options.copies) {
@@ -70,6 +79,19 @@ public final class TesseraCommand {
 			err.println(ex.getMessage());
 			return 2;
 		}
+	}
+
+	/**
+	 * A city's own built files, as the core writes them into a release folder. Only these
+	 * files are used; the temporal extension is optional, the others are required.
+	 */
+	private static TesseraValidator fromDirectory(Path directory) throws IOException {
+		if (!Files.isDirectory(directory)) {
+			throw new IOException("Cannot read schema folder " + directory);
+		}
+		Path temporal = directory.resolve(TEMPORAL_EXTENSION);
+		return TesseraValidator.of(read(directory.resolve(CITYJSON_SCHEMA)), read(directory.resolve(GEOJSON_SCHEMA)),
+				read(directory.resolve(EXTENSION)), Files.isRegularFile(temporal) ? read(temporal) : null);
 	}
 
 	private static JsonNode parse(Path path) throws IOException {
@@ -103,17 +125,22 @@ public final class TesseraCommand {
 
 	static String usage() {
 		return """
-				Usage: tessera CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-r|--report] [-s|--summary]
+				Usage: tessera CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
+				               [-r|--report] [-s|--summary]
 
 				Checks a Tessera model file against format 0.3.0: the JSON Schema, the format
 				stamp, and cjval on the + copy with the tessera extensions. With --geojson, the
 				GeoJSON file and its plan twins too. Each --copy is a publication copy: it must
 				say what the main file says and pass cjval with the extensions it names.
 
-				  --geojson   the model's GeoJSON file
-				  --copy      a publication copy (repeat for more)
-				  --report    print the JSON report
-				  --summary   print one status line
+				  --geojson     the model's GeoJSON file
+				  --copy        a publication copy (repeat for more)
+				  --schema-dir  the city's release folder: use its built schemas and extension
+				                (tessera-model.cityjson.schema.json, tessera-model.geojson.schema.json,
+				                tessera.ext.json, and tessera-temporal.ext.json when present) in
+				                place of the format's own. Needed when the city adds words of its own.
+				  --report      print the JSON report
+				  --summary     print one status line
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
 				The parent and type rule (K2, K7) is not checked yet.
@@ -132,6 +159,8 @@ public final class TesseraCommand {
 
 		private Path geojson;
 
+		private Path schemaDir;
+
 		private final List<Path> copies = new ArrayList<>();
 
 		private String error;
@@ -149,7 +178,7 @@ public final class TesseraCommand {
 				else if ("--summary".equals(arg) || "-s".equals(arg)) {
 					options.summary = true;
 				}
-				else if ("--geojson".equals(arg) || "-g".equals(arg) || "--copy".equals(arg) || "-c".equals(arg)) {
+				else if (takesValue(arg)) {
 					if (i + 1 >= args.length) {
 						options.error = arg + " needs a file";
 						break;
@@ -157,6 +186,9 @@ public final class TesseraCommand {
 					Path value = Path.of(args[++i]);
 					if ("--geojson".equals(arg) || "-g".equals(arg)) {
 						options.geojson = value;
+					}
+					else if ("--schema-dir".equals(arg) || "-d".equals(arg)) {
+						options.schemaDir = value;
 					}
 					else {
 						options.copies.add(value);
@@ -173,6 +205,13 @@ public final class TesseraCommand {
 				}
 			}
 			return options;
+		}
+
+		private static boolean takesValue(String arg) {
+			return switch (arg) {
+				case "--geojson", "-g", "--copy", "-c", "--schema-dir", "-d" -> true;
+				default -> false;
+			};
 		}
 
 	}

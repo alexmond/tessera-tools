@@ -51,12 +51,35 @@ public final class TesseraValidator {
 	 * Loads the 0.3.0 files from this jar and compiles the two schemas.
 	 */
 	public TesseraValidator() {
+		this(new TesseraSchema().cityJsonSchema(), new TesseraSchema().geoJsonSchema(), new TesseraSchema().extension(),
+				new TemporalSchema().extension());
+	}
+
+	/**
+	 * Uses a city's own built files in place of the ones in this jar: the core writes
+	 * them into a release folder when the city has a layer of its own words. Only these
+	 * files are used; nothing comes from the jar but the twin kinds.
+	 * @param cityJsonSchema the CityJSON schema text
+	 * @param geoJsonSchema the GeoJSON schema text
+	 * @param extension the {@code tessera} extension text
+	 * @param temporalExtension the {@code tessera_temporal} extension text, or null when
+	 * the release has none
+	 * @return the validator
+	 */
+	public static TesseraValidator of(String cityJsonSchema, String geoJsonSchema, String extension,
+			String temporalExtension) {
+		return new TesseraValidator(cityJsonSchema, geoJsonSchema, extension, temporalExtension);
+	}
+
+	private TesseraValidator(String cityJsonSchema, String geoJsonSchema, String extension, String temporalExtension) {
 		TesseraSchema files = new TesseraSchema();
 		SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
-		this.cityJsonSchema = compile(registry, files.cityJsonSchema());
-		this.geoJsonSchema = compile(registry, files.geoJsonSchema());
-		addExtension(files.extension());
-		addExtension(new TemporalSchema().extension());
+		this.cityJsonSchema = compile(registry, cityJsonSchema);
+		this.geoJsonSchema = compile(registry, geoJsonSchema);
+		addExtension(extension);
+		if (temporalExtension != null) {
+			addExtension(temporalExtension);
+		}
 		JsonNode format = read(TesseraSchema.read(TesseraSchema.FORMAT));
 		format.path("cityjson_own").forEach((name) -> this.cityJsonOwn.add(name.asText()));
 		for (Map.Entry<String, JsonNode> twin : format.path("twins").properties()) {
