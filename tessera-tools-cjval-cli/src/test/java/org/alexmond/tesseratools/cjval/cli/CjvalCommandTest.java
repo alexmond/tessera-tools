@@ -87,6 +87,17 @@ class CjvalCommandTest {
 	}
 
 	@Test
+	void noGeometryGivesTheCjvalVerdictOnly() throws Exception {
+		Path file = directory.resolve("open.json");
+		Files.writeString(file, OPEN_CUBE);
+		Result result = run(file.toString(), "--report", "--no-geometry");
+		assertThat(result.code).isZero();
+		JsonNode report = JsonMapper.builder().build().readTree(result.out);
+		assertThat(report.get("valid").asBoolean()).isTrue();
+		assertThat(report.get("validators")).extracting((node) -> node.get("name").asString()).containsExactly("cjval");
+	}
+
+	@Test
 	void openCubeTextNamesTheGeometryCode() throws Exception {
 		Path file = directory.resolve("open.json");
 		Files.writeString(file, OPEN_CUBE);

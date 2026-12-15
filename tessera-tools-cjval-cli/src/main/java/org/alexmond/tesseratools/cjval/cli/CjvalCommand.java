@@ -16,8 +16,9 @@ import org.alexmond.tesseratools.geometry.GeometryChecks;
 
 /**
  * Checks one CityJSON file. The schema check runs first, then the surface and solid
- * check. {@code --report} prints one shared report. There is no terminal UI, and
- * CityJSONSeq is not in this version.
+ * check. {@code --no-geometry} runs the schema check only, as cjval 0.10.0 does.
+ * {@code --report} prints one shared report. There is no terminal UI, and CityJSONSeq is
+ * not in this version.
  */
 public final class CjvalCommand {
 
@@ -65,6 +66,9 @@ public final class CjvalCommand {
 			extensions.add(read(extension, "extension"));
 		}
 		String name = options.file.getFileName().toString();
+		if (options.noGeometry) {
+			return CheckSequence.of(CjChecks.file(name, extensions)).run(json);
+		}
 		return CheckSequence.of(CjChecks.file(name, extensions), GeometryChecks.file()).run(json);
 	}
 
@@ -90,16 +94,19 @@ public final class CjvalCommand {
 
 	static String usage() {
 		return """
-				Usage: cjval FILE [-r|--report] [-s|--summary] [-e|--extensionfiles EXT]...
+				Usage: cjval FILE [-r|--report] [-s|--summary] [--no-geometry] [-e|--extensionfiles EXT]...
 
-				  --report    print the JSON report
-				  --summary   print one status line
-				  -e EXT      read a CityJSON extension file; repeat for more than one
+				  --report       print the JSON report
+				  --summary      print one status line
+				  --no-geometry  skip the surface and solid check; the result is the cjval 0.10.0 verdict
+				  -e EXT         read a CityJSON extension file; repeat for more than one
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
 				The file is invalid when the schema check fails or a surface or solid check fails.
 				--report prints one check_report. Each validator is one entry.
 				Warnings do not make the file invalid.
+				Extensions are not downloaded: pass each one with -e.
+				A + name with no extension given is an error, even when the file names a url.
 				CityJSONSeq is not in this version.
 				""";
 	}
@@ -111,6 +118,8 @@ public final class CjvalCommand {
 		private boolean report;
 
 		private boolean summary;
+
+		private boolean noGeometry;
 
 		private final List<Path> extensions = new ArrayList<>();
 
@@ -130,6 +139,9 @@ public final class CjvalCommand {
 				}
 				else if ("--summary".equals(arg) || "-s".equals(arg)) {
 					options.summary = true;
+				}
+				else if ("--no-geometry".equals(arg)) {
+					options.noGeometry = true;
 				}
 				else if ("-e".equals(arg) || "--extensionfiles".equals(arg)) {
 					index = extension(options, args, index);
