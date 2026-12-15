@@ -1,0 +1,226 @@
+{
+ "c01-two-kind-objects.city.json": [
+  "theatre1"
+ ],
+ "c02-kind-object-not-matching.city.json": [
+  "house1"
+ ],
+ "c03-bridge-with-building-parts.city.json": [],
+ "geo-broken/height-negative.geojson": [
+  "demo-house"
+ ],
+ "geo-broken/no-id.geojson": [
+  "feature 2"
+ ],
+ "geo-broken/outline-bad-as-source.geojson": [
+  "demo-house-outline"
+ ],
+ "geo-broken/twin-bad-as-source.geojson": [
+  "demo-street-south-corridor"
+ ],
+ "geo-broken/twin-dangling.geojson": [],
+ "geo-broken/twin-wrong-kind.geojson": [],
+ "i01-facet-not-for-the-type.city.json": [
+  "street1"
+ ],
+ "i02-unknown-facet.city.json": [
+  "house1"
+ ],
+ "i03-storey-wrong-facet.city.json": [
+  "house1-s0"
+ ],
+ "i04-terrain-wrong-facet.city.json": [
+  "terrain"
+ ],
+ "i05-object-without-p.city.json": [
+  "house1"
+ ],
+ "i06-tier-p-mismatch.city.json": [
+  "house1"
+ ],
+ "i07-empty-sources-not-excluded.city.json": [
+  "house1"
+ ],
+ "i08-material-narrowing.city.json": [
+  "wall1"
+ ],
+ "i09-ground-source-kind-without-basis.city.json": [
+  "terrain"
+ ],
+ "i10-evidence-word.city.json": [
+  "house1"
+ ],
+ "i11-sources-as-string.city.json": [
+  "house1"
+ ],
+ "i12-by-not-a-person-or-ai.city.json": [
+  "house1"
+ ],
+ "i13-stated-without-value.city.json": [
+  "door1"
+ ],
+ "i14-register-bad-id.city.json": [
+  "sources"
+ ],
+ "i15-old-flat-name.city.json": [
+  "house1"
+ ],
+ "i16-temporal-without-its-extension.city.json": [
+  "temple1"
+ ],
+ "i17-window-year-0.city.json": [
+  "temple1"
+ ],
+ "i18-window-not-an-object.city.json": [
+  "temple1"
+ ],
+ "i19-missing-shape-facet.city.json": [
+  "house1"
+ ],
+ "i20-empty-facet.city.json": [
+  "house1"
+ ],
+ "i21-empty-kind-object.city.json": [
+  "temple1"
+ ],
+ "i22-ref-asl-on-a-street.city.json": [],
+ "i23-unknown-field-in-facet.city.json": [
+  "house1"
+ ],
+ "i24-storey-old-storey-level.city.json": [
+  "house1-r1"
+ ],
+ "i25-dating-without-window.city.json": [],
+ "i26-dating-year-0.city.json": [
+  "mosaic1"
+ ],
+ "i27-dating-evidence-word.city.json": [
+  "temple1"
+ ],
+ "i28-dating-old-text.city.json": [
+  "temple1"
+ ],
+ "i29-material-record-date-without-window.city.json": [],
+ "i32-theatre-typed-othercon.city.json": [
+  "t2"
+ ],
+ "i33-prefixed-old-field.city.json": [
+  "theatre1"
+ ],
+ "i34-dating-open-end-without-basis.city.json": [
+  "temple1"
+ ],
+ "i34-shared-field-bad-word.city.json": [
+  "theatre1"
+ ],
+ "i35-material-record-date-open-end-without-basis.city.json": [
+  "wall1"
+ ],
+ "i35-register-source-without-cite.city.json": [
+  "sources/S1"
+ ],
+ "i36-register-person-unknown-field.city.json": [
+  "sources/P1"
+ ],
+ "i37-floor-measured-word.city.json": [
+  "house1-r1"
+ ],
+ "i38-material-record-old-key.city.json": [
+  "wall1"
+ ],
+ "i39-dating-without-source.city.json": [
+  "temple1"
+ ],
+ "i40-dating-without-evidence-word.city.json": [
+  "mosaic1"
+ ],
+ "i41-version-start-without-source.city.json": [
+  "temple1"
+ ],
+ "i42-exedra-typed-building.city.json": [
+  "ex1"
+ ],
+ "i43-passage-typed-othercon.city.json": [
+  "pass1"
+ ],
+ "i44-street-field-prefixless-flat.city.json": [
+  "street1"
+ ],
+ "k01-road-with-othercon-mosaic.city.json": [
+  "m",
+  "p"
+ ],
+ "k02-square-with-othercon-mosaic.city.json": [
+  "m",
+  "p"
+ ],
+ "k03-building-with-buildingpart-mosaic.city.json": [
+  "m",
+  "p"
+ ],
+ "k04-building-with-bce-mosaic.city.json": [
+  "m",
+  "p"
+ ],
+ "k05-room-with-bce-mosaic.city.json": [
+  "b",
+  "m",
+  "r"
+ ],
+ "k06-building-with-cityfurniture-monument.city.json": [
+  "m",
+  "p"
+ ],
+ "k07-building-with-bf-monument.city.json": [
+  "m",
+  "p"
+ ],
+ "k08-building-with-othercon-child.city.json": [
+  "m",
+  "p"
+ ],
+ "k09-group-road-and-mosaic.city.json": [
+  "m",
+  "r"
+ ],
+ "k10-buildingpart-multisurface.city.json": [
+  "m",
+  "p"
+ ],
+ "k11-bce-without-parent.city.json": [
+  "m"
+ ],
+ "k12-road-with-road-child.city.json": [
+  "m",
+  "p"
+ ],
+ "k13-group-members-without-parents.city.json": [
+  "m",
+  "r"
+ ],
+ "pairs/doorground.030.json": [],
+ "pairs/exedra.030.json": [],
+ "pairs/kinds.030.json": [],
+ "pairs/seed.030.json": [],
+ "pairs/twins.030.json": [],
+ "twins:geo-broken/height-negative.geojson": [],
+ "twins:geo-broken/no-id.geojson": [
+  "demo-street-south-corridor"
+ ],
+ "twins:geo-broken/outline-bad-as-source.geojson": [
+  "demo-house-outline"
+ ],
+ "twins:geo-broken/twin-bad-as-source.geojson": [
+  "demo-street-south-corridor"
+ ],
+ "twins:geo-broken/twin-dangling.geojson": [
+  "demo-street-south-corridor"
+ ],
+ "twins:geo-broken/twin-wrong-kind.geojson": [
+  "demo-street-south-corridor"
+ ],
+ "v01-one-object-per-type.city.json": [],
+ "v02-two-extensions.city.json": [],
+ "v03-bridge.city.json": [],
+ "v04-bridge-with-bridge-parts.city.json": []
+}

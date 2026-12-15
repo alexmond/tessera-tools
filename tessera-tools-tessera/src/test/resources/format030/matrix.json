@@ -1,0 +1,541 @@
+{
+ "about": "The format 0.3.0 cjval matrix (docs/format-030-design.md step 3): each hand-written CityJSON file, the extensions cjval gets (-e, in this order), the verdict cjval 0.10.0 gives (its --report `valid`) and, for an invalid file, a part of the reason it names. Measured 9 Dec 2026. Every file names its referenceSystem; every invalid file differs from v01 (or v02) in one place.",
+ "rows": [
+  {
+   "file": "v01-one-object-per-type.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": true,
+   "what": "one object of each City Object type (11, BuildingStorey included) with the facets its kinds allow; a temple's ground_setting, a storey's floor facet with a stated level, +rule_record, a root +sources register; a dated building (+period_built) and a dated mosaic (+mosaic_date) of the same dating shape, and a material record (+material_mix) with its own date; round A: a theatre with +theatre (shared fields ground bed, ground_depth_m, variant), a temple with +temple (defaults), a door with +door, a mosaic child of a road with +mosaic, a storey with +kind storey, an apse BuildingPart, a Bridge, a floor facet with measured, a spolia facet, material records with their own assessment, closed register entries; A2: the outside mosaic and its street in one CityObjectGroup (no parent link), a mosaic inside a room (BuildingConstructiveElement), a vomitorium (BuildingRoom under its theatre), an exedra (OtherConstruction), +street, +kind terrain; round B: +dating on the temple and the mosaic (the same shape), a material record's own dating"
+  },
+  {
+   "file": "v02-two-extensions.city.json",
+   "extensions": [
+    "tessera",
+    "tessera_temporal"
+   ],
+   "valid": true,
+   "what": "tessera and tessera_temporal (-e twice): version starts and ends as dating values (D-a), +valid_to null, a period word (D-c); the versioned temple carries no +dating"
+  },
+  {
+   "file": "i01-facet-not-for-the-type.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a Road (street) with a treasury's facet",
+   "reason": "\"caryatids\" is not one of"
+  },
+  {
+   "file": "i02-unknown-facet.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a facet no type allows (a typo)",
+   "reason": "\"hieght\" is not one of"
+  },
+  {
+   "file": "i03-storey-wrong-facet.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a BuildingStorey allows only object and floor (G19)",
+   "reason": "\"position\" is not one of [\"object\",\"floor\"]"
+  },
+  {
+   "file": "i04-terrain-wrong-facet.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "the terrain allows only object and ground (evidence design 3.3)",
+   "reason": "\"roof\" is not one of [\"object\",\"ground\"]"
+  },
+  {
+   "file": "i05-object-without-p.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "the object facet without p",
+   "reason": "\"p\" is a required property [path:/object]"
+  },
+  {
+   "file": "i06-tier-p-mismatch.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "tier very_likely with p 0.5 (the tier bands)",
+   "reason": "0.5 is less than the minimum of 0.9 [path:/object/p]"
+  },
+  {
+   "file": "i07-empty-sources-not-excluded.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "sources may be empty only when the tier is excluded",
+   "reason": "[] has less than 1 item [path:/object/sources]"
+  },
+  {
+   "file": "i08-material-narrowing.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "the material facet narrows the evidence words",
+   "reason": "\"hypothesis\" is not one of [\"documented\",\"plausible\"] [path:/material/evidence]"
+  },
+  {
+   "file": "i09-ground-source-kind-without-basis.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a ground source_kind needs evidence and basis",
+   "reason": "\"basis\" is a required property [path:/ground]"
+  },
+  {
+   "file": "i10-evidence-word.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "an evidence word outside the four",
+   "reason": "\"certain\" is not one of"
+  },
+  {
+   "file": "i11-sources-as-string.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "sources as the old comma string",
+   "reason": "is not of type \"array\" [path:/object/sources]"
+  },
+  {
+   "file": "i12-by-not-a-person-or-ai.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "by names a source, not a person or ai",
+   "reason": "does not match \"^(P\\d+|ai)$\" [path:/object/by/0]"
+  },
+  {
+   "file": "i13-stated-without-value.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a stated entry without its value",
+   "reason": "\"value\" is a required property [path:/step/stated]"
+  },
+  {
+   "file": "i14-register-bad-id.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a register key that is not S-, P- or ai",
+   "reason": "\"X1\" does not match"
+  },
+  {
+   "file": "i15-old-flat-name.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a 0.2.0 flat name",
+   "reason": "Attribute 'Building/+p_exists' doesn't have a schema"
+  },
+  {
+   "file": "i16-temporal-without-its-extension.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a version link checked with tessera alone (it is tessera_temporal's)",
+   "reason": "Attribute 'Building/+version_of' doesn't have a schema"
+  },
+  {
+   "file": "i17-window-year-0.city.json",
+   "extensions": [
+    "tessera",
+    "tessera_temporal"
+   ],
+   "valid": false,
+   "what": "a window year 0 (timeline V07)",
+   "reason": "+valid_from -- {\"const\":0} is not allowed for 0 [path:/latest]"
+  },
+  {
+   "file": "i18-window-not-an-object.city.json",
+   "extensions": [
+    "tessera",
+    "tessera_temporal"
+   ],
+   "valid": false,
+   "what": "valid_to as text",
+   "reason": "is not of types \"null\", \"object\""
+  },
+  {
+   "file": "i19-missing-shape-facet.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a Building without the shape facet",
+   "reason": "\"shape\" is a required property"
+  },
+  {
+   "file": "i20-empty-facet.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "an empty facet",
+   "reason": "{} has less than 1 property [path:/roof]"
+  },
+  {
+   "file": "i22-ref-asl-on-a-street.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a street has no reference level (G2)",
+   "reason": "Attribute 'Road/+ref_asl_m' doesn't have a schema"
+  },
+  {
+   "file": "i23-unknown-field-in-facet.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a field the assessment type does not have",
+   "reason": "('confidence' was unexpected) [path:/object]"
+  },
+  {
+   "file": "i24-storey-old-storey-level.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "storey_level is gone (D13)",
+   "reason": "Attribute 'BuildingRoom/+storey_level' doesn't have a schema"
+  },
+  {
+   "file": "i25-dating-without-window.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": true,
+   "what": "a date with its latest year open and a basis that says why (E29, 11 Dec 2026; was invalid before E29)",
+   "reason": null
+  },
+  {
+   "file": "i34-dating-open-end-without-basis.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a date with one end open and no basis (E29: the basis must say why)",
+   "reason": "is not valid under any of the schemas listed in the 'anyOf' keyword"
+  },
+  {
+   "file": "i26-dating-year-0.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a date with year 0 (timeline V07)",
+   "reason": "+dating -- {\"const\":0} is not allowed for 0 [path:/earliest]"
+  },
+  {
+   "file": "i27-dating-evidence-word.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a date with an evidence word outside the four",
+   "reason": "\"certain\" is not one of [\"measured\",\"documented\",\"plausible\",\"hypothesis\"] [path:/evidence]"
+  },
+  {
+   "file": "i28-dating-old-text.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "the 0.2.0 free-text date in +dating",
+   "reason": "\"Hellenistic\" is not of type \"object\""
+  },
+  {
+   "file": "i29-material-record-date-without-window.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": true,
+   "what": "a material record's own date with its earliest year open and a basis that says why (E29, 11 Dec 2026; was invalid before E29)",
+   "reason": null
+  },
+  {
+   "file": "i35-material-record-date-open-end-without-basis.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a material record's own date with one end open and no basis (E29)",
+   "reason": "is not valid under any of the schemas listed in the 'anyOf' keyword"
+  },
+  {
+   "file": "i21-empty-kind-object.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "an empty kind object",
+   "reason": "+temple -- {} has less than 1 property"
+  },
+  {
+   "file": "c01-two-kind-objects.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": true,
+   "what": "K4: a theatre with +theatre and +temple. cjval cannot say it (an extension declares attributes one by one); the JSON Schema refuses it, and check_schema must (step 6)"
+  },
+  {
+   "file": "c02-kind-object-not-matching.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": true,
+   "what": "K4: a building (+kind building) with +theatre, on Building where +theatre is declared. cjval cannot say it; the JSON Schema refuses it, and check_schema must (step 6)"
+  },
+  {
+   "file": "i32-theatre-typed-othercon.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "K2: a theatre typed OtherConstruction",
+   "reason": "+kind -- \"theatre\" is not one of"
+  },
+  {
+   "file": "i33-prefixed-old-field.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "D24: a prefixed old field",
+   "reason": "Attribute 'Building/+theatre_rows' doesn't have a schema"
+  },
+  {
+   "file": "i34-shared-field-bad-word.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "K6: a bad word in a shared field (the theatre's ground words)",
+   "reason": "\"sideways\" is not one of [\"terrace\",\"cut\",\"bed\"] [path:/ground]"
+  },
+  {
+   "file": "i35-register-source-without-cite.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a source without cite (closed register entries)",
+   "reason": "\"cite\" is a required property [path:/S1]"
+  },
+  {
+   "file": "i36-register-person-unknown-field.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a person entry with a field outside name and role",
+   "reason": "('email' was unexpected) [path:/P1]"
+  },
+  {
+   "file": "i37-floor-measured-word.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a floor's measured word outside the seven",
+   "reason": "\"guess\" is not one of"
+  },
+  {
+   "file": "i38-material-record-old-key.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "a material record with the old material_evidence key",
+   "reason": "('material_evidence' was unexpected) [path:/0]"
+  },
+  {
+   "file": "v03-bridge.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": true,
+   "what": "one Bridge object: +kind bridge, a plain Solid (for Beit She'an's bridge pieces)"
+  },
+  {
+   "file": "k01-road-with-othercon-mosaic.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: cjval accepts an OtherConstruction (a mosaic) as a child of a Road. Spec text: OtherConstruction is 1st-level (figs/co.txt), and a note says a 1st-level object 'cannot have a parent' (specs.bs:124-125); the normative text (131-141) only requires parents on 2nd-level objects"
+  },
+  {
+   "file": "k02-square-with-othercon-mosaic.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: the same under a TransportSquare"
+  },
+  {
+   "file": "k03-building-with-buildingpart-mosaic.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: a BuildingPart (MultiSurface) under a Building"
+  },
+  {
+   "file": "k04-building-with-bce-mosaic.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: a BuildingConstructiveElement under a Building (specs.bs:302 any geometry; :305 parents Building, BuildingPart, BuildingRoom)"
+  },
+  {
+   "file": "k05-room-with-bce-mosaic.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: a BuildingConstructiveElement under a BuildingRoom (specs.bs:305)"
+  },
+  {
+   "file": "k06-building-with-cityfurniture-monument.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: cjval accepts a CityFurniture child of a Building (1st-level with a parent: against the note at specs.bs:124)"
+  },
+  {
+   "file": "k07-building-with-bf-monument.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: a BuildingFurniture under a Building (specs.bs:305)"
+  },
+  {
+   "file": "k08-building-with-othercon-child.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: cjval accepts an OtherConstruction child of a Building: cjval does not check parent types"
+  },
+  {
+   "file": "k09-group-road-and-mosaic.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: a CityObjectGroup holding a Road and an OtherConstruction (specs.bs:404-435): the spec's own way to group 1st-level objects"
+  },
+  {
+   "file": "k10-buildingpart-multisurface.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: a BuildingPart may be a MultiSurface (specs.bs:301)"
+  },
+  {
+   "file": "k11-bce-without-parent.city.json",
+   "extensions": [],
+   "valid": false,
+   "what": "K7 fact: a 2nd-level object without parents is refused (specs.bs:141)",
+   "reason": "is not valid under any of the schemas listed in the 'oneOf' keyword"
+  },
+  {
+   "file": "k12-road-with-road-child.city.json",
+   "extensions": [],
+   "valid": true,
+   "what": "K7 fact: the spec's own Road example gives a Road a Road parent (specs.bs:639-647)"
+  },
+  {
+   "file": "i39-dating-without-source.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "D-d: a date without a source",
+   "reason": "+dating -- \"sources\" is a required property"
+  },
+  {
+   "file": "i40-dating-without-evidence-word.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "D-d: a date without an evidence word",
+   "reason": "+dating -- \"evidence\" is a required property"
+  },
+  {
+   "file": "i41-version-start-without-source.city.json",
+   "extensions": [
+    "tessera",
+    "tessera_temporal"
+   ],
+   "valid": false,
+   "what": "D-a, D-d: a version start as a dating value without a source",
+   "reason": "+valid_from -- \"sources\" is a required property"
+  },
+  {
+   "file": "i42-exedra-typed-building.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "A2: an exedra typed Building (it is OtherConstruction)",
+   "reason": "+kind -- \"exedra\" is not one of"
+  },
+  {
+   "file": "i43-passage-typed-othercon.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "A2: a vomitorium typed OtherConstruction (it is BuildingRoom)",
+   "reason": "+kind -- \"passage\" is not one of"
+  },
+  {
+   "file": "i44-street-field-prefixless-flat.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": false,
+   "what": "A2, D24: a street's own field flat (it sits in +street)",
+   "reason": "Attribute 'Road/+paving' doesn't have a schema"
+  },
+  {
+   "file": "k13-group-members-without-parents.city.json",
+   "extensions": [],
+   "valid": false,
+   "what": "A2 fact: a group's members must name the group in parents (specs.bs:412); an outside mosaic in a group has parents [the group]",
+   "reason": "doesn't reference correct parent"
+  },
+  {
+   "file": "v04-bridge-with-bridge-parts.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": true,
+   "what": "Round C: a Bridge (+ref_asl_m, the deck level) with a BridgeRoom (kind room) and a BridgeConstructiveElement (kind walls): a bridge's parts take the Bridge-family types (specs.bs:232-238)"
+  },
+  {
+   "file": "c03-bridge-with-building-parts.city.json",
+   "extensions": [
+    "tessera"
+   ],
+   "valid": true,
+   "what": "Round C: a Bridge with a BuildingRoom and a BuildingConstructiveElement child. cjval accepts it (it does not check parent types); the K2/round C parent rule refuses it in the replay (tools/replay030.py) and must in check_schema (step 6)"
+  }
+ ]
+}
