@@ -71,12 +71,25 @@ public final class TesseraValidator {
 
 	private final JsonNode stamp;
 
+	private final FormatTree tree;
+
 	/**
 	 * Loads the 0.3.0 files from this jar and compiles the two schemas.
 	 */
 	public TesseraValidator() {
 		this(new TesseraSchema().cityJsonSchema(), new TesseraSchema().geoJsonSchema(), new TesseraSchema().extension(),
-				new TemporalSchema().extension());
+				new TemporalSchema().extension(), TesseraSchema.read(TesseraSchema.FORMAT));
+	}
+
+	/**
+	 * The jar's schemas and extensions with another {@code format.json}: for tests of the
+	 * rules it carries.
+	 * @param format the {@code format.json} text
+	 * @return the validator
+	 */
+	static TesseraValidator withFormat(String format) {
+		return new TesseraValidator(new TesseraSchema().cityJsonSchema(), new TesseraSchema().geoJsonSchema(),
+				new TesseraSchema().extension(), new TemporalSchema().extension(), format);
 	}
 
 	/**
@@ -92,7 +105,8 @@ public final class TesseraValidator {
 	 */
 	public static TesseraValidator of(String cityJsonSchema, String geoJsonSchema, String extension,
 			String temporalExtension) {
-		return new TesseraValidator(cityJsonSchema, geoJsonSchema, extension, temporalExtension);
+		return new TesseraValidator(cityJsonSchema, geoJsonSchema, extension, temporalExtension,
+				TesseraSchema.read(TesseraSchema.FORMAT));
 	}
 
 	/**
@@ -143,7 +157,8 @@ public final class TesseraValidator {
 		return text;
 	}
 
-	private TesseraValidator(String cityJsonSchema, String geoJsonSchema, String extension, String temporalExtension) {
+	private TesseraValidator(String cityJsonSchema, String geoJsonSchema, String extension, String temporalExtension,
+			String formatText) {
 		TesseraSchema files = new TesseraSchema();
 		SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
 		this.cityJsonSchema = compile(registry, cityJsonSchema);
@@ -152,7 +167,8 @@ public final class TesseraValidator {
 		if (temporalExtension != null) {
 			addExtension(temporalExtension);
 		}
-		JsonNode format = read(TesseraSchema.read(TesseraSchema.FORMAT));
+		JsonNode format = read(formatText);
+		this.tree = format.has("tree") ? FormatTree.of(format.path("tree")) : null;
 		format.path("cityjson_own").forEach((name) -> this.cityJsonOwn.add(name.asText()));
 		for (Map.Entry<String, JsonNode> twin : format.path("twins").properties()) {
 			List<String> kinds = new ArrayList<>();
@@ -167,7 +183,7 @@ public final class TesseraValidator {
 
 	/**
 	 * The format check of a main file pair: F1 and F5 on the GeoJSON file (when given),
-	 * F2, F6 and F7 on the CityJSON file.
+	 * F2, F4, F6 and F7 on the CityJSON file.
 	 * @param city the CityJSON document
 	 * @param geo the GeoJSON document, or null
 	 * @return what was found
@@ -185,7 +201,9 @@ public final class TesseraValidator {
 		Map<String, JsonNode> named = new LinkedHashMap<>();
 		used.forEach((name) -> named.put(name, this.extensionRef.get(name)));
 		ObjectNode plus = FormatRules.plusCopy(city, this.rootNames, this.cityJsonOwn, named);
-		return new FormatReport(geojson, cityjson, twinErrors, stampProblems, Map.of(), cjval(plus, used));
+		List<String> treeProblems = (this.tree != null) ? this.tree.problems(city) : List.of();
+		return new FormatReport(geojson, cityjson, twinErrors, stampProblems, Map.of(), cjval(plus, used),
+				treeProblems);
 	}
 
 	/**
@@ -211,7 +229,16 @@ public final class TesseraValidator {
 		else {
 			cjval = cjval(copy, named);
 		}
-		return new FormatReport(Map.of(), Map.of(), Map.of(), List.of(), problems, cjval);
+		return new FormatReport(Map.of(), Map.of(), Map.of(), List.of(), problems, cjval, List.of());
+	}
+
+	/**
+	 * Whether the format files carry the kinds table the tree rule (F4: K2, K7) needs.
+	 * Without it {@link #validate} does not run that rule.
+	 * @return true when F4 runs
+	 */
+	public boolean checksTree() {
+		return this.tree != null;
 	}
 
 	/**

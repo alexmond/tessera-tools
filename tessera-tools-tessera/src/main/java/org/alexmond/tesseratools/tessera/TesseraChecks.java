@@ -23,6 +23,11 @@ import tools.jackson.databind.JsonNode;
  */
 public final class TesseraChecks {
 
+	/**
+	 * Listed as not checked while the format files carry no kinds table.
+	 */
+	static final String NO_TREE = "tree: the parent and type rule (F4: K2, K7); the format files carry no kinds table";
+
 	private TesseraChecks() {
 	}
 
@@ -55,6 +60,11 @@ public final class TesseraChecks {
 		add(out, "twin", report.twins());
 		report.stamp().forEach((message) -> out.add(Finding.error("stamp", "", message)));
 		report.cjval().forEach((message) -> out.add(Finding.error("cjval", "", message)));
+		for (String message : report.tree()) {
+			int colon = message.indexOf(": ");
+			out.add((colon > 0) ? Finding.error("tree", message.substring(0, colon), message.substring(colon + 2))
+					: Finding.error("tree", "", message));
+		}
 		return out;
 	}
 
@@ -62,7 +72,8 @@ public final class TesseraChecks {
 		found.forEach((id, messages) -> messages.forEach((message) -> out.add(Finding.error(code, id, message))));
 	}
 
-	private static CheckResult run(String name, String text, Function<JsonNode, FormatReport> rule) {
+	private static CheckResult run(String name, String text, Function<JsonNode, FormatReport> rule,
+			List<String> notChecked) {
 		JsonNode doc;
 		try {
 			doc = Jsons.mapper().readTree(text);
@@ -70,7 +81,7 @@ public final class TesseraChecks {
 		catch (JacksonException ex) {
 			return CheckResult.of(name, List.of(Finding.error("json_syntax", "", ex.getOriginalMessage())), List.of());
 		}
-		return CheckResult.of(name, findings(rule.apply(doc)), List.of());
+		return CheckResult.of(name, findings(rule.apply(doc)), notChecked);
 	}
 
 	private record Main(TesseraValidator validator, JsonNode geo) implements Check {
@@ -82,7 +93,8 @@ public final class TesseraChecks {
 
 		@Override
 		public CheckResult check(String text) {
-			return run(name(), text, (city) -> this.validator.validate(city, this.geo));
+			List<String> notChecked = this.validator.checksTree() ? List.of() : List.of(NO_TREE);
+			return run(name(), text, (city) -> this.validator.validate(city, this.geo), notChecked);
 		}
 
 	}
@@ -96,7 +108,7 @@ public final class TesseraChecks {
 
 		@Override
 		public CheckResult check(String text) {
-			return run(name(), text, (main) -> this.validator.validateCopy(this.copy, main));
+			return run(name(), text, (main) -> this.validator.validateCopy(this.copy, main), List.of());
 		}
 
 	}

@@ -266,7 +266,7 @@ class TesseraValidatorTest {
 	 * The plain form of a {@code +} file: no {@code +} on attributes or root members, no
 	 * {@code extensions}.
 	 */
-	private static ObjectNode plain(ObjectNode plus) {
+	static ObjectNode plain(ObjectNode plus) {
 		ObjectNode out = Jsons.mapper().createObjectNode();
 		plus.properties().forEach((member) -> {
 			if (!"extensions".equals(member.getKey())) {
@@ -287,15 +287,15 @@ class TesseraValidatorTest {
 		return out;
 	}
 
-	private static ObjectNode pair(String name) {
+	static ObjectNode pair(String name) {
 		return (ObjectNode) json("format030/pairs/" + name + ".030.json").path("doc");
 	}
 
-	private static ObjectNode json(String path) {
+	static ObjectNode json(String path) {
 		return (ObjectNode) Jsons.mapper().readTree(text(path));
 	}
 
-	private static String text(String path) {
+	static String text(String path) {
 		try (InputStream in = TesseraValidatorTest.class.getResourceAsStream("/" + path)) {
 			if (in == null) {
 				throw new IllegalStateException("Missing " + path);

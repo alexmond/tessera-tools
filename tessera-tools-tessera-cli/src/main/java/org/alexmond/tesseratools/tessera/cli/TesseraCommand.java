@@ -122,7 +122,6 @@ public final class TesseraCommand {
 				  --summary     print one status line
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
-				The parent and type rule (K2, K7) is not checked yet.
 				""";
 	}
 

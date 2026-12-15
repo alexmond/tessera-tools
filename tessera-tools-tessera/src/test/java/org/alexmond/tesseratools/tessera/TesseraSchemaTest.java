@@ -21,7 +21,7 @@ class TesseraSchemaTest {
 	}
 
 	/**
-	 * The pin the Tessera core sent for format 0.3.0 (core commit 695ef461). A new pin
+	 * The pin the Tessera core sent for format 0.3.0 (core commit df72d6f1). A new pin
 	 * changes these values and nothing else.
 	 */
 	@Test
@@ -42,7 +42,7 @@ class TesseraSchemaTest {
 	@Test
 	void theFormatFactsAreTheGeneratedFile() throws NoSuchAlgorithmException {
 		assertThat(sha256(TesseraSchema.read(TesseraSchema.FORMAT)))
-			.isEqualTo("798e4cb3aee815f19b91093bf7ab275ba9961aa3c2bd54295364d0bfa92fe3a9");
+			.isEqualTo("ed91498207b6519f954637c7955ffb1ddd49e6e03f5cd12c214aacd322d61275");
 	}
 
 	@Test

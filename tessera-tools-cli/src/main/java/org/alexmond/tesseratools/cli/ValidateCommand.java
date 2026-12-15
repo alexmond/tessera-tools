@@ -136,7 +136,8 @@ public final class ValidateCommand {
 				  geometry           its surfaces and solids
 				  geojson FILE       the GeoJSON file: RFC 7946
 				  tessera            the format 0.3.0 check: both JSON Schemas, plan twins, the
-				                     format stamp, cjval on the + copy with the tessera extensions
+				                     parent and type rule, the format stamp, cjval on the + copy
+				                     with the tessera extensions
 				  tessera-copy FILE  a publication copy: it says what the main file says, and
 				                     passes cjval with the extensions it names
 
@@ -151,8 +152,7 @@ public final class ValidateCommand {
 				  --summary      print one status line
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
-				Warnings do not make the file invalid. The parent and type rule (K2, K7) is not
-				checked yet.
+				Warnings do not make the file invalid.
 				""";
 	}
 
