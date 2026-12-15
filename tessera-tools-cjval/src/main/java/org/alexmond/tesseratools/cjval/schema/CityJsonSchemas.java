@@ -2,6 +2,7 @@ package org.alexmond.tesseratools.cjval.schema;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -9,6 +10,13 @@ import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaLocation;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import com.networknt.schema.dialect.BasicDialectRegistry;
+import com.networknt.schema.dialect.Dialect;
+import com.networknt.schema.dialect.Draft201909;
+import com.networknt.schema.dialect.Draft202012;
+import com.networknt.schema.dialect.Draft4;
+import com.networknt.schema.dialect.Draft6;
+import com.networknt.schema.dialect.Draft7;
 import com.networknt.schema.resource.SchemaIdResolvers;
 
 import org.alexmond.tesseratools.cjval.json.Jsons;
@@ -21,6 +29,15 @@ import tools.jackson.databind.JsonNode;
 public final class CityJsonSchemas {
 
 	private static final Map<Integer, SchemaRegistry> REGISTRIES = new ConcurrentHashMap<>();
+
+	private static final Map<Integer, SchemaRegistry> STOCK_REGISTRIES = new ConcurrentHashMap<>();
+
+	/**
+	 * Draft 7 with {@link VerdictFirstOneOf} in place of the stock {@code oneOf}.
+	 */
+	private static final Dialect DRAFT_7 = Dialect.builder(Draft7.getInstance())
+		.keyword(VerdictFirstOneOf.KEYWORD)
+		.build();
 
 	private CityJsonSchemas() {
 	}
@@ -43,7 +60,16 @@ public final class CityJsonSchemas {
 	}
 
 	public static Schema compile(JsonNode schema, int versionFile) {
-		SchemaRegistry registry = REGISTRIES.computeIfAbsent(versionFile, CityJsonSchemas::registry);
+		return compile(schema, versionFile, true);
+	}
+
+	/**
+	 * Compiles with or without {@link VerdictFirstOneOf}. Both give the same messages;
+	 * tests compare them.
+	 */
+	static Schema compile(JsonNode schema, int versionFile, boolean verdictFirst) {
+		SchemaRegistry registry = verdictFirst ? REGISTRIES.computeIfAbsent(versionFile, CityJsonSchemas::registry)
+				: STOCK_REGISTRIES.computeIfAbsent(versionFile, CityJsonSchemas::stockRegistry);
 		String id = schema.path("$id").asString();
 		if (id == null || id.isEmpty()) {
 			return registry.getSchema(schema);
@@ -52,6 +78,13 @@ public final class CityJsonSchemas {
 	}
 
 	private static SchemaRegistry registry(int versionFile) {
+		BasicDialectRegistry dialects = new BasicDialectRegistry(List.of(DRAFT_7, Draft4.getInstance(),
+				Draft6.getInstance(), Draft201909.getInstance(), Draft202012.getInstance()));
+		return SchemaRegistry.withDefaultDialect(DRAFT_7, (builder) -> builder.dialectRegistry(dialects)
+			.schemaIdResolvers((resolvers) -> map(resolvers, versionFile)));
+	}
+
+	private static SchemaRegistry stockRegistry(int versionFile) {
 		return SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_7,
 				(builder) -> builder.schemaIdResolvers((resolvers) -> map(resolvers, versionFile)));
 	}
