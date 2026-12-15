@@ -21,6 +21,7 @@ import org.alexmond.tesseratools.common.CheckResult;
 import org.alexmond.tesseratools.common.Finding;
 import org.alexmond.tesseratools.temporal.TemporalSchema;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -108,15 +109,38 @@ public final class TesseraValidator {
 			throw new IOException("Cannot read schema folder " + folder);
 		}
 		Path temporal = folder.resolve(TEMPORAL_EXTENSION);
-		return of(readFile(folder.resolve(CITYJSON_SCHEMA)), readFile(folder.resolve(GEOJSON_SCHEMA)),
-				readFile(folder.resolve(EXTENSION)), Files.isRegularFile(temporal) ? readFile(temporal) : null);
+		String cityJson = readFile(folder.resolve(CITYJSON_SCHEMA));
+		String geoJson = readFile(folder.resolve(GEOJSON_SCHEMA));
+		String extension = readFile(folder.resolve(EXTENSION));
+		String temporalText = Files.isRegularFile(temporal) ? readFile(temporal) : null;
+		try {
+			return of(cityJson, geoJson, extension, temporalText);
+		}
+		catch (RuntimeException ex) {
+			throw new IOException("Cannot use schema folder " + folder + ": " + ex.getMessage(), ex);
+		}
 	}
 
+	/**
+	 * Reads one release file and checks that it is a JSON object, so a broken file is
+	 * named.
+	 */
 	private static String readFile(Path path) throws IOException {
 		if (!Files.isRegularFile(path)) {
 			throw new IOException("Cannot read file " + path);
 		}
-		return Files.readString(path);
+		String text = Files.readString(path);
+		JsonNode node;
+		try {
+			node = read(text);
+		}
+		catch (JacksonException ex) {
+			throw new IOException("Cannot parse " + path + ": " + ex.getOriginalMessage(), ex);
+		}
+		if (!node.isObject()) {
+			throw new IOException("Cannot use " + path + ": it is not a JSON object");
+		}
+		return text;
 	}
 
 	private TesseraValidator(String cityJsonSchema, String geoJsonSchema, String extension, String temporalExtension) {

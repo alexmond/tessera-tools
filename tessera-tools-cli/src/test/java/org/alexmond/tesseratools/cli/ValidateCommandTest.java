@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.alexmond.tesseratools.tessera.FormatRules;
+import org.alexmond.tesseratools.tessera.TesseraValidator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -111,6 +112,36 @@ class ValidateCommandTest {
 		assertThat(parse.code).isEqualTo(2);
 		assertThat(parse.err).contains("Cannot parse");
 		assertThat(run().code).isEqualTo(2);
+	}
+
+	@Test
+	void aBrokenReleaseFileExitsTwoAndIsNamed() throws IOException {
+		Path release = Files.createDirectories(this.directory.resolve("release"));
+		for (String name : List.of(TesseraValidator.CITYJSON_SCHEMA, TesseraValidator.GEOJSON_SCHEMA)) {
+			Files.writeString(release.resolve(name), resource("layer-release/" + name));
+		}
+		Files.writeString(release.resolve(TesseraValidator.EXTENSION), "{");
+		Result broken = run(this.city.toString(), "-d", release.toString());
+		assertThat(broken.code).isEqualTo(2);
+		assertThat(broken.err).contains("Cannot parse").contains(TesseraValidator.EXTENSION);
+		Files.writeString(release.resolve(TesseraValidator.EXTENSION), "[]");
+		Result wrong = run(this.city.toString(), "-d", release.toString());
+		assertThat(wrong.code).isEqualTo(2);
+		assertThat(wrong.err).contains("not a JSON object").contains(TesseraValidator.EXTENSION);
+	}
+
+	@Test
+	void everyValidatorRunsAndTheTextNamesEachOne() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.geo.toFile());
+		ArrayNode ring = (ArrayNode) doc.path("features").get(0).path("geometry").path("coordinates").get(0);
+		((ArrayNode) ring.get(1)).set(1, 91.0);
+		Files.writeString(this.geo, doc.toString());
+		ObjectNode city = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) city.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		Files.writeString(this.city, city.toString());
+		Result result = run(this.city.toString(), "-g", this.geo.toString());
+		assertThat(result.code).isEqualTo(1);
+		assertThat(result.out).contains("geojson twins.geojson: position").contains("tessera: stamp:");
 	}
 
 	@Test
