@@ -190,8 +190,12 @@ final class Triangles {
 
 	private static boolean coplanarOverlap(double[] a, double[] b, double[] c, double[] d, double[] e, double[] f,
 			double[] normal, double eps) {
+		int axis = Math3.dominantAxis(normal);
+		if (!mayOverlap(flat2(a, axis), flat2(b, axis), flat2(c, axis), flat2(d, axis), flat2(e, axis), flat2(f, axis),
+				eps)) {
+			return false;
+		}
 		try {
-			int axis = Math3.dominantAxis(normal);
 			Polygon left = flatTriangle(a, b, c, axis);
 			Polygon right = flatTriangle(d, e, f, axis);
 			return left.intersection(right).getArea() > eps;
@@ -199,6 +203,70 @@ final class Triangles {
 		catch (IllegalArgumentException ex) {
 			return false;
 		}
+	}
+
+	/**
+	 * False only when the overlap area of two flat triangles cannot be above {@code eps}:
+	 * their boxes overlap in an area of at most {@code eps}, or an edge line keeps them
+	 * apart (touching counts as apart, since the shared part has no area). Otherwise the
+	 * caller computes the area. This saves a JTS overlay for most pairs.
+	 */
+	static boolean mayOverlap(double[] a, double[] b, double[] c, double[] d, double[] e, double[] f, double eps) {
+		double w = Math.min(max(a[0], b[0], c[0]), max(d[0], e[0], f[0]))
+				- Math.max(min(a[0], b[0], c[0]), min(d[0], e[0], f[0]));
+		double h = Math.min(max(a[1], b[1], c[1]), max(d[1], e[1], f[1]))
+				- Math.max(min(a[1], b[1], c[1]), min(d[1], e[1], f[1]));
+		if (w <= 0 || h <= 0 || w * h <= eps) {
+			return false;
+		}
+		double[][] first = { a, b, c };
+		double[][] second = { d, e, f };
+		return !edgeSeparates(first, second) && !edgeSeparates(second, first);
+	}
+
+	private static boolean edgeSeparates(double[][] edges, double[][] other) {
+		for (int i = 0; i < 3; i++) {
+			double[] p = edges[i];
+			double[] q = edges[(i + 1) % 3];
+			double nx = q[1] - p[1];
+			double ny = p[0] - q[0];
+			double lo = Double.POSITIVE_INFINITY;
+			double hi = Double.NEGATIVE_INFINITY;
+			for (double[] t : edges) {
+				double s = nx * t[0] + ny * t[1];
+				lo = Math.min(lo, s);
+				hi = Math.max(hi, s);
+			}
+			double olo = Double.POSITIVE_INFINITY;
+			double ohi = Double.NEGATIVE_INFINITY;
+			for (double[] t : other) {
+				double s = nx * t[0] + ny * t[1];
+				olo = Math.min(olo, s);
+				ohi = Math.max(ohi, s);
+			}
+			if (ohi <= lo || olo >= hi) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static double min(double p, double q, double r) {
+		return Math.min(p, Math.min(q, r));
+	}
+
+	private static double max(double p, double q, double r) {
+		return Math.max(p, Math.max(q, r));
+	}
+
+	private static double[] flat2(double[] p, int drop) {
+		if (drop == 0) {
+			return new double[] { p[1], p[2] };
+		}
+		if (drop == 1) {
+			return new double[] { p[0], p[2] };
+		}
+		return new double[] { p[0], p[1] };
 	}
 
 	private static Polygon flatTriangle(double[] a, double[] b, double[] c, int drop) {
