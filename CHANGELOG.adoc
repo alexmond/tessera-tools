@@ -1,6 +1,6 @@
 = Changelog
 
-== 0.1.0 (unreleased)
+== 0.1.0
 
 * *New:* Java port of cjval 0.10.0 as `tessera-tools-cjval`, plus a Spring Boot starter.
 * *New:* `tessera-tools-geojson`, a GeoJSON validator on Jackson 3 and NetworkNT.
