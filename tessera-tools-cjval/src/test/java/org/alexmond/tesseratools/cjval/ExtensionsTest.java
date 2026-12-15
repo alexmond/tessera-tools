@@ -72,4 +72,16 @@ class ExtensionsTest {
 		Cases.invalid(results, "extensions");
 	}
 
+	@Test
+	void extensionDependentRequired() {
+		ObjectNode city = Cases.json("cases/ext-20.json");
+		ObjectNode ground = ((ObjectNode) city.at("/CityObjects/un")).putObject("attributes").putObject("+ground");
+		ground.put("source_kind", "guessed");
+		String[] extensions = { "schemas/extensions/20/generic.ext.json", "schemas/extensions/20/dependent.ext.json" };
+		Cases.invalid(Cases.check(Cases.write(city), extensions), "extensions");
+
+		ground.put("evidence", "documented").put("basis", "a plan");
+		Cases.valid(Cases.check(Cases.write(city), extensions), "extensions");
+	}
+
 }

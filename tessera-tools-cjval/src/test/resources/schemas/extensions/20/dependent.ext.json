@@ -1,0 +1,21 @@
+{
+  "type": "CityJSONExtension",
+  "name": "Dependent",
+  "uri": "",
+  "version": "1.0",
+  "versionCityJSON": "2.0",
+  "description": "A test extension: an attribute whose rule is dependentRequired, which cjval 0.10.0 applies under Draft 7.",
+  "extraRootProperties": {},
+  "extraAttributes": {
+    "+GenericCityObject": {
+      "+ground": {
+        "type": "object",
+        "dependentRequired": {
+          "source_kind": ["evidence", "basis"]
+        }
+      }
+    }
+  },
+  "extraSemanticSurfaces": {},
+  "extraCityObjects": {}
+}
