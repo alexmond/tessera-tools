@@ -1,0 +1,142 @@
+{
+ "about": "HAND-WRITTEN 0.3.0 side of pairs/kinds.020.json (no code made it; #229 S0). The main file's plain form (no '+'). Geometry was dropped from the 0.2.0 cut (size), so none here. Test values, marked here because the comparator cannot check them: each object's ref_asl_m is its ground_max_z_m (the real ±0.00 is the stylobate top, orchestra or arena, from the kind's records, G2; not in the 0.2.0 output, so any value gives identity), and the level_basis texts (engine-derived; presence only).",
+ "design_rows": [
+  "2.8.2 / D24: a kind's own fields in its kind object, no prefix (+temple, +treasury, +stoa, +theatre, +stadium; flat_names temples, stoa, theatre, stadium)",
+  "K6 / P2: variant, defaults, unchecked, ground in the kind object (kind_shared)",
+  "section 7 third round ('terrace still goes to <kind>_fill_height_m') and the section 4 rename table: <kind>_ground_depth_m with ground terrace becomes <kind>.fill_height_m (flat_names by_field <kind>.ground; 2.8.2 'P2 reconciled' is the other case, bed/level/given)",
+  "G4 renames: theatre_top_built_m, theatre_top_stated_m to theatre.top_*_height_m (no arithmetic: section 4 value table), theatre_front_*_m to theatre.front_*_rise_m (G4, no arithmetic stated); theatre_depth_m to theatre.tread_m comes from flat_names theatre (source: naming review), not G4",
+  "evidence design 8.2: the six *_ground_basis merge into ground_setting.basis",
+  "2.1 assessment type: evidence, p, tier, basis, method, level, tolerance_m moves; sources as an array",
+  "section 4 'Value arithmetic' and flat_names value 'old - ref_asl_m': base_z_m, top_z_m to _height_m; ground_*_z_m to ground_*_asl_m",
+  "G16 the stamp {name, version}"
+ ],
+ "doc": {
+  "type": "CityJSON",
+  "version": "2.0",
+  "transform": {"scale": [0.001, 0.001, 0.001], "translate": [-150.005, -150.004, 96.97]},
+  "metadata": {"tessera_format": {"name": "tessera", "version": "0.3.0"}},
+  "CityObjects": {
+   "temple-1": {
+    "type": "Building",
+    "attributes": {
+     "name": "Synthetic temple",
+     "kind": "temple",
+     "temple": {"variant": 1, "columns": 38, "unchecked": ["entablature.frieze_height_m"], "defaults": ["steps.riser_m", "steps.tread_m"], "ground": "terrace", "fill_height_m": 0.549},
+     "ref_asl_m": 98.52,
+     "ground_min_asl_m": 97.97,
+     "ground_max_asl_m": 98.52,
+     "base_height_m": -1.55,
+     "top_height_m": 12.822,
+     "notes": "Evidence lowered from 'documented' to hypothesis: entablature.frieze_height_m read only from OCR (checked false). Riser or tread: a default, hypothesis.",
+     "model_date": "undated, demo",
+     "slab_solids": 49,
+     "assessment": {
+      "object": {"evidence": "hypothesis", "sources": ["S0"], "p": 0.9, "tier": "very_likely", "basis": "synthetic"},
+      "position": {"level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 4 from evidence label"},
+      "footprint": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from no evidence field: hypothesis"},
+      "height": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): height 4 from no evidence field: hypothesis"},
+      "shape": {"level": 4, "p": 0.25},
+      "ground_setting": {"basis": "hypothesis: a levelled platform 2 m wider than the footprint, filled up to 0.55 m at the low side; no source gives it"}
+     }
+    }
+   },
+   "treasury-1": {
+    "type": "Building",
+    "attributes": {
+     "name": "Synthetic treasury",
+     "kind": "treasury",
+     "treasury": {"variant": 1, "columns": 2, "order": "doric", "metopes_front": 6, "metopes_flank": 9, "pitch_deg": 15.0, "ridge_height_m": 0.8802, "ground": "terrace", "fill_height_m": 0.211, "defaults": ["cella.wall_height_m (hypothesis: the wall as high as the porch column)", "roof.pitch_deg"]},
+     "ref_asl_m": 98.79,
+     "ground_min_asl_m": 98.58,
+     "ground_max_asl_m": 98.79,
+     "base_height_m": -1.21,
+     "top_height_m": 6.35,
+     "notes": "Defaults and derived values: hypothesis.",
+     "model_date": "undated, demo",
+     "slab_solids": 7,
+     "assessment": {
+      "object": {"evidence": "measured", "sources": ["S0"], "p": 0.9, "tier": "very_likely", "basis": "synthetic"},
+      "position": {"method": "synthetic", "level": 1, "tolerance_m": 5, "p": 0.9, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 1 from evidence label"},
+      "footprint": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from no evidence field: hypothesis"},
+      "height": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): height 4 from no evidence field: hypothesis"},
+      "shape": {"level": 4, "p": 0.25},
+      "ground_setting": {"basis": "hypothesis: a levelled platform 2 m wider than the footprint, filled up to 0.21 m at the low side; no source gives it"}
+     }
+    }
+   },
+   "S1": {
+    "type": "Building",
+    "attributes": {
+     "name": "Synthetic Ionic stoa",
+     "kind": "stoa",
+     "stoa": {"variant": 1, "columns": 9, "bays": 8, "back_posts": 28, "front_lower_bound": true, "defaults": ["steps.riser_m", "steps.tread_m", "back_wall.thickness_m", "back_wall.height_m", "roof.pitch_deg", "back_posts.width_m"], "ground": "terrace", "fill_height_m": 0.661},
+     "ref_asl_m": 102.08,
+     "ground_min_asl_m": 101.42,
+     "ground_max_asl_m": 102.08,
+     "base_height_m": -1.66,
+     "top_height_m": 5.752,
+     "notes": "The front is a lower bound (more than 26.5 m); 28.64 m is built. Some values are defaults (hypothesis).",
+     "model_date": "undated, demo",
+     "slab_solids": 44,
+     "assessment": {
+      "object": {"evidence": "documented", "sources": ["S0"], "p": 0.9, "tier": "very_likely", "basis": "synthetic"},
+      "position": {"level": 2, "tolerance_m": 15, "p": 0.75, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 2 from evidence label"},
+      "footprint": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from no evidence field: hypothesis"},
+      "height": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): height 4 from no evidence field: hypothesis"},
+      "shape": {"level": 4, "p": 0.25},
+      "ground_setting": {"basis": "hypothesis: a levelled platform 2 m wider than the lowest step, filled up to 0.66 m at the low side; no source gives it"}
+     }
+    }
+   },
+   "T1": {
+    "type": "Building",
+    "attributes": {
+     "name": "Synthetic theatre",
+     "kind": "theatre",
+     "theatre": {"variant": 1, "rows": 10, "rise_m": 0.37, "tread_m": 0.69, "top_built_height_m": 5.9, "outer_radius_m": 18.1, "angle_deg": 200, "top_angle_deg": 120, "front_lower_rise_m": 1.1, "front_upper_rise_m": 1.1, "top_stated_height_m": 5.9, "unchecked": ["cavea.row_rise_m", "cavea.row_depth_m"], "defaults": ["cavea.vertical_front_height_m.lower", "cavea.vertical_front_height_m.upper", "cavea.aisle_width_m", "orchestra.floor_asl_m"], "ground": "terrace", "fill_height_m": 0.815},
+     "ref_asl_m": 102.59,
+     "ground_min_asl_m": 101.77,
+     "ground_max_asl_m": 102.59,
+     "base_height_m": -1.82,
+     "top_height_m": 5.998,
+     "notes": "Evidence lowered from 'documented' to hypothesis: cavea.row_rise_m, cavea.row_depth_m read only from OCR (checked false). Defaults and derived values: hypothesis.",
+     "model_date": "undated, demo",
+     "slab_solids": 198,
+     "assessment": {
+      "object": {"evidence": "hypothesis", "sources": ["S0"], "p": 0.9, "tier": "very_likely", "basis": "synthetic"},
+      "position": {"method": "synthetic", "level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 4 from evidence label"},
+      "footprint": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from no evidence field: hypothesis"},
+      "height": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): height 4 from no evidence field: hypothesis"},
+      "shape": {"level": 4, "p": 0.25},
+      "ground_setting": {"basis": "hypothesis: a levelled platform 2 m wider than the lowest step, filled up to 0.81 m at the low side; no source gives it"}
+     }
+    }
+   },
+   "ST1": {
+    "type": "Building",
+    "attributes": {
+     "name": "Synthetic stadium",
+     "kind": "stadium",
+     "stadium": {"variant": 1, "track_length_m": 80, "rows_north": 4, "rows_south": 2, "rows_curve": 2, "bays": 10, "bays_north": 4, "bays_south": 4, "bays_curve": 2, "capacity_computed": 1023, "capacity_stated": 6500, "defaults": ["banks.row_rise_m", "banks.row_depth_m", "banks.stair_width_m", "capacity.seat_width_m", "banks.rows_curve"], "ground": "terrace", "fill_height_m": 0.934},
+     "ref_asl_m": 102.46,
+     "ground_min_asl_m": 101.52,
+     "ground_max_asl_m": 102.46,
+     "base_height_m": -1.94,
+     "top_height_m": 1.596,
+     "notes": "Some values are defaults (hypothesis).",
+     "model_date": "undated, demo",
+     "slab_solids": 86,
+     "assessment": {
+      "object": {"evidence": "documented", "sources": ["S0"], "p": 0.9, "tier": "very_likely", "basis": "synthetic"},
+      "position": {"method": "synthetic", "level": 2, "tolerance_m": 15, "p": 0.75, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 2 from evidence label"},
+      "footprint": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from no evidence field: hypothesis"},
+      "height": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): height 4 from no evidence field: hypothesis"},
+      "shape": {"level": 4, "p": 0.25},
+      "ground_setting": {"basis": "hypothesis: a levelled platform 2 m wider than the lowest step, filled up to 0.93 m at the low side; no source gives it"}
+     }
+    }
+   }
+  },
+  "vertices": []
+ }
+}

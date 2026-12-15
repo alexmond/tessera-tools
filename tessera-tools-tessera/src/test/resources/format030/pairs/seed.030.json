@@ -1,0 +1,245 @@
+{
+ "about": "HAND-WRITTEN 0.3.0 side of pairs/seed.020.json (no code made it; #229 S0, ±0.00 and door floor rewritten 9 Dec 2026; demo-house-floors position and footprint levels set by hand 10 Dec 2026 to the re-cut 0.2.0 side after main's #369; demo-house-thresholds written the same day from the floors part's rows, after main's #369 follow-up gave the door thresholds their own part). The main file's plain form (no '+'). Geometry and vertices are a verbatim copy (they do not change in 0.3.0). demo-house's ±0.00 (ref_asl_m) is its TERRAIN BASE 100.08, the ground at its centre, from the build record (seed.020 'record': drawn_heights left_out ground_centre_z_m 100.08, top_raised false; the 0.2.0 output leaves it out, #327), because no source names its entrance floor (design 2.8.6 'What counts as a stated entrance floor', Alex 9 Dec 2026; G1's else-branch), marked in its floor facet measured rule_derived, basis terrain. Hand sums (each = the 0.2.0 value; re-check them): base_height_m 99.06 - 100.08 = -1.02; top_height_m 103.65 - 100.08 = 3.57; room floor_height_m 100.15 - 100.08 = 0.07; storey level_height_m = the one ground room's floor, 0.07 (one room: which room a storey takes when no entrance is named is moot here, open in general); door.floor_height_m = door_head_z_m 102.35 - door.height_m 2.2 - 100.08 = 0.07 (design 2.8.6 'Door floors'; head back: 100.08 + 0.07 + 2.2 = 102.35); mosaic surface 100.08 + 0.07 (room) + 0.08 (surface_height_m, above the room floor it lies on, engine/mosaics.py floor_z) = 100.23 = its vertices 24 to 27; measuredHeight 6.0 kept (from the ground: 106.08 - 6.0 = 100.08). Test values, marked here because the comparator cannot check them: the +dating windows and their evidence and sources (D-e: the city writes them; presence only; review F10), the level_basis texts (engine-derived; presence only), the storey's name and its object facet's evidence word (review F4: a storey's object facet needs no p or tier, core.json assessment.description, evidence design 3.3, G19). The root metadata.probability text is the seed city's own input (seeds/city/research/model/model.json), copied as written (review F14). Every other value follows the design rows listed.",
+ "design_rows": [
+  "2.1 assessment type: evidence word + note split, sources as an array, p/tier/basis/method/level/tolerance_m moves (evidence design table 1.1 rows 1-27; flat_names core)",
+  "2.4 ±0.00 table (building row) and 2.8.6 'What counts as a stated entrance floor' (Alex, 9 Dec 2026): ref_asl_m = the terrain base, floor facet rule_derived, basis terrain",
+  "section 4 'Value arithmetic' and flat_names value 'old - ref_asl_m': base_z_m, top_z_m, floor_z_m to _height_m; ground_*_z_m to ground_*_asl_m",
+  "2.5 storeys: one ground storey (D13, G8, G10), object and floor facets (G19); the room hangs under it",
+  "2.8.6 'Door floors' (Alex, 9 Dec 2026) and flat_names interiors door_head_z_m (value 'old - door.height_m - ref_asl_m'): door.floor_height_m and door.height_m in the door's kind object (K8, D25)",
+  "G7 / section 4 item 3: a rule floor is rule_derived (floor_rule gone); D30 (section 9 B): the room names its rule in its floor basis (S4 O6, 11 Dec 2026; compare030 floor_rule_basis); the storey's basis is S4 O2's",
+  "2.8.6 K7 'Inside a building': the mosaic (in_object demo-house) is a BuildingConstructiveElement with demo-house as parent",
+  "2.8.6 A2: street and square fields in +street / +square (street_* names keep their prefix); the terrain carries kind terrain",
+  "2.8.4 'one name, +dating' and D-a to D-e: period_built and mosaic_date become +dating",
+  "flat_names interiors: interior_source to interior.cite; flat_names core: surface_offset_m to surface_height_m (mosaic: plain, '*')",
+  "G16 the stamp {name: tessera, version} (core.json format.extension_name; review F7)"
+ ],
+ "doc": {
+  "type": "CityJSON",
+  "version": "2.0",
+  "transform": {"scale": [0.001, 0.001, 0.001], "translate": [-150.005, -150.004, 99.06]},
+  "metadata": {
+   "title": "Demo Town: DEMO model (not data): invented 3D massing",
+   "date": "undated, demo",
+   "geographicalExtent": [-150.005, -150.004, 99.06, 150.005, 150.004, 106.08],
+   "geographicalAnchorWGS84": [10.0, 10.0, 0.0],
+   "vertexCRS": "local east-north metres from the model origin (geographicalAnchorWGS84); z is metres above sea level on the invented terrain",
+   "source": "build/demo-town.geojson",
+   "probability": "Every CityObject has p_exists, p_tier and p_basis, and the levels and probabilities of position and shape (p_position, p_shape). DEMO values.",
+   "terrain": "research/model/tables/terrain.json",
+   "disclaimer": "DEMO, not data.",
+   "tessera_format": {"name": "tessera", "version": "0.3.0"}
+  },
+  "CityObjects": {
+   "terrain": {
+    "type": "TINRelief",
+    "attributes": {
+     "name": "DEMO invented terrain (not data)",
+     "kind": "terrain",
+     "model_date": "none: invented",
+     "notes": "An invented gentle slope.",
+     "assessment": {
+      "object": {"evidence": "hypothesis", "note": "invented slope", "sources": ["S0"]}
+     }
+    }
+   },
+   "demo-house": {
+    "type": "Building",
+    "attributes": {
+     "name": "Demo house",
+     "kind": "building",
+     "shape": "box",
+     "dating": {"earliest": -100, "latest": 100, "evidence": "hypothesis", "sources": ["S0"], "basis": "DEMO, not data: an invented window"},
+     "roof": "flat",
+     "roofType": "flat",
+     "visible_in_panorama": "secondary",
+     "footprint_ew_m": 16.0,
+     "footprint_ns_m": 14.0,
+     "notes": "DEMO, not data: invented object to test the pipeline",
+     "ref_asl_m": 100.08,
+     "ground_min_asl_m": 100.06,
+     "ground_max_asl_m": 100.1,
+     "base_height_m": -1.02,
+     "top_height_m": 3.57,
+     "model_date": "undated, demo",
+     "measuredHeight": 6.0,
+     "interior_lod": "3",
+     "interior_counts": {"walls": 1, "doors": 1, "rooms": 1, "pillars": 0},
+     "assessment": {
+      "object": {"evidence": "hypothesis", "sources": ["S0"], "p": 0.5, "tier": "possible", "basis": "DEMO, not data: invented object to test the pipeline"},
+      "position": {"method": "schematic: placed by hand", "level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 4 from position_method ('schematic')"},
+      "footprint": {"method": "schematic: invented footprint", "level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from footprint_method ('schematic')"},
+      "height": {"evidence": "hypothesis", "note": "(demo)", "level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): height 4 from height_evidence ('hypothesis')"},
+      "shape": {"level": 4, "p": 0.25},
+      "floor": {"measured": "rule_derived", "basis": "terrain"}
+     }
+    },
+    "geometry": [{"type": "Solid", "lod": "1.2", "boundaries": [[[[0, 1, 2, 3]], [[4, 5, 6, 7]], [[3, 2, 5, 4]], [[2, 1, 6, 5]], [[1, 0, 7, 6]], [[0, 3, 4, 7]]]]}],
+    "children": ["demo-house-walls", "demo-house-d01", "demo-house-floors", "demo-house-thresholds", "demo-house-s0", "mosaic-demo-house"]
+   },
+   "demo-house-s0": {
+    "type": "BuildingStorey",
+    "parents": ["demo-house"],
+    "children": ["demo-house-r01"],
+    "attributes": {
+     "name": "Demo house: ground storey",
+     "kind": "storey",
+     "level_height_m": 0.07,
+     "assessment": {
+      "object": {"evidence": "hypothesis"},
+      "floor": {"measured": "rule_derived"}
+     }
+    }
+   },
+   "demo-house-walls": {
+    "type": "BuildingConstructiveElement",
+    "parents": ["demo-house"],
+    "attributes": {
+     "kind": "walls",
+     "name": "Demo house: walls",
+     "model_date": "undated, demo",
+     "assessment": {
+      "object": {"evidence": "hypothesis", "note": "DEMO, not data (S0). Drawn height: one storey, 3.5 m above the higher floor beside it (a rule, parameters.interior_storey_m; hypothesis).", "sources": ["S0"], "p": 0.5, "tier": "possible", "basis": "As its building (demo-house)."},
+      "position": {"level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "set in the interiors table (seed city v001)"},
+      "footprint": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "height": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "shape": {"level": 4, "p": 0.25},
+      "interior": {"cite": "S0 (demo, not a source)"}
+     }
+    }
+   },
+   "demo-house-d01": {
+    "type": "BuildingConstructiveElement",
+    "parents": ["demo-house"],
+    "attributes": {
+     "kind": "door",
+     "name": "Demo house: doorway",
+     "width_m": 1.2,
+     "door": {"floor_height_m": 0.07, "height_m": 2.2},
+     "raised_by_design": true,
+     "model_date": "undated, demo",
+     "assessment": {
+      "object": {"evidence": "hypothesis", "note": "DEMO, not data (S0). Drawn height: one storey, 3.5 m above the higher floor beside it (a rule, parameters.interior_storey_m; hypothesis).", "sources": ["S0"], "p": 0.5, "tier": "possible", "basis": "As its building (demo-house)."},
+      "position": {"level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "set in the interiors table (seed city v001)"},
+      "footprint": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "height": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "shape": {"level": 4, "p": 0.25},
+      "interior": {"cite": "S0 (demo, not a source)"}
+     }
+    },
+    "geometry": [{"type": "Solid", "lod": "3", "boundaries": [[[[8, 9, 10, 11]], [[12, 13, 14, 15]], [[11, 10, 13, 12]], [[10, 9, 14, 13]], [[9, 8, 15, 14]], [[8, 11, 12, 15]]]]}]
+   },
+   "demo-house-floors": {
+    "type": "BuildingConstructiveElement",
+    "parents": ["demo-house"],
+    "attributes": {
+     "kind": "floors",
+     "name": "Demo house: floors",
+     "model_date": "undated, demo",
+     "assessment": {
+      "object": {"evidence": "hypothesis", "note": "floor heights are a rule (the model's ground is today's); outlines as the rooms.", "sources": ["S0"], "p": 0.5, "tier": "possible", "basis": "As its building (demo-house)."},
+      "position": {"level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "set in the interiors table (seed city v001)"},
+      "footprint": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "height": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "shape": {"level": 4, "p": 0.25},
+      "interior": {"cite": "S0 (demo, not a source)"}
+     }
+    }
+   },
+   "demo-house-thresholds": {
+    "type": "BuildingConstructiveElement",
+    "parents": ["demo-house"],
+    "attributes": {
+     "kind": "floors",
+     "name": "Demo house: door thresholds",
+     "model_date": "undated, demo",
+     "assessment": {
+      "object": {"evidence": "hypothesis", "note": "a threshold in each doorway up to the lower floor beside it, or the ground in the doorway where that is higher (a rule); outlines as the doorways.", "sources": ["S0"], "p": 0.5, "tier": "possible", "basis": "As its building (demo-house)."},
+      "position": {"level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "set in the interiors table (seed city v001)"},
+      "footprint": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "height": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "shape": {"level": 4, "p": 0.25},
+      "interior": {"cite": "S0 (demo, not a source)"}
+     }
+    }
+   },
+   "demo-house-r01": {
+    "type": "BuildingRoom",
+    "parents": ["demo-house-s0"],
+    "attributes": {
+     "kind": "room",
+     "name": "Demo house: the room",
+     "floor_height_m": 0.07,
+     "raised_by_design": true,
+     "area_m2": 189.4,
+     "model_date": "undated, demo",
+     "assessment": {
+      "object": {"evidence": "hypothesis", "note": "DEMO, not data (S0). Drawn height: one storey, 3.5 m above the higher floor beside it (a rule, parameters.interior_storey_m; hypothesis).", "sources": ["S0"], "p": 0.5, "tier": "possible", "basis": "As its building (demo-house)."},
+      "position": {"level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "set in the interiors table (seed city v001)"},
+      "footprint": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "height": {"level": 4, "level_basis": "set in the interiors table (seed city v001)"},
+      "shape": {"level": 4, "p": 0.25},
+      "interior": {"cite": "S0 (demo, not a source)"},
+      "floor": {"measured": "rule_derived", "basis": "floor_rule ground_max: 0.05 m over the highest ground under the room"}
+     }
+    },
+    "geometry": [{"type": "Solid", "lod": "3", "boundaries": [[[[16, 17, 18, 19]], [[20, 21, 22, 23]], [[19, 18, 21, 20]], [[18, 17, 22, 21]], [[17, 16, 23, 22]], [[16, 19, 20, 23]]]]}]
+   },
+   "demo-street-south": {
+    "type": "Road",
+    "attributes": {
+     "name": "Demo street: south half",
+     "kind": "street",
+     "street": {"street_id": "demo-street", "street_kind": "street", "surface_height_m": 0.15, "colonnade": "none"},
+     "width_m": 10,
+     "model_date": "undated, demo",
+     "assessment": {
+      "object": {"sources": ["S0"], "p": 0.75, "tier": "probable", "basis": "DEMO, not data: invented object to test the pipeline"},
+      "position": {"source_kind": "schematic", "level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 4 from geometry_basis ('schematic')"},
+      "footprint": {"method": "schematic (demo)", "level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from width_evidence ('hypothesis')"},
+      "shape": {"level": 4, "p": 0.25},
+      "width": {"evidence": "hypothesis", "note": "(demo)"},
+      "colonnade": {"evidence": "hypothesis", "note": "(demo)"}
+     }
+    }
+   },
+   "demo-square": {
+    "type": "TransportSquare",
+    "attributes": {
+     "name": "Demo square: the square",
+     "kind": "square",
+     "square": {"street_id": "demo-square", "street_kind": "square", "surface_height_m": 0.15},
+     "model_date": "undated, demo",
+     "assessment": {
+      "object": {"sources": ["S0"], "p": 0.45, "tier": "possible", "basis": "DEMO, not data: invented object to test the pipeline"},
+      "position": {"source_kind": "schematic", "level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 4 from geometry_basis ('schematic')"},
+      "footprint": {"method": "schematic (demo)", "level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from width_evidence ('hypothesis')"},
+      "shape": {"level": 4, "p": 0.25},
+      "width": {"evidence": "hypothesis", "note": "(demo)"}
+     }
+    }
+   },
+   "mosaic-demo-house": {
+    "type": "BuildingConstructiveElement",
+    "parents": ["demo-house"],
+    "attributes": {
+     "kind": "mosaic",
+     "surface_height_m": 0.08,
+     "name": "Demo mosaic floor (the room of the demo house)",
+     "mosaic": {"in_object": "demo-house"},
+     "notes": "DEMO, not data: invented object to test the pipeline",
+     "dating": {"earliest": -100, "latest": 100, "evidence": "hypothesis", "sources": ["S0"], "basis": "DEMO, not data: an invented window"},
+     "area_m2": 48.0,
+     "model_date": "undated, demo",
+     "assessment": {
+      "object": {"evidence": "hypothesis", "sources": ["S0"], "p": 0.5, "tier": "possible", "basis": "DEMO, not data: invented object to test the pipeline"},
+      "position": {"method": "hypothesis: DEMO, not data (S0)", "level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 4 from position_method ('hypothesis')"},
+      "footprint": {"method": "hypothesis: DEMO, not data (S0)", "level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from footprint_method ('hypothesis')"},
+      "shape": {"level": 4, "p": 0.25}
+     }
+    },
+    "geometry": [{"type": "MultiSurface", "lod": "3", "boundaries": [[[24, 25, 26]], [[26, 27, 24]]]}]
+   }
+  },
+  "vertices": [[170001, 184001, 0], [186007, 184001, 0], [186007, 170008, 0], [170001, 170008, 0], [170001, 170008, 7020], [186007, 170008, 7020], [186007, 184001, 7020], [170001, 184001, 7020], [176009, 170609, 3290], [177204, 170609, 3290], [177204, 170008, 3290], [176009, 170008, 3290], [176009, 170008, 4590], [177204, 170008, 4590], [177204, 170609, 4590], [176009, 170609, 4590], [170604, 183400, 1090], [185404, 183400, 1090], [185404, 170609, 1090], [170604, 170609, 1090], [170604, 170609, 4590], [185404, 170609, 4590], [185404, 183400, 4590], [170604, 183400, 4590], [174003, 180005, 1170], [174003, 174005, 1170], [182006, 174005, 1170], [182006, 180005, 1170]]
+ }
+}

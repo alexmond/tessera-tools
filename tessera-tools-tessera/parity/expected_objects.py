@@ -1,0 +1,77 @@
+"""Writes the core's F1, F2 and F5 verdicts for the synthetic 0.3.0 files: which objects the core's JSON Schema check names.
+
+Run from a checkout of the Tessera core at the pinned commit (with its `src` on PYTHONPATH):
+
+    python3 expected_objects.py <format030 folder> [<format.json to write>] > expected-objects.json
+
+Each CityJSON file is read in its plain form (no '+' on attributes or root members, no `extensions`), the form the
+schema checks. The pairs are read as they are. It also writes broken copies of the GeoJSON pair (geo-broken/), so that
+the GeoJSON schema and the plan-twin rule each have failing cases, and the format facts the Java side needs
+(format.json: the twin kinds and CityJSON's own attribute names). The Java test compares its own object ids with these.
+"""
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+from tessera.format import assessment, load_modules
+from tessera.format.loader import CITYJSON_OWN
+from tessera.format.validator import schema_errors, twin_errors
+
+
+def plain(doc: dict) -> dict:
+    out = {(k[1:] if k.startswith("+") else k): v for k, v in doc.items() if k != "extensions"}
+    for o in out.get("CityObjects", {}).values():
+        if "attributes" in o:
+            o["attributes"] = {(k[1:] if k.startswith("+") else k): v for k, v in o["attributes"].items()}
+    return out
+
+
+def broken(geo: dict) -> dict:
+    """Broken copies of the GeoJSON pair, each wrong in one place."""
+    def at(doc, i):
+        return doc["features"][i]["properties"]
+    cases = {}
+
+    def case(name, change):
+        doc = json.loads(json.dumps(geo))
+        change(doc)
+        cases[name] = doc
+    case("height-negative", lambda d: at(d, 0).update(height_m=-6.0))
+    case("no-id", lambda d: (at(d, 2).pop("id"), at(d, 2).update(width_m=-1)))
+    case("twin-dangling", lambda d: at(d, 3).update(corridor_of="nowhere"))
+    case("twin-wrong-kind", lambda d: at(d, 3).update(corridor_of="demo-house"))
+    case("twin-bad-as-source", lambda d: at(d, 3).update(width_m=-1))
+    case("outline-bad-as-source", lambda d: at(d, 1).update(height_m=-6.0))
+    return cases
+
+
+def main(folder: str) -> None:
+    ms = load_modules()
+    v = {e: Draft202012Validator(assessment.build_encoding_schema(ms, e)) for e in ("cityjson", "geojson")}
+    root = Path(folder)
+    out = {}
+    for f in sorted(root.glob("*.city.json")):
+        out[f.name] = sorted(schema_errors(v["cityjson"], plain(json.loads(f.read_text()))))
+    for f in sorted((root / "pairs").glob("*.030.json")):
+        doc = json.loads(f.read_text())["doc"]
+        enc = "geojson" if doc.get("type") == "FeatureCollection" else "cityjson"
+        out["pairs/" + f.name] = sorted(schema_errors(v[enc], doc))
+    twins = assessment.twins(ms)
+    (root / "geo-broken").mkdir(exist_ok=True)
+    geo = json.loads((root / "pairs" / "twins.030.json").read_text())["doc"]
+    for name, doc in broken(geo).items():
+        (root / "geo-broken" / f"{name}.geojson").write_text(json.dumps(doc, indent=1) + "\n")
+        out["geo-broken/" + name + ".geojson"] = sorted(schema_errors(v["geojson"], doc))
+        out["twins:geo-broken/" + name + ".geojson"] = sorted(twin_errors(v["geojson"], doc, twins))
+    fmt = {"twins": {k: {"field": t["field"], "kinds": t["kinds"]} for k, t in twins.items()},
+           "cityjson_own": sorted(CITYJSON_OWN)}
+    if len(sys.argv) > 2:
+        Path(sys.argv[2]).write_text(json.dumps(fmt, indent=1) + "\n")
+    json.dump(out, sys.stdout, indent=1, sort_keys=True)
+    print()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

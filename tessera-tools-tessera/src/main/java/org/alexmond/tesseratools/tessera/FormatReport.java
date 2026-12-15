@@ -1,0 +1,44 @@
+package org.alexmond.tesseratools.tessera;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What a format check found. Each map is object id to messages; empty when clean.
+ *
+ * @param geojson F1: the GeoJSON schema
+ * @param cityjson F2: the CityJSON schema
+ * @param twins F5: plan twins, checked as their source
+ * @param stamp F6: the format stamp
+ * @param copy F3: a publication copy against its main file
+ * @param cjval F7: cjval's errors on the {@code +} copy, or on the publication copy
+ */
+public record FormatReport(Map<String, List<String>> geojson, Map<String, List<String>> cityjson,
+		Map<String, List<String>> twins, List<String> stamp, Map<String, List<String>> copy, List<String> cjval) {
+
+	public FormatReport {
+		geojson = copyOf(geojson);
+		cityjson = copyOf(cityjson);
+		twins = copyOf(twins);
+		stamp = List.copyOf(stamp);
+		copy = copyOf(copy);
+		cjval = List.copyOf(cjval);
+	}
+
+	/**
+	 * Whether every rule passed.
+	 * @return true when nothing was found
+	 */
+	public boolean ok() {
+		return this.geojson.isEmpty() && this.cityjson.isEmpty() && this.twins.isEmpty() && this.stamp.isEmpty()
+				&& this.copy.isEmpty() && this.cjval.isEmpty();
+	}
+
+	private static Map<String, List<String>> copyOf(Map<String, List<String>> map) {
+		Map<String, List<String>> out = new LinkedHashMap<>();
+		map.forEach((key, value) -> out.put(key, List.copyOf(value)));
+		return java.util.Collections.unmodifiableMap(out);
+	}
+
+}

@@ -1,0 +1,150 @@
+{
+ "about": "SYNTHETIC 0.3.0 side of pairs/doorground.020.json, hand-typed (#229, 9 Dec 2026). The house's ±0.00 is its terrain base, the ground at its centre 50.00 (design 2.8.6 'What counts as a stated entrance floor'). Hand sums (re-check them): base_height_m 49.0 - 50.0 = -1.0; top_height_m 53.5 - 50.0 = 3.5; room floor_height_m 50.2 - 50.0 = 0.2; storey level_height_m = the one room's floor 0.2; door.floor_height_m = door_head_z_m 52.47 - door.height_m 2.0 - ref 50.0 = 0.47 (design 2.8.6 'Door floors'); head back: 50.0 + 0.47 + 2.0 = 52.47. The OLD rule (G12 before 9 Dec 2026: the higher room floor beside + height) gives 50.2 + 2.0 = 52.2, 0.27 m low: written as door.floor_height_m 0.2 it is red (tests/test_tools_compare030.py).",
+ "design_rows": [
+  "2.8.6 'Door floors' (Alex, 9 Dec 2026); flat_names interiors door_head_z_m",
+  "2.8.6 'What counts as a stated entrance floor' (Alex, 9 Dec 2026): ref_asl_m the terrain base, floor facet rule_derived, basis terrain",
+  "2.5 storeys (D13, G8, G10, G19); section 4 'Value arithmetic'; 2.1 the assessment moves"
+ ],
+ "doc": {
+  "type": "CityJSON",
+  "version": "2.0",
+  "metadata": {
+   "tessera_format": {
+    "name": "tessera",
+    "version": "0.3.0"
+   }
+  },
+  "CityObjects": {
+   "synth-house": {
+    "type": "Building",
+    "attributes": {
+     "kind": "building",
+     "name": "Synthetic house",
+     "ground_centre_asl_m": 50.0,
+     "ref_asl_m": 50.0,
+     "base_height_m": -1.0,
+     "top_height_m": 3.5,
+     "assessment": {
+      "object": {
+       "evidence": "hypothesis",
+       "sources": [
+        "S0"
+       ],
+       "p": 0.5,
+       "tier": "possible",
+       "basis": "SYNTHETIC: invented to test the door-floor rule"
+      },
+      "position": {
+       "level": 4,
+       "tolerance_m": 75,
+       "p": 0.3
+      },
+      "shape": {
+       "level": 4,
+       "p": 0.25
+      },
+      "floor": {
+       "measured": "rule_derived",
+       "basis": "terrain"
+      }
+     },
+     "model_date": "none: synthetic"
+    },
+    "children": [
+     "synth-house-s0",
+     "synth-house-d01"
+    ]
+   },
+   "synth-house-s0": {
+    "type": "BuildingStorey",
+    "attributes": {
+     "kind": "storey",
+     "name": "Synthetic house: ground storey",
+     "level_height_m": 0.2,
+     "assessment": {
+      "object": {
+       "evidence": "hypothesis"
+      },
+      "floor": {
+       "measured": "rule_derived"
+      }
+     }
+    },
+    "parents": [
+     "synth-house"
+    ],
+    "children": [
+     "synth-house-r01"
+    ]
+   },
+   "synth-house-r01": {
+    "type": "BuildingRoom",
+    "attributes": {
+     "kind": "room",
+     "name": "Synthetic room",
+     "floor_height_m": 0.2,
+     "assessment": {
+      "object": {
+       "evidence": "hypothesis",
+       "sources": [
+        "S0"
+       ],
+       "p": 0.5,
+       "tier": "possible",
+       "basis": "SYNTHETIC: invented to test the door-floor rule"
+      },
+      "position": {
+       "level": 4,
+       "tolerance_m": 75,
+       "p": 0.3
+      },
+      "shape": {
+       "level": 4,
+       "p": 0.25
+      }
+     },
+     "model_date": "none: synthetic"
+    },
+    "parents": [
+     "synth-house-s0"
+    ]
+   },
+   "synth-house-d01": {
+    "type": "BuildingConstructiveElement",
+    "attributes": {
+     "kind": "door",
+     "name": "Synthetic doorway",
+     "door": {
+      "floor_height_m": 0.47,
+      "height_m": 2.0
+     },
+     "assessment": {
+      "object": {
+       "evidence": "hypothesis",
+       "sources": [
+        "S0"
+       ],
+       "p": 0.5,
+       "tier": "possible",
+       "basis": "SYNTHETIC: invented to test the door-floor rule"
+      },
+      "position": {
+       "level": 4,
+       "tolerance_m": 75,
+       "p": 0.3
+      },
+      "shape": {
+       "level": 4,
+       "p": 0.25
+      }
+     },
+     "model_date": "none: synthetic"
+    },
+    "parents": [
+     "synth-house"
+    ]
+   }
+  },
+  "vertices": []
+ }
+}

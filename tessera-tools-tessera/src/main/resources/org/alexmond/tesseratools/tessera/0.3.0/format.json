@@ -1,0 +1,23 @@
+{
+ "twins": {
+  "outline": {
+   "field": "outline_of",
+   "kinds": [
+    "building",
+    "bridge"
+   ]
+  },
+  "corridor": {
+   "field": "corridor_of",
+   "kinds": [
+    "street",
+    "square",
+    "approach_road"
+   ]
+  }
+ },
+ "cityjson_own": [
+  "measuredHeight",
+  "roofType"
+ ]
+}

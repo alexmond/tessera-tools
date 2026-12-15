@@ -1,0 +1,103 @@
+{
+ "type": "CityJSON",
+ "version": "2.0",
+ "transform": {
+  "scale": [
+   0.001,
+   0.001,
+   0.001
+  ],
+  "translate": [
+   0,
+   0,
+   0
+  ]
+ },
+ "metadata": {
+  "referenceSystem": "https://www.opengis.net/def/crs/EPSG/0/32636"
+ },
+ "CityObjects": {
+  "g": {
+   "type": "CityObjectGroup",
+   "children": [
+    "r",
+    "m"
+   ]
+  },
+  "r": {
+   "type": "Road",
+   "geometry": [
+    {
+     "type": "MultiSurface",
+     "lod": "1",
+     "boundaries": [
+      [
+       [
+        0,
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        2,
+        3
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "m": {
+   "type": "OtherConstruction",
+   "geometry": [
+    {
+     "type": "MultiSurface",
+     "lod": "1",
+     "boundaries": [
+      [
+       [
+        0,
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        2,
+        3
+       ]
+      ]
+     ]
+    }
+   ],
+   "parents": [
+    "g"
+   ]
+  }
+ },
+ "vertices": [
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   1000,
+   0,
+   0
+  ],
+  [
+   1000,
+   1000,
+   0
+  ],
+  [
+   0,
+   1000,
+   0
+  ]
+ ]
+}

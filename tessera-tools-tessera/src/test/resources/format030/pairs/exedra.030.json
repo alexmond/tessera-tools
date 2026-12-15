@@ -1,0 +1,44 @@
+{
+ "about": "HAND-WRITTEN 0.3.0 side of pairs/exedra.020.json (no code made it; #229 S0). The main file's plain form (no '+'). Geometry was dropped from the 0.2.0 cut (size), so none here. Test values, marked here because the comparator cannot check them: ref_asl_m is the ground_max_z_m (any value gives identity), the level_basis texts (engine-derived; presence only).",
+ "design_rows": [
+  "2.8.6 exedra: OtherConstruction, the engine writes its type (code pointer, not design text: tools/replay030.py ENGINE_TYPES, engine/stage1.py:1342)",
+  "2.8.2 / D24: exedra fields in +exedra; exedra_ground_depth_m with ground terrace becomes exedra.fill_height_m (flat_names by_field exedra.ground)",
+  "evidence design 8.2: exedra_ground_basis merges into ground_setting.basis",
+  "2.1 assessment type moves; sources as an array",
+  "section 4 'Value arithmetic' and flat_names value 'old - ref_asl_m': base_z_m, top_z_m to _height_m",
+  "G16 the stamp {name, version}"
+ ],
+ "doc": {
+  "type": "CityJSON",
+  "version": "2.0",
+  "transform": {"scale": [0.001, 0.001, 0.001], "translate": [-150.005, -150.004, 99.0]},
+  "metadata": {"tessera_format": {"name": "tessera", "version": "0.3.0"}},
+  "CityObjects": {
+   "T1": {
+    "type": "OtherConstruction",
+    "attributes": {
+     "name": "Demo exedra",
+     "kind": "exedra",
+     "width_m": 12.0,
+     "exedra": {"ground": "terrace", "fill_height_m": 0.24},
+     "ref_asl_m": 101.55,
+     "ground_min_asl_m": 101.31,
+     "ground_max_asl_m": 101.55,
+     "base_height_m": -1.24,
+     "top_height_m": 3.095,
+     "model_date": "undated, demo",
+     "slab_solids": 4,
+     "assessment": {
+      "object": {"evidence": "hypothesis", "sources": ["S0"], "p": 0.5, "tier": "possible", "basis": "demo"},
+      "position": {"method": "demo", "level": 4, "tolerance_m": 75, "p": 0.3, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): position 4 from evidence label"},
+      "footprint": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): footprint 4 from no evidence field: hypothesis"},
+      "height": {"level": 4, "level_basis": "rule default (certainty rule v001 (the core's default values); provisional, to be tested on your own data): height 4 from no evidence field: hypothesis"},
+      "shape": {"level": 4, "p": 0.25},
+      "ground_setting": {"basis": "hypothesis: a levelled platform 1.5 m wider than the footprint, filled up to 0.24 m at the low side; no source gives it"}
+     }
+    }
+   }
+  },
+  "vertices": []
+ }
+}
