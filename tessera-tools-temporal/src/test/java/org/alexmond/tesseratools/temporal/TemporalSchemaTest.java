@@ -13,9 +13,9 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 class TemporalSchemaTest {
 
 	/**
-	 * The pin the Tessera core sent for format 0.3.0 (core commit 6d85155e).
+	 * The pin the Tessera core sent for format 0.3.0 (core commit 695ef461).
 	 */
-	private static final String PINNED_SHA256 = "4c4f5b92e91447f38276b0e46c104e09fa747335e8ad93efe52fc086e35408e2";
+	private static final String PINNED_SHA256 = "c6ed1c8ec78187e492643873351712322afe23d697f9f5f701664f40c923bf73";
 
 	@Test
 	void carriesTheTemporalExtensionOfRelease030() {
