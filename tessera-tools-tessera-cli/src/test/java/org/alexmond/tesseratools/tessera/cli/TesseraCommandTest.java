@@ -1,0 +1,149 @@
+package org.alexmond.tesseratools.tessera.cli;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import org.alexmond.tesseratools.tessera.FormatRules;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The Tessera command on the core's synthetic seed pair (format 0.3.0).
+ */
+class TesseraCommandTest {
+
+	private static final JsonMapper MAPPER = JsonMapper.builder().build();
+
+	@TempDir
+	Path directory;
+
+	private Path city;
+
+	private Path geo;
+
+	@BeforeEach
+	void writePair() throws IOException {
+		this.city = this.directory.resolve("seed.city.json");
+		this.geo = this.directory.resolve("twins.geojson");
+		Files.writeString(this.city, resource("seed.city.json"));
+		Files.writeString(this.geo, resource("twins.geojson"));
+	}
+
+	@Test
+	void theSeedPairIsValid() {
+		Result result = run(this.city.toString(), "--geojson", this.geo.toString(), "--report");
+		assertThat(result.code).as(result.out).isZero();
+		JsonNode report = MAPPER.readTree(result.out);
+		assertThat(report.get("file").asString()).isEqualTo("seed.city.json");
+		assertThat(report.get("valid").asBoolean()).isTrue();
+		assertThat(report.get("validators").get(0).get("name").asString()).isEqualTo("tessera");
+	}
+
+	@Test
+	void aWrongStampIsInvalid() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) doc.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		Files.writeString(this.city, doc.toString());
+		Result result = run(this.city.toString(), "-r");
+		assertThat(result.code).isEqualTo(1);
+		JsonNode finding = MAPPER.readTree(result.out).get("validators").get(0).get("findings").get(0);
+		assertThat(finding.get("code").asString()).isEqualTo("stamp");
+	}
+
+	@Test
+	void aDanglingTwinIsInvalidAndNamesTheTwin() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.geo.toFile());
+		for (JsonNode feature : doc.path("features")) {
+			if ("corridor".equals(feature.path("properties").path("kind").asString())) {
+				((ObjectNode) feature.path("properties")).put("corridor_of", "nowhere");
+			}
+		}
+		Files.writeString(this.geo, doc.toString());
+		Result result = run(this.city.toString(), "-g", this.geo.toString());
+		assertThat(result.code).isEqualTo(1);
+		assertThat(result.out).contains("File is invalid").contains("names no feature");
+	}
+
+	@Test
+	void aPublicationCopyIsCheckedAgainstItsMainFile() throws IOException {
+		JsonNode main = MAPPER.readTree(this.city.toFile());
+		ObjectNode ref = MAPPER.createObjectNode().put("url", "x").put("version", "0.3.0");
+		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), Set.of("measuredHeight", "roofType"),
+				Map.of("tessera", ref));
+		Path good = this.directory.resolve("seed.pub.city.json");
+		Files.writeString(good, copy.toString());
+		Result result = run(this.city.toString(), "--copy", good.toString(), "-s");
+		assertThat(result.code).as(result.out).isZero();
+		((ObjectNode) copy.path("CityObjects").path("demo-house").path("attributes")).put("+name", "Other");
+		Path bad = this.directory.resolve("other.pub.city.json");
+		Files.writeString(bad, copy.toString());
+		Result other = run(this.city.toString(), "-c", good.toString(), "-c", bad.toString(), "-r");
+		assertThat(other.code).isEqualTo(1);
+		JsonNode validators = MAPPER.readTree(other.out).get("validators");
+		assertThat(validators).hasSize(3);
+		assertThat(validators.get(1).get("valid").asBoolean()).isTrue();
+		assertThat(validators.get(2).get("findings").get(0).get("code").asString()).isEqualTo("copy");
+	}
+
+	@Test
+	void brokenJsonInTheMainFileIsAFinding() throws IOException {
+		Files.writeString(this.city, "{");
+		Result result = run(this.city.toString(), "-r");
+		assertThat(result.code).isEqualTo(1);
+		assertThat(result.out).contains("json_syntax");
+	}
+
+	@Test
+	void badArgumentsAndUnreadableFilesExitTwo() throws IOException {
+		assertThat(run("--nope").err).contains("Unknown option");
+		assertThat(run(this.city.toString(), this.city.toString()).err).contains("Only one");
+		assertThat(run(this.city.toString(), "--geojson").err).contains("needs a file");
+		assertThat(run(this.directory.resolve("missing.city.json").toString()).err).contains("Cannot read");
+		Path broken = this.directory.resolve("broken.geojson");
+		Files.writeString(broken, "{");
+		Result parse = run(this.city.toString(), "-g", broken.toString());
+		assertThat(parse.code).isEqualTo(2);
+		assertThat(parse.err).contains("Cannot parse");
+		assertThat(run().code).isEqualTo(2);
+	}
+
+	@Test
+	void help() {
+		Result help = run("-h");
+		assertThat(help.code).isZero();
+		assertThat(help.out).contains("tessera CITY.city.json");
+	}
+
+	private Result run(String... args) {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		ByteArrayOutputStream err = new ByteArrayOutputStream();
+		int code = new TesseraCommand().run(args, new PrintStream(out), new PrintStream(err));
+		return new Result(code, out.toString(StandardCharsets.UTF_8), err.toString(StandardCharsets.UTF_8));
+	}
+
+	private static String resource(String name) throws IOException {
+		try (InputStream in = TesseraCommandTest.class.getResourceAsStream("/" + name)) {
+			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+		}
+	}
+
+	private record Result(int code, String out, String err) {
+	}
+
+}

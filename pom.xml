@@ -57,6 +57,7 @@
         <module>tessera-tools-temporal</module>
         <module>tessera-tools-cjval-cli</module>
         <module>tessera-tools-geojson-cli</module>
+        <module>tessera-tools-tessera-cli</module>
         <module>tessera-tools-spring-boot-starter</module>
     </modules>
 
@@ -122,6 +123,11 @@
             <dependency>
                 <groupId>org.alexmond</groupId>
                 <artifactId>tessera-tools-geojson-cli</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.alexmond</groupId>
+                <artifactId>tessera-tools-tessera-cli</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
