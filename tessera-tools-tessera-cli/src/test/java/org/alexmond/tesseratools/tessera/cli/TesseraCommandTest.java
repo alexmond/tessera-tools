@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.alexmond.tesseratools.tessera.FormatRules;
+import org.alexmond.tesseratools.tessera.TesseraValidator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -130,10 +131,10 @@ class TesseraCommandTest {
 	@Test
 	void aReleaseFolderMissingAFileExitsTwo() throws IOException {
 		Path release = layerRelease();
-		Files.delete(release.resolve(TesseraCommand.EXTENSION));
+		Files.delete(release.resolve(TesseraValidator.EXTENSION));
 		Result missing = run(this.city.toString(), "-d", release.toString());
 		assertThat(missing.code).isEqualTo(2);
-		assertThat(missing.err).contains("Cannot read file").contains(TesseraCommand.EXTENSION);
+		assertThat(missing.err).contains("Cannot read file").contains(TesseraValidator.EXTENSION);
 		Result none = run(this.city.toString(), "-d", this.directory.resolve("nowhere").toString());
 		assertThat(none.code).isEqualTo(2);
 		assertThat(none.err).contains("Cannot read schema folder");
@@ -141,8 +142,8 @@ class TesseraCommandTest {
 
 	private Path layerRelease() throws IOException {
 		Path release = Files.createDirectories(this.directory.resolve("release"));
-		for (String name : List.of(TesseraCommand.CITYJSON_SCHEMA, TesseraCommand.GEOJSON_SCHEMA,
-				TesseraCommand.EXTENSION)) {
+		for (String name : List.of(TesseraValidator.CITYJSON_SCHEMA, TesseraValidator.GEOJSON_SCHEMA,
+				TesseraValidator.EXTENSION)) {
 			Files.writeString(release.resolve(name), resource("layer-release/" + name));
 		}
 		return release;

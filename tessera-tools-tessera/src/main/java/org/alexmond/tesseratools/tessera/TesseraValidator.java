@@ -1,5 +1,8 @@
 package org.alexmond.tesseratools.tessera;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -28,6 +31,26 @@ import tools.jackson.databind.node.ObjectNode;
  * extensions and schemas come from this jar. Thread-safe once built.
  */
 public final class TesseraValidator {
+
+	/**
+	 * The CityJSON schema's file name in a release folder.
+	 */
+	public static final String CITYJSON_SCHEMA = "tessera-model.cityjson.schema.json";
+
+	/**
+	 * The GeoJSON schema's file name in a release folder.
+	 */
+	public static final String GEOJSON_SCHEMA = "tessera-model.geojson.schema.json";
+
+	/**
+	 * The {@code tessera} extension's file name.
+	 */
+	public static final String EXTENSION = "tessera.ext.json";
+
+	/**
+	 * The {@code tessera_temporal} extension's file name.
+	 */
+	public static final String TEMPORAL_EXTENSION = "tessera-temporal.ext.json";
 
 	private final Schema cityJsonSchema;
 
@@ -69,6 +92,31 @@ public final class TesseraValidator {
 	public static TesseraValidator of(String cityJsonSchema, String geoJsonSchema, String extension,
 			String temporalExtension) {
 		return new TesseraValidator(cityJsonSchema, geoJsonSchema, extension, temporalExtension);
+	}
+
+	/**
+	 * A city's own built files, from the release folder the core writes:
+	 * {@value #CITYJSON_SCHEMA}, {@value #GEOJSON_SCHEMA} and {@value #EXTENSION} are
+	 * required, {@value #TEMPORAL_EXTENSION} is read when present. Only these files are
+	 * used.
+	 * @param folder the release folder
+	 * @return the validator
+	 * @throws IOException when the folder or a required file cannot be read
+	 */
+	public static TesseraValidator fromReleaseFolder(Path folder) throws IOException {
+		if (!Files.isDirectory(folder)) {
+			throw new IOException("Cannot read schema folder " + folder);
+		}
+		Path temporal = folder.resolve(TEMPORAL_EXTENSION);
+		return of(readFile(folder.resolve(CITYJSON_SCHEMA)), readFile(folder.resolve(GEOJSON_SCHEMA)),
+				readFile(folder.resolve(EXTENSION)), Files.isRegularFile(temporal) ? readFile(temporal) : null);
+	}
+
+	private static String readFile(Path path) throws IOException {
+		if (!Files.isRegularFile(path)) {
+			throw new IOException("Cannot read file " + path);
+		}
+		return Files.readString(path);
 	}
 
 	private TesseraValidator(String cityJsonSchema, String geoJsonSchema, String extension, String temporalExtension) {

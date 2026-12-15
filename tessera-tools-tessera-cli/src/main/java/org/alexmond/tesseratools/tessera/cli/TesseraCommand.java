@@ -28,14 +28,6 @@ public final class TesseraCommand {
 
 	private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
-	static final String CITYJSON_SCHEMA = "tessera-model.cityjson.schema.json";
-
-	static final String GEOJSON_SCHEMA = "tessera-model.geojson.schema.json";
-
-	static final String EXTENSION = "tessera.ext.json";
-
-	static final String TEMPORAL_EXTENSION = "tessera-temporal.ext.json";
-
 	public int run(String[] args, PrintStream out, PrintStream err) {
 		try {
 			return execute(args, out, err);
@@ -64,8 +56,8 @@ public final class TesseraCommand {
 		}
 		try {
 			String city = read(options.file);
-			TesseraValidator validator = (options.schemaDir != null) ? fromDirectory(options.schemaDir)
-					: new TesseraValidator();
+			TesseraValidator validator = (options.schemaDir != null)
+					? TesseraValidator.fromReleaseFolder(options.schemaDir) : new TesseraValidator();
 			List<Check> checks = new ArrayList<>();
 			checks.add(TesseraChecks.file(validator, (options.geojson != null) ? parse(options.geojson) : null));
 			for (Path copy : options.copies) {
@@ -79,19 +71,6 @@ public final class TesseraCommand {
 			err.println(ex.getMessage());
 			return 2;
 		}
-	}
-
-	/**
-	 * A city's own built files, as the core writes them into a release folder. Only these
-	 * files are used; the temporal extension is optional, the others are required.
-	 */
-	private static TesseraValidator fromDirectory(Path directory) throws IOException {
-		if (!Files.isDirectory(directory)) {
-			throw new IOException("Cannot read schema folder " + directory);
-		}
-		Path temporal = directory.resolve(TEMPORAL_EXTENSION);
-		return TesseraValidator.of(read(directory.resolve(CITYJSON_SCHEMA)), read(directory.resolve(GEOJSON_SCHEMA)),
-				read(directory.resolve(EXTENSION)), Files.isRegularFile(temporal) ? read(temporal) : null);
 	}
 
 	private static JsonNode parse(Path path) throws IOException {

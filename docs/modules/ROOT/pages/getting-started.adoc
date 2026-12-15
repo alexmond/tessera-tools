@@ -48,7 +48,14 @@ When that flag is true, a valid file with warnings is rejected.
 ----
 java -jar tessera-tools-cjval-cli-0.1.0-SNAPSHOT.jar city.json --report -e extension.json
 java -jar tessera-tools-geojson-cli-0.1.0-SNAPSHOT.jar city.geojson --report
+java -jar tessera-tools-tessera-cli-0.1.0-SNAPSHOT.jar model.city.json --geojson model.geojson --report
+java -jar tessera-tools-cli-0.1.0-SNAPSHOT.jar model.city.json --geojson model.geojson --copy model.pub.city.json --report
 ----
+
+`tessera-tools-cli` runs every check on a Tessera model, format 0.3.0: `cjval`, `geometry`, `geojson FILE`, `tessera`, and one `tessera-copy FILE` per publication copy.
+`--no-geometry` and `--no-format` skip a check.
+A CityJSON file that is not a Tessera model has no format stamp: check it with `--no-format`, or with the cjval executable.
+With `--schema-dir DIR`, the format check reads a city's own built schemas and extension from its release folder.
 
 Exit status is 0 when every check passed, 1 when any check failed, and 2 when the command cannot be run.
 Warnings do not change the status.
