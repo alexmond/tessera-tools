@@ -15,7 +15,7 @@ There is no separate geometry command.
 The libraries the executables call have no Spring.
 
 `tessera-tools-tessera` validates a Tessera model, format 0.3.0.
-It checks the two JSON Schemas, plan twins, the parent and type rule (K2, K7), the format stamp, cjval on the `+` copy, and a publication copy against its main file.
+It checks the two JSON Schemas, plan twins, the parent and type rule (K2, K7), the format stamp, cjval on the `+` copy (its errors as code `cjval`, its warnings as code `cjval-warning`), and a publication copy against its main file.
 It also checks the 14 format rules the Tessera core publishes, and gives the core's verdicts on its test files.
 Only the tessera-quality profile is not checked.
 `tessera-tools-temporal` carries the `tessera_temporal` extension.
