@@ -9,17 +9,21 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /**
- * The owner's accepted findings and skipped rules, read from a JSON file, like a PMD or
- * checkstyle suppressions file. No Spring.
+ * The owner's accepted findings and skipped rules, read from a JSON or YAML file, like a
+ * PMD or checkstyle suppressions file. A file named {@code .yaml} or {@code .yml} is read
+ * as YAML, any other as JSON; the content is the same. No Spring.
  *
  * <pre>
  * {"waive": [{"check": "tessera", "code": "within-support", "path": "w-half",
@@ -64,7 +68,17 @@ public final class Waivers {
 	 */
 	public static final Set<String> NOT_JSON = Set.of("json_syntax", "json-syntax");
 
+	/**
+	 * Codes of one validator that mean its check did not run, as {@code check code}:
+	 * geometry 901, input that is not CityJSON or a geometry that is not an object or a
+	 * list, so that object's geometry was never checked. They cannot be waived or skipped
+	 * either; the fix is in the file.
+	 */
+	public static final Set<String> NOT_RUN = Set.of("geometry 901");
+
 	private static final JsonMapper MAPPER = JsonMapper.builder().build();
+
+	private static final YAMLMapper YAML = YAMLMapper.builder().build();
 
 	/**
 	 * The Tessera core's own whole-check waivers, kept in the same file. They are the
@@ -98,8 +112,11 @@ public final class Waivers {
 		if (!Files.isRegularFile(file)) {
 			throw new IOException("Cannot read file " + file);
 		}
+		String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+		boolean yaml = name.endsWith(".yaml") || name.endsWith(".yml");
 		try {
-			return parse(Files.readString(file));
+			String text = Files.readString(file);
+			return yaml ? parseYaml(text) : parse(text);
 		}
 		catch (IllegalArgumentException ex) {
 			throw new IOException("Cannot use " + file + ": " + ex.getMessage(), ex);
@@ -113,15 +130,29 @@ public final class Waivers {
 	 * @throws IllegalArgumentException when the text is not a waiver file
 	 */
 	public static Waivers parse(String text) {
+		return parse(MAPPER, "JSON", text);
+	}
+
+	/**
+	 * Reads waiver text written as YAML, with the same content as the JSON form.
+	 * @param text the YAML text
+	 * @return the waivers
+	 * @throws IllegalArgumentException when the text is not a waiver file
+	 */
+	public static Waivers parseYaml(String text) {
+		return parse(YAML, "YAML", text);
+	}
+
+	private static Waivers parse(ObjectMapper mapper, String format, String text) {
 		JsonNode doc;
 		try {
-			doc = MAPPER.readTree(text);
+			doc = mapper.readTree(text);
 		}
 		catch (JacksonException ex) {
-			throw new IllegalArgumentException("it is not JSON: " + ex.getOriginalMessage(), ex);
+			throw new IllegalArgumentException("it is not " + format + ": " + ex.getOriginalMessage(), ex);
 		}
-		if (!doc.isObject()) {
-			throw new IllegalArgumentException("it is not a JSON object");
+		if (doc == null || !doc.isObject()) {
+			throw new IllegalArgumentException("it is not an object (a JSON object or a YAML mapping)");
 		}
 		for (String key : doc.propertyNames()) {
 			if (!TOP.contains(key)) {
@@ -163,6 +194,11 @@ public final class Waivers {
 				throw new IllegalArgumentException(
 						where + ": " + code + " cannot be waived or skipped; a file that is not JSON was not checked");
 			}
+			String check = text(node, "check", where);
+			if (NOT_RUN.contains(check + " " + code)) {
+				throw new IllegalArgumentException(where + ": " + check + " " + code
+						+ " cannot be waived or skipped; the check did not run on that input, so fix the file");
+			}
 			entries.add(new Entry(text(node, "check", where), text(node, "code", where), path,
 					(path != null) ? glob(path) : null,
 					new Waiver(text(node, "who", where), date, text(node, "reason", where))));
@@ -173,6 +209,11 @@ public final class Waivers {
 
 	private static String text(JsonNode node, String key, String where) {
 		JsonNode value = node.get(key);
+		if (value != null && value.isIntegralNumber()) {
+			// A geometry code or a numeric object id, written without quotes (YAML
+			// reads `code: 302` as a number).
+			return value.asString();
+		}
 		if (value == null || !value.isString() || value.asString().isBlank()) {
 			throw new IllegalArgumentException(where + ": \"" + key + "\" is required");
 		}
