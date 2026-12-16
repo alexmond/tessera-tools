@@ -55,7 +55,7 @@ When that flag is true, a valid file with warnings is rejected.
 
 == Executables
 
-The executables are not on Maven Central. The combined `tessera-tools` jar is attached to each https://github.com/alexmond/tessera-tools/releases[GitHub release], with a `.sha256` file; the others are built from source.
+The executables are not on Maven Central. The combined `tessera-tools` jar is attached to each https://github.com/alexmond/tessera-tools/releases[GitHub release] as `tessera-tools-VERSION.jar`, with a `.sha256` file; the others are built from source, where the combined jar is `tessera-tools-cli/target/tessera-tools-cli-VERSION.jar`.
 
 [source,bash]
 ----
@@ -86,6 +86,37 @@ The exit status is 2 when any line could not run, else 1 when any model is inval
 
 Exit status is 0 when every check passed, 1 when any check failed, and 2 when the command cannot be run.
 Warnings do not change the status.
+
+=== Output for a model or a person
+
+`--format llm` prints the findings as plain lines that a model (or a person) reads as they are: no JSON, no nesting, no code that needs a lookup.
+It works with the cjval, tessera and combined executables, and with `--batch`.
+It prints the same findings as `--report`; it only lays them out differently, and the exit status does not change.
+
+* A verdict line, then the count per validator and code, then what was not run or not checked.
+* One section per validator and code: errors first, then warnings. A geometry code carries its val3dity name, for example `405 (wrong orientation shell)`.
+* One line per finding. Findings with the same message are one line naming their objects: at most 10 ids, then `+N more` (`--max-ids N`).
+* At most 200 lines per file (`--max-lines N`). Past it, finding lines are cut, every section's header is kept and marked `[lines cut]`, and a last line says how many lines were cut.
+* Order: validators as they ran; codes by number, then by name; findings by object id. Two runs on the same files print the same lines.
+* A number with a long float tail is shown to three decimals, unless that would make it equal to another number in the same message (for example a limit): then the whole value is kept.
+
+[source,text]
+----
+g02-geometry-reds.city.json: INVALID, 13 errors, 4 warnings
+counts: geometry 102 4, geometry 405 1, tessera rests-on-support 3, tessera stamp 1, tessera within-support 4, cjval duplicate_vertices (warning) 4
+error geometry 405 (wrong orientation shell): 1
+  w-flat: geometry 0 shell 0 points the wrong way
+error tessera rests-on-support: 3
+  r-bare: rests_on names bare, which is no object with geometry
+  r-none: rests_on names nope, which is no object with geometry
+  r-over: the lowest point is 0.050000000000000044 m from the highest point of pad, more than 0.05 m either way
+error tessera within-support: 4
+  0.0 of the plan lies inside the plan of podium, less than 0.999: 2 objects: w-flat, w-out
+  w-half: 0.5 of the plan lies inside the plan of podium, less than 0.999
+  w-high: the base is 0.100 m above the top of podium, more than 0.05 m
+----
+
+With `--batch --format llm`, each manifest line is one block, starting `line N: FILE:`, with a blank line between blocks; a line that cannot run is `line N: FILE: CANNOT RUN: why`.
 
 `--report` prints one `check_report` for every command:
 

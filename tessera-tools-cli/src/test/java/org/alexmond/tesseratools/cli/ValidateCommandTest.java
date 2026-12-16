@@ -264,6 +264,67 @@ class ValidateCommandTest {
 		assertThat(run("--batch", "-r").err).contains("drop --report");
 	}
 
+	@Test
+	void theLlmFormatPrintsTheReportsFindingsAsPlainLines() throws IOException {
+		ObjectNode bad = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) bad.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		bad.remove("+sources");
+		Path invalid = this.directory.resolve("bad.city.json");
+		Files.writeString(invalid, bad.toString());
+		Result llm = run(invalid.toString(), "--format", "llm");
+		assertThat(llm.code).isEqualTo(1);
+		List<String> lines = List.of(llm.out.strip().split("\n"));
+		assertThat(lines.get(0)).startsWith("bad.city.json: INVALID, ");
+		assertThat(lines.get(1)).startsWith("counts: ");
+		assertThat(lines).contains("error tessera stamp (the format stamp): 1");
+		JsonNode report = MAPPER.readTree(run(invalid.toString(), "-r").out);
+		int findings = 0;
+		for (JsonNode validator : report.get("validators")) {
+			for (JsonNode finding : validator.get("findings")) {
+				findings++;
+				String header = (finding.get("warning").asBoolean() ? "warning " : "error ")
+						+ validator.get("name").asString() + " " + finding.get("code").asString();
+				assertThat(lines).anyMatch((line) -> line.startsWith(header));
+				assertThat(llm.out).contains(finding.get("path").asString());
+			}
+		}
+		assertThat(findings).isPositive();
+		assertThat(lines.get(0)).contains(findings + " error");
+		Result valid = run(this.city.toString(), "-g", this.geo.toString(), "--format", "llm");
+		assertThat(valid.code).isZero();
+		assertThat(valid.out).startsWith("seed.city.json: VALID, 0 errors, 0 warnings");
+		Result capped = run(invalid.toString(), "--format", "llm", "--max-lines", "1", "--max-ids", "2");
+		assertThat(capped.out).contains("[lines cut]", "every rule's header is kept");
+	}
+
+	@Test
+	void theLlmFormatOptionsAreChecked() {
+		assertThat(run(this.city.toString(), "--format", "llm", "-r").err).contains("drop --report");
+		assertThat(run(this.city.toString(), "--format", "llm", "-s").code).isEqualTo(2);
+		assertThat(run(this.city.toString(), "--format", "xml").err).contains("Unknown format xml");
+		assertThat(run(this.city.toString(), "--max-ids", "3").err).contains("need --format llm");
+		assertThat(run(this.city.toString(), "--format", "llm", "--max-lines", "0").err)
+			.contains("whole number of at least 1");
+		assertThat(run(this.city.toString(), "--format").err).contains("needs a value");
+		assertThat(run(this.city.toString(), "--format", "text", "-s").code).isZero();
+	}
+
+	@Test
+	void batchPrintsOneLlmBlockPerLine() throws IOException {
+		ObjectNode bad = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) bad.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		Path invalid = this.directory.resolve("bad.city.json");
+		Files.writeString(invalid, bad.toString());
+		Result result = batch(line(this.city, this.geo) + "\n" + line(invalid, null) + "\nnot json\n", "--only",
+				"tessera", "--format", "llm");
+		assertThat(result.code).isEqualTo(2);
+		String[] blocks = result.out.strip().split("\n\n");
+		assertThat(blocks).hasSize(3);
+		assertThat(blocks[0]).startsWith("line 1: " + this.city + ": VALID");
+		assertThat(blocks[1]).startsWith("line 2: " + invalid + ": INVALID").contains("error tessera stamp");
+		assertThat(blocks[2]).startsWith("line 3: : CANNOT RUN: Cannot parse the line");
+	}
+
 	private String line(Path city, Path geo) {
 		ObjectNode line = MAPPER.createObjectNode().put("city", city.toString());
 		if (geo != null) {

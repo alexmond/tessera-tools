@@ -9,7 +9,9 @@ import java.util.List;
 
 import org.alexmond.tesseratools.common.Check;
 import org.alexmond.tesseratools.common.CheckReportJson;
+import org.alexmond.tesseratools.common.CheckReportLlm;
 import org.alexmond.tesseratools.common.CheckReportText;
+import org.alexmond.tesseratools.common.LlmOptions;
 import org.alexmond.tesseratools.common.CheckSequence;
 import org.alexmond.tesseratools.common.SequenceResult;
 import org.alexmond.tesseratools.tessera.TesseraChecks;
@@ -94,6 +96,12 @@ public final class TesseraCommand {
 			out.println(CheckReportJson.text(options.file.getFileName().toString(), result));
 			return;
 		}
+		if (options.llm.llm()) {
+			CheckReportLlm
+				.lines(options.file.getFileName().toString(), result, TesseraChecks.labels(), options.llm.limits())
+				.forEach(out::println);
+			return;
+		}
 		out.println(CheckReportText.status(result));
 		if (!options.summary) {
 			for (String line : CheckReportText.lines(result)) {
@@ -105,7 +113,7 @@ public final class TesseraCommand {
 	static String usage() {
 		return """
 				Usage: tessera CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
-				               [-r|--report] [-s|--summary]
+				               [-r|--report] [-s|--summary] [--format text|llm] [--max-ids N] [--max-lines N]
 
 				Checks a Tessera model file against format 0.3.0: the JSON Schema, the format
 				stamp, and cjval on the + copy with the tessera extensions. With --geojson, the
@@ -121,6 +129,12 @@ public final class TesseraCommand {
 				                Needed when the city adds words of its own.
 				  --report      print the JSON report
 				  --summary     print one status line
+				  --format llm  print plain lines a model reads as they are: a verdict, counts
+				                per rule, then each rule's findings, repeated ones grouped;
+				                the same findings as --report
+				  --max-ids N   with --format llm: object ids shown per grouped line (10)
+				  --max-lines N with --format llm: lines per file (200); finding lines past it
+				                are cut, every rule's header line is kept
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
 				""";
@@ -133,6 +147,8 @@ public final class TesseraCommand {
 		private boolean report;
 
 		private boolean summary;
+
+		private final LlmOptions llm = new LlmOptions();
 
 		private Path file;
 
@@ -147,6 +163,11 @@ public final class TesseraCommand {
 		private static Options parse(String[] args) {
 			Options options = new Options();
 			for (int i = 0; i < args.length; i++) {
+				int taken = options.llm.take(args, i);
+				if (taken >= 0) {
+					i = taken;
+					continue;
+				}
 				String arg = args[i];
 				if ("--help".equals(arg) || "-h".equals(arg)) {
 					options.help = true;
@@ -182,6 +203,9 @@ public final class TesseraCommand {
 				else {
 					options.file = Path.of(arg);
 				}
+			}
+			if (options.error == null) {
+				options.error = options.llm.error(options.report, options.summary);
 			}
 			return options;
 		}

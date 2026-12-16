@@ -9,7 +9,9 @@ import java.util.List;
 
 import org.alexmond.tesseratools.cjval.CjChecks;
 import org.alexmond.tesseratools.common.CheckReportJson;
+import org.alexmond.tesseratools.common.CheckReportLlm;
 import org.alexmond.tesseratools.common.CheckReportText;
+import org.alexmond.tesseratools.common.LlmOptions;
 import org.alexmond.tesseratools.common.CheckSequence;
 import org.alexmond.tesseratools.common.SequenceResult;
 import org.alexmond.tesseratools.geometry.GeometryChecks;
@@ -84,6 +86,12 @@ public final class CjvalCommand {
 			out.println(CheckReportJson.text(options.file.getFileName().toString(), result));
 			return;
 		}
+		if (options.llm.llm()) {
+			CheckReportLlm
+				.lines(options.file.getFileName().toString(), result, GeometryChecks.labels(), options.llm.limits())
+				.forEach(out::println);
+			return;
+		}
 		out.println(CheckReportText.status(result));
 		if (!options.summary) {
 			for (String line : CheckReportText.lines(result)) {
@@ -95,9 +103,16 @@ public final class CjvalCommand {
 	static String usage() {
 		return """
 				Usage: cjval FILE [-r|--report] [-s|--summary] [--no-geometry] [-e|--extensionfiles EXT]...
+				             [--format text|llm] [--max-ids N] [--max-lines N]
 
 				  --report       print the JSON report
 				  --summary      print one status line
+				  --format llm   print plain lines a model reads as they are: a verdict, counts
+				                 per rule, then each rule's findings, repeated ones grouped;
+				                 the same findings as --report
+				  --max-ids N    with --format llm: object ids shown per grouped line (10)
+				  --max-lines N  with --format llm: lines per file (200); finding lines past
+				                 it are cut, every rule's header line is kept
 				  --no-geometry  skip the surface and solid check; the result is the cjval 0.10.0 verdict
 				  -e EXT         read a CityJSON extension file; repeat for more than one
 
@@ -119,6 +134,8 @@ public final class CjvalCommand {
 
 		private boolean summary;
 
+		private final LlmOptions llm = new LlmOptions();
+
 		private boolean noGeometry;
 
 		private final List<Path> extensions = new ArrayList<>();
@@ -130,6 +147,11 @@ public final class CjvalCommand {
 		private static Options parse(String[] args) {
 			Options options = new Options();
 			for (int index = 0; index < args.length; index++) {
+				int taken = options.llm.take(args, index);
+				if (taken >= 0) {
+					index = taken;
+					continue;
+				}
 				String arg = args[index];
 				if ("--help".equals(arg) || "-h".equals(arg)) {
 					options.help = true;
@@ -158,6 +180,9 @@ public final class CjvalCommand {
 				else {
 					options.file = Path.of(arg);
 				}
+			}
+			if (options.error == null) {
+				options.error = options.llm.error(options.report, options.summary);
 			}
 			return options;
 		}

@@ -7,6 +7,7 @@ import java.util.function.Function;
 
 import org.alexmond.tesseratools.cjval.json.Jsons;
 import org.alexmond.tesseratools.common.Check;
+import org.alexmond.tesseratools.common.CheckReportLlm;
 import org.alexmond.tesseratools.common.CheckResult;
 import org.alexmond.tesseratools.common.Finding;
 
@@ -33,7 +34,24 @@ public final class TesseraChecks {
 	 */
 	static final String PROFILE = "profile tessera-quality: " + String.join(", ", ModelRules.PROFILE);
 
+	private static final Map<String, String> NAMES = Map.of("schema-cityjson",
+			"the CityJSON file against the format's JSON Schema", "schema-geojson",
+			"the GeoJSON file against the format's JSON Schema", "copy",
+			"a publication copy says what its main file says", "twin", "each GeoJSON feature has its CityJSON twin",
+			"tree", "the parent and type rule", "stamp", "the format stamp", "cjval",
+			"cjval on the + copy with the format's extensions", "json_syntax", "the file is JSON");
+
 	private TesseraChecks() {
+	}
+
+	/**
+	 * Plain names for this check's own codes, for the {@code tessera} and
+	 * {@code tessera-copy} validators. A format rule prints under its rule id, which is
+	 * already words.
+	 * @return the labels
+	 */
+	public static CheckReportLlm.Labels labels() {
+		return CheckReportLlm.Labels.of("tessera", NAMES).or(CheckReportLlm.Labels.of("tessera-copy", NAMES));
 	}
 
 	/**
