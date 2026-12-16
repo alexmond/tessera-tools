@@ -59,7 +59,7 @@ boolean ok = result.isValid();
 The Spring Boot starter binds `tessera.tools.fail-on-warning` (default `false`).
 When that flag is true, `Cjval.accepts` rejects a valid file that has warnings.
 
-The executables:
+The executables are not on Maven Central. The combined `tessera-tools` jar is attached to each https://github.com/alexmond/tessera-tools/releases[GitHub release], with a `.sha256` file; the others are built from source:
 
 [source,bash]
 ----
@@ -67,6 +67,7 @@ java -jar tessera-tools-cjval-cli/target/tessera-tools-cjval-cli-*.jar city.json
 java -jar tessera-tools-geojson-cli/target/tessera-tools-geojson-cli-*.jar city.geojson --report
 java -jar tessera-tools-tessera-cli/target/tessera-tools-tessera-cli-*.jar model.city.json --geojson model.geojson --copy model.pub.city.json --report
 java -jar tessera-tools-cli/target/tessera-tools-cli-*.jar model.city.json --geojson model.geojson --copy model.pub.city.json --report
+java -jar tessera-tools-cli/target/tessera-tools-cli-*.jar --batch --only tessera < manifest.jsonl
 ----
 
 Exit status is 0 when every check passed, 1 when any check failed, and 2 when the command cannot be run.

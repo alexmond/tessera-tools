@@ -203,9 +203,15 @@
                         <!-- This aggregator plugin ignores maven.deploy.skip, so guard non-library
                              modules by artifactId. The sample is only in the -Pdefault reactor today,
                              but this keeps it (and any future example/codegen module) off Central even
-                             if the reactor changes. The real libraries (bom/core/starter) still publish. -->
+                             if the reactor changes. The real libraries (bom/core/starter) still publish.
+                             The four executables are not libraries either: the combined tessera-tools
+                             jar is a GitHub release asset (maven_release.yml), with its sha256. -->
                         <excludeArtifacts>
                             <excludeArtifact>tessera-tools-sample</excludeArtifact>
+                            <excludeArtifact>tessera-tools-cjval-cli</excludeArtifact>
+                            <excludeArtifact>tessera-tools-geojson-cli</excludeArtifact>
+                            <excludeArtifact>tessera-tools-tessera-cli</excludeArtifact>
+                            <excludeArtifact>tessera-tools-cli</excludeArtifact>
                         </excludeArtifacts>
                     </configuration>
                 </plugin>

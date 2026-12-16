@@ -61,6 +61,25 @@ jobs:
           OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
 
+      # The executables are not on Maven Central. The combined tessera-tools jar (every check in
+      # one command) is attached to the GitHub release instead, with its sha256, so a caller can
+      # pin it by URL and checksum.
+      - name: Stage the tessera-tools jar
+        run: |
+          mkdir -p dist
+          cp tessera-tools-cli/target/tessera-tools-cli-${{ github.event.inputs.releaseVersion }}.jar dist/tessera-tools-${{ github.event.inputs.releaseVersion }}.jar
+          cd dist
+          sha256sum tessera-tools-${{ github.event.inputs.releaseVersion }}.jar > tessera-tools-${{ github.event.inputs.releaseVersion }}.jar.sha256
+          {
+            echo "The combined command, every check in one jar (Java 21):"
+            echo
+            echo '```'
+            echo "java -jar tessera-tools-${{ github.event.inputs.releaseVersion }}.jar --help"
+            echo '```'
+            echo
+            echo "sha256: \`$(cut -d' ' -f1 tessera-tools-${{ github.event.inputs.releaseVersion }}.jar.sha256)\`"
+          } > notes.md
+
       - name: Set Next Development Version
         run: |
           ./mvnw versions:set -DnewVersion=${{ github.event.inputs.nextVersion }} -Pdefault --no-transfer-progress
@@ -75,5 +94,9 @@ jobs:
           tag_name: ${{ github.event.inputs.releaseVersion }}
           name: Release ${{ github.event.inputs.releaseVersion }}
           generate_release_notes: true
+          body_path: dist/notes.md
+          files: |
+            dist/tessera-tools-${{ github.event.inputs.releaseVersion }}.jar
+            dist/tessera-tools-${{ github.event.inputs.releaseVersion }}.jar.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
