@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The format rules on the core's synthetic 0.3.0 files give the core's verdicts: the same
  * (rule id, object id) pairs per file, as {@code rules-verdicts.json} (written by the
- * core's {@code tessera format rules-check}, core commit 53781b7e) records them. The
+ * core's {@code tessera format rules-check}, core commit 9bb86a11) records them. The
  * schema codes are compared elsewhere ({@link TesseraValidatorTest}).
  */
 class RulesVerdictsTest {
@@ -66,7 +66,7 @@ class RulesVerdictsTest {
 				differ.put(file, "missing " + missing + ", extra " + extra);
 			}
 		});
-		assertThat(compared).isEqualTo(68);
+		assertThat(compared).isEqualTo(70);
 		assertThat(differ).isEmpty();
 	}
 

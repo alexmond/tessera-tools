@@ -392,6 +392,43 @@
      "demo-street-south-corridor"
     ]
    ]
+  },
+  "geometry/g01-geometry-holds.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "geometry/g02-geometry-reds.city.json": {
+   "role": "rules-red",
+   "pairs": [
+    [
+     "rests-on-support",
+     "r-bare"
+    ],
+    [
+     "rests-on-support",
+     "r-none"
+    ],
+    [
+     "rests-on-support",
+     "r-over"
+    ],
+    [
+     "within-support",
+     "w-flat"
+    ],
+    [
+     "within-support",
+     "w-half"
+    ],
+    [
+     "within-support",
+     "w-high"
+    ],
+    [
+     "within-support",
+     "w-out"
+    ]
+   ]
   }
  }
 }
