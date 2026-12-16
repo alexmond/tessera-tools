@@ -238,8 +238,10 @@ public final class ValidateCommand {
 		String city = read(model.city);
 		Set<String> run = selected(model, options);
 		List<Check> checks = new ArrayList<>();
+		CjvalOnce once = new CjvalOnce();
 		if (run.contains("cjval")) {
-			checks.add(CjChecks.file(name(model.city), cjvalExtensions(city, model, options, validators)));
+			checks
+				.add(once.remember(CjChecks.file(name(model.city), cjvalExtensions(city, model, options, validators))));
 		}
 		if (run.contains("geometry")) {
 			checks.add(options.profiles.contains("closure") ? GeometryChecks.closure() : GeometryChecks.file());
@@ -252,7 +254,7 @@ public final class ValidateCommand {
 			TesseraValidator validator = validator(model.schemaDir, validators);
 			JsonNode geo = (geoText != null) ? parse(model.geojson, geoText) : null;
 			if (run.contains("tessera")) {
-				checks.add(TesseraChecks.file(validator, geo));
+				checks.add(once.drop(TesseraChecks.file(validator, geo)));
 			}
 			if (run.contains("tessera-copy")) {
 				for (Path copy : model.copies) {

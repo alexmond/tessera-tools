@@ -39,7 +39,8 @@ public final class TesseraChecks {
 			"the GeoJSON file against the format's JSON Schema", "copy",
 			"a publication copy says what its main file says", "twin", "a plan twin agrees with the feature it names",
 			"tree", "the parent and type rule", "stamp", "the format stamp", "cjval",
-			"cjval on the + copy with the format's extensions", "json_syntax", "the file is JSON");
+			"cjval on the + copy with the format's extensions", "cjval-warning",
+			"cjval's warnings on the + copy with the format's extensions", "json_syntax", "the file is JSON");
 
 	private TesseraChecks() {
 	}
@@ -96,6 +97,7 @@ public final class TesseraChecks {
 		add(out, "twin", report.twins());
 		report.stamp().forEach((message) -> out.add(Finding.error("stamp", "", message)));
 		report.cjval().forEach((message) -> out.add(Finding.error("cjval", "", message)));
+		report.cjvalWarnings().forEach((message) -> out.add(Finding.warning("cjval-warning", "", message)));
 		for (String message : report.tree()) {
 			int colon = message.indexOf(": ");
 			out.add((colon > 0) ? Finding.error("tree", message.substring(0, colon), message.substring(colon + 2))

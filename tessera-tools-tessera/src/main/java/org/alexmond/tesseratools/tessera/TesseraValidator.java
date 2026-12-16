@@ -249,8 +249,9 @@ public final class TesseraValidator {
 				.forEach((found) -> ruleFindings
 					.add(new RuleFinding(found.rule(), found.id(), "in the GeoJSON file: " + found.message())));
 		}
-		return new FormatReport(geojson, cityjson, twinErrors, stampProblems, Map.of(), cjval(plus, used), treeProblems,
-				ruleFindings);
+		Cjval cjval = cjval(plus, used);
+		return new FormatReport(geojson, cityjson, twinErrors, stampProblems, Map.of(), cjval.errors(), treeProblems,
+				ruleFindings, cjval.warnings());
 	}
 
 	/**
@@ -268,16 +269,18 @@ public final class TesseraValidator {
 				named.add(name);
 			}
 		});
-		List<String> cjval;
+		Cjval cjval;
 		if (named.isEmpty()) {
-			cjval = List.of("the copy names none of the extensions " + String.join(", ", this.extensionText.keySet())
-					+ " in `extensions`, so cjval cannot check its attributes");
+			cjval = new Cjval(
+					List.of("the copy names none of the extensions " + String.join(", ", this.extensionText.keySet())
+							+ " in `extensions`, so cjval cannot check its attributes"),
+					List.of());
 		}
 		else {
 			cjval = cjval(copy, named);
 		}
-		return new FormatReport(Map.of(), Map.of(), Map.of(), List.of(), problems, cjval, List.of(),
-				this.rules.check(copy));
+		return new FormatReport(Map.of(), Map.of(), Map.of(), List.of(), problems, cjval.errors(), List.of(),
+				this.rules.check(copy), cjval.warnings());
 	}
 
 	/**
@@ -317,17 +320,16 @@ public final class TesseraValidator {
 		return this.stamp.deepCopy();
 	}
 
-	private List<String> cjval(JsonNode doc, List<String> names) {
+	private Cjval cjval(JsonNode doc, List<String> names) {
 		List<String> texts = new ArrayList<>();
 		names.forEach((name) -> texts.add(this.extensionText.get(name)));
 		CheckResult result = CjChecks.file("model.city.json", texts).check(doc.toString());
 		List<String> errors = new ArrayList<>();
+		List<String> warnings = new ArrayList<>();
 		for (Finding finding : result.getFindings()) {
-			if (!finding.isWarning()) {
-				errors.add(finding.getCode() + ": " + finding.getMessage());
-			}
+			(finding.isWarning() ? warnings : errors).add(finding.getCode() + ": " + finding.getMessage());
 		}
-		return errors;
+		return new Cjval(errors, warnings);
 	}
 
 	private void addExtension(String text) {
@@ -359,6 +361,12 @@ public final class TesseraValidator {
 
 	private static JsonNode read(String text) {
 		return Jsons.mapper().readTree(text);
+	}
+
+	/**
+	 * cjval's errors and warnings on one file, each {@code code: message}.
+	 */
+	private record Cjval(List<String> errors, List<String> warnings) {
 	}
 
 }
