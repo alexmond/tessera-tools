@@ -143,7 +143,7 @@ class WaiversTest {
 	@Test
 	void aBrokenFileIsRefusedWithWhatIsWrong() throws IOException {
 		assertThatThrownBy(() -> Waivers.parse("{")).hasMessageContaining("not JSON");
-		assertThatThrownBy(() -> Waivers.parse("[]")).hasMessageContaining("not a JSON object");
+		assertThatThrownBy(() -> Waivers.parse("[]")).hasMessageContaining("not an object");
 		assertThatThrownBy(() -> Waivers.parse("{\"ignore\": []}")).hasMessageContaining("unknown key \"ignore\"");
 		assertThatThrownBy(() -> Waivers.parse("{\"waive\": {}}")).hasMessageContaining("\"waive\" is not a list");
 		assertThatThrownBy(() -> Waivers.parse("{\"waive\": [{\"check\": \"x\", \"code\": \"a\", " + WHO + "}]}"))
@@ -165,11 +165,61 @@ class WaiversTest {
 		assertThatThrownBy(() -> Waivers.parse(
 				"{\"waive\": [{\"check\": \"geojson\", \"code\": \"json-syntax\", " + WHO + ", \"reason\": \"r\"}]}"))
 			.hasMessageContaining("waive 0: json-syntax cannot be waived or skipped");
+		assertThatThrownBy(() -> Waivers.parse("{\"waive\": [{\"check\": \"geometry\", \"code\": \"901\", "
+				+ "\"path\": \"b\", " + WHO + ", \"reason\": \"r\"}]}"))
+			.hasMessageContaining("waive 0: geometry 901 cannot be waived or skipped");
+		assertThat(Waivers
+			.parse("{\"waive\": [{\"check\": \"geometry\", \"code\": \"902\", " + WHO
+					+ ", \"reason\": \"an empty test shell\"}]}")
+			.checks()).containsExactly("geometry");
 		assertThat(Waivers.parse("{}").isEmpty()).isTrue();
 		Waivers shared = Waivers.parse("{\"ship\": {\"waive\": [{\"check\": \"check_flat_surfaces\", " + WHO
 				+ ", \"reason\": \"the core's own\"}]}, \"waive\": [{\"check\": \"x\", \"code\": \"a\", " + WHO
 				+ ", \"reason\": \"r\"}]}");
 		assertThat(shared.checks()).as("the core's ship entries are not read").containsExactly("x");
+	}
+
+	@Test
+	void aYamlFileReadsLikeTheJsonOne() throws IOException {
+		Path yaml = Files.writeString(this.directory.resolve("waivers.yaml"), """
+				# the city's one waiver file
+				ship:
+				  waive:
+				    - {check: check_flat_surfaces, who: alex, date: 2026-12-16, reason: the core's own}
+				waive:
+				  - check: x
+				    code: a
+				    path: w-*
+				    who: alex
+				    date: 2026-12-16
+				    reason: from the plan
+				skip:
+				  - {check: x, code: z, who: alex, date: 2026-12-16, reason: not ours}
+				""");
+		Waivers waivers = Waivers.read(yaml);
+		assertThat(waivers.checks()).containsExactly("x");
+		SequenceResult result = sequence(List.of(Finding.error("a", "w-1", "m"), Finding.error("z", "o", "n")))
+			.withWaivers(waivers)
+			.run("{}");
+		assertThat(result.isValid()).isTrue();
+		assertThat(result.getResults().get(0).getFindings()).singleElement()
+			.satisfies((finding) -> assertThat(finding.getWaiver())
+				.isEqualTo(new Waiver("alex", "2026-12-16", "from the plan")));
+		Waivers numbers = Waivers
+			.parseYaml("waive: [{check: x, code: 102, path: 7, who: alex, date: 2026-12-16, " + "reason: unquoted}]");
+		assertThat(sequence(List.of(Finding.error("102", "7", "m"))).withWaivers(numbers).run("{}").isValid()).isTrue();
+		assertThatThrownBy(
+				() -> Waivers.parseYaml("skip: [{check: geometry, code: 901, who: alex, date: 2026-12-16, reason: r}]"))
+			.hasMessageContaining("geometry 901 cannot be waived or skipped");
+		Path yml = Files.writeString(this.directory.resolve("w.YML"), "waive: [{check: x, code: a}]");
+		assertThatThrownBy(() -> Waivers.read(yml)).hasMessageContaining("waive 0: \"date\" is required");
+		Path broken = Files.writeString(this.directory.resolve("broken.yaml"), "waive: [");
+		assertThatThrownBy(() -> Waivers.read(broken)).hasMessageContaining("is not YAML");
+		Path empty = Files.writeString(this.directory.resolve("empty.yaml"), "");
+		assertThatThrownBy(() -> Waivers.read(empty)).hasMessageContaining("not an object");
+		Path json = Files.writeString(this.directory.resolve("waivers.json"), "waive: []");
+		assertThatThrownBy(() -> Waivers.read(json)).as("a .json file is read as JSON")
+			.hasMessageContaining("not JSON");
 	}
 
 	@Test

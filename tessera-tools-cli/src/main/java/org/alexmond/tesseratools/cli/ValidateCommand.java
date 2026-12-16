@@ -481,7 +481,8 @@ public final class ValidateCommand {
 				  --max-ids N    with --format llm: object ids shown per grouped line (10)
 				  --max-lines N  with --format llm: lines per file (200); finding lines past
 				                 it are cut, every rule's header and fix line are kept
-				  --waivers FILE the owner's accepted findings and skipped rules, as JSON:
+				  --waivers FILE the owner's accepted findings and skipped rules, as JSON or YAML
+				                 (.yaml/.yml):
 				                 {"waive": [{check, code, path, who, date, reason}], "skip":
 				                 [{check, code, who, date, reason}]}. A waived finding is still
 				                 reported with its reason and does not make the file invalid; a
