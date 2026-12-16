@@ -72,7 +72,7 @@
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <spring-javaformat.version>0.0.48</spring-javaformat.version>
-        <checkstyle.version>9.3</checkstyle.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <jackson-bom.version>3.1.8</jackson-bom.version>
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
         <jts.version>1.20.0</jts.version>
