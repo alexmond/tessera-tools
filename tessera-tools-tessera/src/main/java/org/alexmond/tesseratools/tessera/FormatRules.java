@@ -3,11 +3,15 @@ package org.alexmond.tesseratools.tessera;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
@@ -24,6 +28,8 @@ import tools.jackson.databind.node.ObjectNode;
  * core's. Each map is object id to messages, in the order found; an empty map is clean.
  */
 public final class FormatRules {
+
+	private static final Pattern COMBINATOR = Pattern.compile("/(anyOf|oneOf)(?=/)");
 
 	private static final String ROOT = "(root)";
 
@@ -48,9 +54,20 @@ public final class FormatRules {
 	 * @return errors per object
 	 */
 	public static Map<String, List<String>> schemaErrors(Schema schema, JsonNode doc) {
+		List<Error> errors = schema.validate(doc);
+		Map<String, Set<String>> reasons = new LinkedHashMap<>();
+		for (Error error : errors) {
+			String key = combinatorKey(error);
+			if (key != null) {
+				reasons.computeIfAbsent(key, (k) -> new LinkedHashSet<>()).add(error.getMessage());
+			}
+		}
 		Map<String, List<String>> out = new LinkedHashMap<>();
-		for (Error error : schema.validate(doc)) {
-			NodePath path = error.getInstanceLocation();
+		Set<String> said = new HashSet<>();
+		for (Error error : errors) {
+			String key = combinatorKey(error);
+			// A branch error is reported where its anyOf or oneOf is, as the core does.
+			NodePath path = (key != null) ? combinatorLocation(error) : error.getInstanceLocation();
 			int n = (path != null) ? path.getNameCount() : 0;
 			Object first = (n > 0) ? path.getElement(0) : null;
 			String where;
@@ -65,10 +82,74 @@ public final class FormatRules {
 				where = (n > 0) ? join(path) : ROOT;
 			}
 			Object last = (n > 0) ? path.getElement(n - 1) : null;
-			String message = (last instanceof String field) ? field + ": " + error.getMessage() : error.getMessage();
+			String prefix = (last instanceof String field) ? field + ": " : "";
+			String message;
+			if (key == null) {
+				message = prefix + error.getMessage();
+			}
+			else if (said.add(key)) {
+				// A failed anyOf or oneOf is one message, as the core's jsonschema gives
+				// it; its branches' errors are the reasons, each said once.
+				String which = key.endsWith("oneOf") ? "exactly one" : "any";
+				message = prefix + "not valid under " + which + " of the given schemas ("
+						+ String.join("; ", reasons.get(key)) + ")";
+			}
+			else {
+				continue;
+			}
 			out.computeIfAbsent(where, (k) -> new ArrayList<>()).add(message);
 		}
 		return out;
+	}
+
+	/**
+	 * The instance location and the schema path up to the outermost {@code anyOf} or
+	 * {@code oneOf} this error is a branch of, or null when it is not under one.
+	 */
+	private static String combinatorKey(Error error) {
+		String evaluation = String.valueOf(error.getEvaluationPath());
+		Matcher matcher = COMBINATOR.matcher(evaluation);
+		if (!matcher.find()) {
+			return null;
+		}
+		return combinatorLocation(error) + " " + evaluation.substring(0, matcher.end());
+	}
+
+	/**
+	 * The instance location of the outermost {@code anyOf} or {@code oneOf} an error is a
+	 * branch of: the error's own location, less one step for each keyword after the
+	 * combinator that moves into the instance ({@code properties/X},
+	 * {@code patternProperties/P}, {@code additionalProperties}, {@code items},
+	 * {@code prefixItems/N}, {@code contains}). The last keyword is the one that failed;
+	 * it reports at the instance it was given, so it is not counted.
+	 */
+	private static NodePath combinatorLocation(Error error) {
+		String evaluation = String.valueOf(error.getEvaluationPath());
+		Matcher matcher = COMBINATOR.matcher(evaluation);
+		NodePath location = error.getInstanceLocation();
+		if (!matcher.find() || location == null) {
+			return location;
+		}
+		String[] steps = evaluation.substring(matcher.end() + 1).split("/");
+		int up = 0;
+		// steps[0] is the branch index; the last step is the failing keyword.
+		for (int i = 1; i < steps.length - 1; i++) {
+			switch (steps[i]) {
+				case "properties", "patternProperties", "prefixItems" -> {
+					up++;
+					i++;
+				}
+				case "additionalProperties", "items", "contains", "unevaluatedProperties", "unevaluatedItems" -> up++;
+				case "allOf", "anyOf", "oneOf", "dependentSchemas", "$defs" -> i++;
+				default -> {
+					// $ref, if, then, else, not: the same instance
+				}
+			}
+		}
+		for (int i = 0; i < up && location.getNameCount() > 0; i++) {
+			location = location.getParent();
+		}
+		return location;
 	}
 
 	/**

@@ -1,5 +1,7 @@
 """Writes the core's F1, F2 and F5 verdicts for the synthetic 0.3.0 files: which objects the core's JSON Schema check names.
 
+It also writes expected-counts.json beside the files: how many messages the core gives each object.
+
 Run from a checkout of the Tessera core at the pinned commit (with its `src` on PYTHONPATH):
 
     python3 expected_objects.py <format030 folder> [<format.json to write>] > expected-objects.json
@@ -44,6 +46,19 @@ def broken(geo: dict) -> dict:
     case("twin-wrong-kind", lambda d: at(d, 3).update(corridor_of="demo-house"))
     case("twin-bad-as-source", lambda d: at(d, 3).update(width_m=-1))
     case("outline-bad-as-source", lambda d: at(d, 1).update(height_m=-6.0))
+    # Each kind of anyOf in the schemas, failed: the core gives one message for each.
+    def sources(value):
+        return lambda d: at(d, 0)["dating"].update(sources=value)
+    case("anyof-source-pattern", sources(["X1"]))
+    case("anyof-source-missing-at", sources([{"id": "S0"}]))
+    case("anyof-source-extra", sources([{"id": "S0", "at": "p. 1", "x": 1}]))
+    case("anyof-source-deep", sources([{"id": "Q", "at": ""}]))
+    case("anyof-source-two-items", sources(["X1", {"id": "S0"}]))
+    case("anyof-source-number", sources([7]))
+    case("anyof-dating-no-basis", lambda d: at(d, 0)["dating"].pop("latest"))
+    case("anyof-dating-and-source", lambda d: (at(d, 0)["dating"].pop("latest"),
+                                               at(d, 0)["dating"].update(sources=["X1"])))
+    case("not-anyof-corridor", lambda d: at(d, 3).update(approach_road="demo-street"))
     return cases
 
 
@@ -52,23 +67,34 @@ def main(folder: str) -> None:
     v = {e: Draft202012Validator(assessment.build_encoding_schema(ms, e)) for e in ("cityjson", "geojson")}
     root = Path(folder)
     out = {}
+    counts = {}
+
+    def record(key, errs):
+        out[key] = sorted(errs)
+        counts[key] = {oid: len(msgs) for oid, msgs in sorted(errs.items())}
+
+    def record_twins(key, errs):
+        out[key] = sorted(errs)
+        counts[key] = {oid: len(msgs) for oid, msgs in sorted(errs.items())}
+
     for f in sorted(root.glob("*.city.json")):
-        out[f.name] = sorted(schema_errors(v["cityjson"], plain(json.loads(f.read_text()))))
+        record(f.name, schema_errors(v["cityjson"], plain(json.loads(f.read_text()))))
     for f in sorted((root / "pairs").glob("*.030.json")):
         doc = json.loads(f.read_text())["doc"]
         enc = "geojson" if doc.get("type") == "FeatureCollection" else "cityjson"
-        out["pairs/" + f.name] = sorted(schema_errors(v[enc], doc))
+        record("pairs/" + f.name, schema_errors(v[enc], doc))
     twins = assessment.twins(ms)
     (root / "geo-broken").mkdir(exist_ok=True)
     geo = json.loads((root / "pairs" / "twins.030.json").read_text())["doc"]
     for name, doc in broken(geo).items():
         (root / "geo-broken" / f"{name}.geojson").write_text(json.dumps(doc, indent=1) + "\n")
-        out["geo-broken/" + name + ".geojson"] = sorted(schema_errors(v["geojson"], doc))
-        out["twins:geo-broken/" + name + ".geojson"] = sorted(twin_errors(v["geojson"], doc, twins))
+        record("geo-broken/" + name + ".geojson", schema_errors(v["geojson"], doc))
+        record_twins("twins:geo-broken/" + name + ".geojson", twin_errors(v["geojson"], doc, twins))
     fmt = {"twins": {k: {"field": t["field"], "kinds": t["kinds"]} for k, t in twins.items()},
            "cityjson_own": sorted(CITYJSON_OWN)}
     if len(sys.argv) > 2:
         Path(sys.argv[2]).write_text(json.dumps(fmt, indent=1) + "\n")
+    (root / "expected-counts.json").write_text(json.dumps(counts, indent=1, sort_keys=True) + "\n")
     json.dump(out, sys.stdout, indent=1, sort_keys=True)
     print()
 

@@ -203,11 +203,24 @@ class TesseraValidatorTest {
 	 * F1, F2 and F5 parity: for each synthetic file, the objects the schema check (or the
 	 * plan-twin rule) names are the objects the core's check names
 	 * ({@code expected-objects.json}, written by {@code parity/expected_objects.py} at
-	 * the pinned core commit).
+	 * the pinned core commit), and with as many messages for each object
+	 * ({@code expected-counts.json}).
 	 */
+	@Test
+	void aFailedAnyOfIsOneMessage() {
+		ObjectNode doc = plain(json("format030/i34-dating-open-end-without-basis.city.json"));
+		List<String> messages = VALIDATOR.validate(doc, null).cityjson().get("temple1");
+		assertThat(messages).hasSize(1);
+		assertThat(messages.get(0)).startsWith("dating: not valid under any of the given schemas (")
+			.contains("'latest'")
+			.contains("'basis'");
+	}
+
 	@Test
 	void theSchemaNamesTheSameObjectsAsTheCore() {
 		List<String> differ = new ArrayList<>();
+		List<String> countDiffer = new ArrayList<>();
+		JsonNode counts = json("format030/expected-counts.json");
 		JsonNode expected = json("format030/expected-objects.json");
 		for (Map.Entry<String, JsonNode> entry : expected.properties()) {
 			boolean twinRule = entry.getKey().startsWith("twins:");
@@ -231,9 +244,19 @@ class TesseraValidatorTest {
 			if (!got.equals(want)) {
 				differ.add(file + " core=" + want + " java=" + got);
 			}
+			JsonNode core = counts.path(entry.getKey());
+			found.forEach((id, messages) -> {
+				if (messages.size() != core.path(id).asInt()) {
+					countDiffer.add(entry.getKey() + " " + id + " core=" + core.path(id).asInt() + " java="
+							+ messages.size() + " " + messages);
+				}
+			});
 		}
-		assertThat(expected.size()).isEqualTo(81);
+		assertThat(expected.size()).isEqualTo(99);
 		assertThat(differ).isEmpty();
+		// Ship counts messages per object, so the counts match the core's
+		// (expected-counts.json) on every object: a failed anyOf or oneOf is one message.
+		assertThat(countDiffer).isEmpty();
 	}
 
 	private static ObjectNode seedWithRegister() {
