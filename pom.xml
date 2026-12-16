@@ -7,7 +7,7 @@
 
     <groupId>org.alexmond</groupId>
     <artifactId>tessera-tools-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
     <name>tessera-tools-parent</name>
     <description>Tessera tools: CityJSON and GeoJSON validators, CityJSON geometry checks, CityJSONSeq conversion, Spring Boot executables, and a starter.</description>
