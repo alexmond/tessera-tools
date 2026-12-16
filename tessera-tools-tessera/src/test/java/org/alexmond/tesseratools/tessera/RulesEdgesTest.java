@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The format rules on small edge cases give the core's verdicts: the inputs the rules'
  * definitions and edge cases name, which the core's synthetic files do not hold.
  * {@code rules-edges.json} is written by {@code parity/rules_edges.py} with the core's
- * {@code rules_check.verdicts} at core commit 53781b7e. A case the core's check refuses
+ * {@code rules_check.verdicts} at core commit f2ea5782. A case the core's check refuses
  * is skipped.
  */
 class RulesEdgesTest {
@@ -49,7 +49,7 @@ class RulesEdgesTest {
 			}
 			compared++;
 		}
-		assertThat(compared).isEqualTo(61);
+		assertThat(compared).isEqualTo(62);
 		assertThat(differ).isEmpty();
 	}
 

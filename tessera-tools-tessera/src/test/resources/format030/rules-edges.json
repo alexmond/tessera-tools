@@ -214,7 +214,7 @@
     },
     "vertices": []
    },
-   "stop": "EdgeStop: o1: assessment.ground_setting.basis: two 0.2.0 names share this place on kind platform; the edge cannot choose (E26)"
+   "pairs": []
   },
   "gcb-cut-deep": {
    "doc": {

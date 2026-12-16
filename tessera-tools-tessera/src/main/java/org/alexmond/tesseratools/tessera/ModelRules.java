@@ -135,12 +135,7 @@ public final class ModelRules {
 	private static void groundSettingBasis(Attributes a, BiConsumer<String, String> say) {
 		String kind = a.text(KIND);
 		JsonNode setting = a.facet("ground_setting");
-		if ("platform".equals(kind)) {
-			if (setting != null) {
-				say.accept("ground-setting-basis", "a platform carries no assessment.ground_setting");
-			}
-			return;
-		}
+		// A platform has no ground basis: a ground_setting it carries is not tested.
 		if (kind == null || !SETTING_KINDS.contains(kind) || empty(a.kindObject(kind).get(GROUND))) {
 			return;
 		}
@@ -163,18 +158,23 @@ public final class ModelRules {
 		JsonNode own = a.kindObject(kind);
 		String ground = own.path(GROUND).asString("");
 		if (!"cut".equals(ground) && !"bed".equals(ground)) {
-			// The core's verdicts (53781b7e) test either depth on a cut or a bed.
+			// Another setting (level, terrace) is not tested here.
 			return;
 		}
-		JsonNode cut = own.get("cut_depth_m");
-		if (cut != null && cut.isNumber() && cut.asDouble() > DEPTH) {
-			say.accept("ground-cut-buried",
-					kind + ".cut_depth_m is " + cut.asString() + ", deeper than 0.05 m, without buried_by_design");
+		// The depth is cut_depth_m or ground_depth_m, whatever the setting; with both,
+		// the larger.
+		String field = null;
+		double deepest = 0;
+		for (String name : List.of("cut_depth_m", "ground_depth_m")) {
+			JsonNode depth = own.get(name);
+			if (depth != null && depth.isNumber() && (field == null || depth.asDouble() > deepest)) {
+				field = name;
+				deepest = depth.asDouble();
+			}
 		}
-		JsonNode depth = own.get("ground_depth_m");
-		if (depth != null && depth.isNumber() && depth.asDouble() > DEPTH) {
-			say.accept("ground-cut-buried",
-					kind + ".ground_depth_m is " + depth.asString() + ", more than 0.05 m, without buried_by_design");
+		if (field != null && deepest > DEPTH) {
+			say.accept("ground-cut-buried", "a " + ground + " with " + kind + "." + field + " "
+					+ own.get(field).asString() + ", deeper than 0.05 m, without buried_by_design true");
 		}
 	}
 

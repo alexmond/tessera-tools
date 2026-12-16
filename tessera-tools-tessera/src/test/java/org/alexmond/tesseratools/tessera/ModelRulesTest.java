@@ -186,13 +186,25 @@ class ModelRulesTest {
 	}
 
 	@Test
-	void aPlatformCarriesNoGroundSetting() {
+	void aPlatformsGroundSettingIsNotTested() {
 		ObjectNode city = city();
 		ObjectNode platform = attributes((ObjectNode) city.path("CityObjects"), "platform-1", "Building");
 		platform.put("kind", "platform").putObject("platform").put("ground", "level");
 		assertThat(RULES.check(city)).isEmpty();
-		platform.putObject("assessment").putObject("ground_setting").put("basis", "hypothesis");
-		assertThat(RULES.check(city)).extracting(RuleFinding::rule).containsExactly("ground-setting-basis");
+		platform.putObject("assessment").putObject("ground_setting").put("basis", "no hypothesis");
+		assertThat(RULES.check(city)).isEmpty();
+	}
+
+	@Test
+	void aCutOrBedIsJudgedByItsLargerDepthOnce() {
+		ObjectNode city = city();
+		ObjectNode own = (ObjectNode) at(city, "temple-1").put("buried_by_design", false).path("temple");
+		own.put("ground", "bed").put("cut_depth_m", 0.02).put("ground_depth_m", 0.3);
+		assertThat(RULES.check(city)).extracting(RuleFinding::rule, RuleFinding::message)
+			.containsExactly(org.assertj.core.groups.Tuple.tuple("ground-cut-buried",
+					"a bed with temple.ground_depth_m 0.3, deeper than 0.05 m, without buried_by_design true"));
+		own.put("ground", "terrace");
+		assertThat(RULES.check(city)).isEmpty();
 	}
 
 	@Test
