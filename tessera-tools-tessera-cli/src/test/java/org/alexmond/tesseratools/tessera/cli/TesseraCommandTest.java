@@ -226,7 +226,7 @@ class TesseraCommandTest {
 				]}""");
 		Result result = run(reds.toString(), "--format", "llm", "--waivers", waivers.toString());
 		assertThat(result.code).as(result.out).isZero();
-		assertThat(result.out).startsWith("g02-geometry-reds.city.json: VALID, 0 errors, 1 warning, 8 waived")
+		assertThat(result.out).startsWith("g02-geometry-reds.city.json: VALID, 0 errors, 5 warnings, 8 waived")
 			.contains("waived tessera within-support (lies within its support): 4\n"
 					+ "  waived: the podium edge is uncertain (alex, 2026-12-16)\n")
 			.contains("warning waivers unused_waiver: 1\n  no finding matched waive tessera twin: old");

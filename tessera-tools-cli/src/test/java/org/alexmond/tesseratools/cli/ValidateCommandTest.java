@@ -382,6 +382,19 @@ class ValidateCommandTest {
 	}
 
 	@Test
+	void aCjvalWarningIsPrintedOnceWhenRawCjvalRan() throws IOException {
+		Path reds = this.directory.resolve("g02-geometry-reds.city.json");
+		Files.writeString(reds, resource("g02-geometry-reds.city.json"));
+		Result both = run(reds.toString(), "--only", "cjval,tessera", "--format", "llm");
+		assertThat(both.out).contains("warning cjval duplicate_vertices: 4")
+			.doesNotContain("warning tessera cjval-warning");
+		Result alone = run(reds.toString(), "--only", "tessera", "--format", "llm");
+		assertThat(alone.out)
+			.contains("warning tessera cjval-warning (cjval's warnings on the + copy with the format's extensions): 4\n"
+					+ "  duplicate_vertices: Vertex (23000, 1000, 500) duplicated");
+	}
+
+	@Test
 	void waiversComeFromTheOptionOrTheBatchLine() throws IOException {
 		Path reds = this.directory.resolve("g02-geometry-reds.city.json");
 		Files.writeString(reds, resource("g02-geometry-reds.city.json"));

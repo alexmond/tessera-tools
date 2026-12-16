@@ -17,10 +17,12 @@ import java.util.Map;
  * object id
  * @param rules the published format rules ({@link ModelRules}), each finding with its
  * rule id
+ * @param cjvalWarnings cjval's warnings on the same file as {@code cjval}; they do not
+ * fail the check
  */
 public record FormatReport(Map<String, List<String>> geojson, Map<String, List<String>> cityjson,
 		Map<String, List<String>> twins, List<String> stamp, Map<String, List<String>> copy, List<String> cjval,
-		List<String> tree, List<RuleFinding> rules) {
+		List<String> tree, List<RuleFinding> rules, List<String> cjvalWarnings) {
 
 	public FormatReport {
 		geojson = copyOf(geojson);
@@ -31,6 +33,24 @@ public record FormatReport(Map<String, List<String>> geojson, Map<String, List<S
 		cjval = List.copyOf(cjval);
 		tree = List.copyOf(tree);
 		rules = List.copyOf(rules);
+		cjvalWarnings = List.copyOf(cjvalWarnings);
+	}
+
+	/**
+	 * A report without cjval warnings.
+	 * @param geojson F1
+	 * @param cityjson F2
+	 * @param twins F5
+	 * @param stamp F6
+	 * @param copy F3
+	 * @param cjval F7
+	 * @param tree F4
+	 * @param rules the published format rules
+	 */
+	public FormatReport(Map<String, List<String>> geojson, Map<String, List<String>> cityjson,
+			Map<String, List<String>> twins, List<String> stamp, Map<String, List<String>> copy, List<String> cjval,
+			List<String> tree, List<RuleFinding> rules) {
+		this(geojson, cityjson, twins, stamp, copy, cjval, tree, rules, List.of());
 	}
 
 	/**
@@ -50,8 +70,8 @@ public record FormatReport(Map<String, List<String>> geojson, Map<String, List<S
 	}
 
 	/**
-	 * Whether every rule passed.
-	 * @return true when nothing was found
+	 * Whether every rule passed. cjval warnings do not count.
+	 * @return true when no error was found
 	 */
 	public boolean ok() {
 		return this.geojson.isEmpty() && this.cityjson.isEmpty() && this.twins.isEmpty() && this.stamp.isEmpty()
