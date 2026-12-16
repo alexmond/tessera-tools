@@ -36,8 +36,8 @@ import java.util.regex.Pattern;
  *
  * <p>
  * Numbers with a long float tail (ten or more decimals) are shown to three decimals,
- * unless the rounded value would equal another number in the same message: then the full
- * value is kept, because the finding may exist only in that tail.
+ * unless the rounded value, sign aside, would equal another number in the same message:
+ * then the full value is kept, because the finding may exist only in that tail.
  */
 public final class CheckReportLlm {
 
@@ -126,7 +126,7 @@ public final class CheckReportLlm {
 		Matcher numbers = NUMBER.matcher(text);
 		while (numbers.find()) {
 			if (!LONG_FLOAT.matcher(numbers.group()).matches()) {
-				others.add(new BigDecimal(numbers.group()).stripTrailingZeros());
+				others.add(new BigDecimal(numbers.group()).abs().stripTrailingZeros());
 			}
 		}
 		matcher.reset();
@@ -134,7 +134,7 @@ public final class CheckReportLlm {
 		while (matcher.find()) {
 			BigDecimal value = new BigDecimal(matcher.group());
 			BigDecimal rounded = value.setScale(3, RoundingMode.HALF_UP);
-			boolean collides = others.contains(rounded.stripTrailingZeros()) && value.compareTo(rounded) != 0;
+			boolean collides = others.contains(rounded.abs().stripTrailingZeros()) && value.compareTo(rounded) != 0;
 			matcher.appendReplacement(out,
 					Matcher.quoteReplacement(collides ? matcher.group() : rounded.toPlainString()));
 		}

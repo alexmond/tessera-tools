@@ -137,7 +137,8 @@ public final class ValidateCommand {
 					}
 					catch (IOException | RuntimeException ex) {
 						report = cannotRun(line, ex);
-						llm = List.of(cityOf(line) + ": CANNOT RUN: " + cannotRunMessage(ex));
+						llm = List.of(cityOf(line) + ": CANNOT RUN: "
+								+ cannotRunMessage(ex).replaceAll("\\s*[\\r\\n]+\\s*", " / "));
 						failed = true;
 					}
 					report.put("line", number);

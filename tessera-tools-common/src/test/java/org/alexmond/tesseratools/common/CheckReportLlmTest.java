@@ -155,6 +155,10 @@ class CheckReportLlmTest {
 			.isEqualTo("the base is 0.100 m above, more than 0.05 m");
 		assertThat(CheckReportLlm.display("the lowest point is 0.050000000000000044 m away, more than 0.05 m"))
 			.isEqualTo("the lowest point is 0.050000000000000044 m away, more than 0.05 m");
+		assertThat(CheckReportLlm.display("the lowest point is -0.050000000000000044 m from pad, more than 0.05 m"))
+			.isEqualTo("the lowest point is -0.050000000000000044 m from pad, more than 0.05 m");
+		assertThat(CheckReportLlm.display("the lowest point is -0.30000000000000004 m from pad, more than 0.05 m"))
+			.isEqualTo("the lowest point is -0.300 m from pad, more than 0.05 m");
 		assertThat(CheckReportLlm.display("format 0.3.0, id v1.0000000000001x, 12.5 m"))
 			.isEqualTo("format 0.3.0, id v1.0000000000001x, 12.5 m");
 	}
