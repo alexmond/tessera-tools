@@ -21,7 +21,7 @@ class TesseraSchemaTest {
 	}
 
 	/**
-	 * The pin the Tessera core sent for format 0.3.0 (core commit df72d6f1). A new pin
+	 * The pin the Tessera core sent for format 0.3.0 (core commit 1627f89c). A new pin
 	 * changes these values and nothing else.
 	 */
 	@Test
@@ -36,13 +36,14 @@ class TesseraSchemaTest {
 	}
 
 	/**
-	 * {@code format.json} (the twin kinds and CityJSON's own attribute names) is written
-	 * by {@code parity/expected_objects.py} from the same core commit.
+	 * {@code format.json} (stamp, twin kinds, CityJSON's own attribute names, the tree
+	 * kinds and decimals) is the core's {@code write_format_json} output at the same
+	 * commit, byte for byte.
 	 */
 	@Test
 	void theFormatFactsAreTheGeneratedFile() throws NoSuchAlgorithmException {
 		assertThat(sha256(TesseraSchema.read(TesseraSchema.FORMAT)))
-			.isEqualTo("ed91498207b6519f954637c7955ffb1ddd49e6e03f5cd12c214aacd322d61275");
+			.isEqualTo("245f38c663e6e81720d192f93f41164748963b38f8390e5c678692fcd9f7748b");
 	}
 
 	@Test

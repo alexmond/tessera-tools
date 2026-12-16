@@ -4,12 +4,12 @@ It also writes expected-counts.json beside the files: how many messages the core
 
 Run from a checkout of the Tessera core at the pinned commit (with its `src` on PYTHONPATH):
 
-    python3 expected_objects.py <format030 folder> [<format.json to write>] > expected-objects.json
+    python3 expected_objects.py <format030 folder> > expected-objects.json
 
 Each CityJSON file is read in its plain form (no '+' on attributes or root members, no `extensions`), the form the
 schema checks. The pairs are read as they are. It also writes broken copies of the GeoJSON pair (geo-broken/), so that
-the GeoJSON schema and the plan-twin rule each have failing cases, and the format facts the Java side needs
-(format.json: the twin kinds and CityJSON's own attribute names). The Java test compares its own object ids with these.
+the GeoJSON schema and the plan-twin rule each have failing cases. The Java test compares its own object ids with these.
+format.json is not written here: it is the core's own write_format_json output, pinned by sha256.
 """
 import json
 import sys
@@ -18,7 +18,6 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from tessera.format import assessment, load_modules
-from tessera.format.loader import CITYJSON_OWN
 from tessera.format.validator import schema_errors, twin_errors
 
 
@@ -90,10 +89,6 @@ def main(folder: str) -> None:
         (root / "geo-broken" / f"{name}.geojson").write_text(json.dumps(doc, indent=1) + "\n")
         record("geo-broken/" + name + ".geojson", schema_errors(v["geojson"], doc))
         record_twins("twins:geo-broken/" + name + ".geojson", twin_errors(v["geojson"], doc, twins))
-    fmt = {"twins": {k: {"field": t["field"], "kinds": t["kinds"]} for k, t in twins.items()},
-           "cityjson_own": sorted(CITYJSON_OWN)}
-    if len(sys.argv) > 2:
-        Path(sys.argv[2]).write_text(json.dumps(fmt, indent=1) + "\n")
     (root / "expected-counts.json").write_text(json.dumps(counts, indent=1, sort_keys=True) + "\n")
     json.dump(out, sys.stdout, indent=1, sort_keys=True)
     print()

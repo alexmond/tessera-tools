@@ -1,4 +1,8 @@
 {
+ "stamp": {
+  "name": "tessera",
+  "version": "0.3.0"
+ },
  "twins": {
   "outline": {
    "field": "outline_of",
@@ -397,5 +401,22 @@
    "group_with": {},
    "parent_kinds": []
   }
+ },
+ "decimals": {
+  "base_height_m": 3,
+  "top_height_m": 3,
+  "eave_height_m": 2,
+  "water_height_m": 2,
+  "floor_height_m": 3,
+  "drawn_open_top_height_m": 2,
+  "roof_eave_height_m": 2,
+  "roof_aisle_eave_height_m": 2,
+  "roof_aisle_top_height_m": 2,
+  "roof_apse_eave_height_m": 2,
+  "roof_apse_top_height_m": 2,
+  "niche.sill_height_m": 2,
+  "door.floor_height_m": 2,
+  "window.sill_height_m": 3,
+  "level_height_m": 3
  }
 }
