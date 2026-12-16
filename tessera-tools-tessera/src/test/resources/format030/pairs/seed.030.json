@@ -16,6 +16,7 @@
  "doc": {
   "type": "CityJSON",
   "version": "2.0",
+  "extensions": {"tessera": {"url": "https://alexmond.github.io/tessera-formats/model/extensions/tessera/0.3.0/tessera.ext.json", "version": "0.3.0"}},
   "transform": {"scale": [0.001, 0.001, 0.001], "translate": [-150.005, -150.004, 99.06]},
   "metadata": {
    "title": "Demo Town: DEMO model (not data): invented 3D massing",

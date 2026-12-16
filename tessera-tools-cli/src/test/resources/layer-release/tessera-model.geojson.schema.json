@@ -89,16 +89,16 @@
        }
       ]
      },
-     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source (design 5.1 E27). One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
      "minItems": 1
     },
     "period": {
      "type": "string",
      "minLength": 1,
-     "description": "The period's name, a word from the city's own period list (its PERIODS key); a check warns when the window falls outside that period's years (D-c; the check is step 6)."
+     "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
     }
    },
-   "description": "One shared dating type (decided 9 Dec 2026): a window of whole years, {earliest, latest} as in the timeline (BCE negative, no year 0, inclusive), with its judgement. Required: the window, the evidence word and at least one source (D-d); p, basis and period optional (D-c). The same on every object (+dating), inside a material's record, and on a version's start and end (+valid_from, +valid_to, D-a). One end may be open (design 5.1 E29): at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+   "description": "One shared dating type: a window of whole years, {earliest, latest} as in the timeline (BCE negative, no year 0, inclusive), with its judgement. Required: the window, the evidence word and at least one source; p, basis and period optional. The same on every object (+dating), inside a material's record, and on a version's start and end (+valid_from, +valid_to). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
    "anyOf": [
     {
      "required": [
@@ -199,7 +199,7 @@
        }
       ]
      },
-     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source (design 5.1 E27). One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id)."
+     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id)."
     },
     "cite": {
      "type": "string",
@@ -239,7 +239,7 @@
       "type": "string",
       "pattern": "^(P\\d+|ai)$"
      },
-     "description": "Who made the judgement: ids into the sources register (P-numbers for people, ai for an AI). Optional (G5)."
+     "description": "Who made the judgement: ids into the sources register (P-numbers for people, ai for an AI). Optional."
     },
     "stated": {
      "type": "object",
@@ -264,7 +264,7 @@
        "minLength": 1
       }
      },
-     "description": "A value a source gives (a floor's level above sea level, a documented step): value, unit, source, page (C5)."
+     "description": "A value a source gives (a floor's level above sea level, a documented step): value, unit, source, page."
     },
     "measured": {
      "type": "string",
@@ -277,7 +277,7 @@
       "rule_derived",
       "spot_unspecified"
      ],
-     "description": "What was measured, for a floor's level (the floor facet): one of the seven words (naming decision 7; decided 9 Dec 2026)."
+     "description": "What was measured, for a floor's level (the floor facet): one of the seven words."
     }
    }
   },
@@ -603,7 +603,7 @@
     },
     "ground_depth_m": {
      "type": "number",
-     "description": "Ground modes bed, level and given (decided 9 Dec 2026, the old name): bed, how far the back rows are buried below today's ground; level, the graded depth under the plan; given, always 0 (stage1.py:1505), in metres.",
+     "description": "Ground modes bed, level and given: bed, how far the back rows are buried below today's ground; level, the graded depth under the plan; given, always 0, in metres.",
      "minimum": 0
     },
     "fill_height_m": {
@@ -631,7 +631,7 @@
      "description": "The table values that were not checked (block.field)."
     }
    },
-   "description": "The fields several structure kinds share (variant, defaults, unchecked, ground, ground_depth_m, fill_height_m, cut_depth_m), written once; each kind object refers to the ones it has (K6, D25)."
+   "description": "The fields several structure kinds share (variant, defaults, unchecked, ground, ground_depth_m, fill_height_m, cut_depth_m), written once; each kind object refers to the ones it has."
   },
   "feature_properties": {
    "type": "object",
@@ -745,7 +745,7 @@
     },
     "height_m": {
      "type": "number",
-     "description": "The object's own height (m): a mass's top above its reference level ref_asl_m (G3). The CityJSON of the main build writes measuredHeight (from the ground, CityJSON's own) on the objects it builds (masses, walls, towers); an opening's height is height_m in its kind object (door.height_m, niche.height_m, window.height_m).",
+     "description": "The object's own height (m): a mass's top above its reference level ref_asl_m. The CityJSON of the main build writes measuredHeight (from the ground, CityJSON's own) on the objects it builds (masses, walls, towers); an opening's height is height_m in its kind object (door.height_m, niche.height_m, window.height_m).",
      "minimum": 0
     },
     "id": {
@@ -862,7 +862,7 @@
     },
     "dating": {
      "$ref": "#/$defs/dating",
-     "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A +dating whose earliest year is after the city's date_limit needs a basis (the late-material rule; core, 9 Dec 2026). An object with timeline versions carries none: its versions' +valid_from and +valid_to are its dates (D-a)."
+     "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
     },
     "radius_m": {
      "type": "number",
@@ -1032,11 +1032,11 @@
           "$ref": "#/$defs/assessment_facet"
          }
         },
-        "description": "The record's own judgements, a facet map as on an object (design 5.1 E15, 2.8.3): object, excavated, position, shape, height."
+        "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
        }
       }
      },
-     "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height; design 5.1 E15). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+     "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
     },
     "street_segment": {
      "type": "string",
@@ -1056,7 +1056,7 @@
     },
     "surface_height_m": {
      "type": "number",
-     "description": "A mosaic's or a stream's surface above the level it lies on (m). A mosaic: above the highest floor of the rooms it fills, or above the level its row states, or, draped, above the ground (engine/mosaics.py floor_z; the mosaic branch of engine/stage2.py). A stream: above the ground it is draped on (engine/stage1.py water_features).",
+     "description": "A mosaic's or a stream's surface above the level it lies on (m). A mosaic: above the highest floor of the rooms it fills, or above the level its row states, or, draped, above the ground. A stream: above the ground it is draped on.",
      "minimum": 0
     },
     "top_raised": {
@@ -1097,11 +1097,11 @@
     },
     "ref_asl_m": {
      "type": "number",
-     "description": "The object's reference level (its ±0.00) above sea level (m): the one absolute level of an object. Every _height_m value of the object counts from it. For a building the entrance floor its city names (input key entrance_floor_asl_m on the building row, with entrance_floor_measured and entrance_floor_sources; the mass then stands on it); otherwise the base the engine draws the mass from (its top less height_m: the ground at its centre, the raised level on a slope, or a terrace top), marked in the floor facet measured rule_derived, basis terrain (G1; decided 9 and 11 Dec 2026). A building row that states base_asl_m and top_asl_m: its stated base, marked in the floor facet basis stated_base, with no measured word (decided 11 Dec 2026). The same base for a gate (no threshold is modelled), a tower, a rubble heap, a monument, and a theatre or bridge drawn from a site row (no orchestra or deck of its own); a retaining wall the lowest ground under it: the ground is sampled at each of its axis points (its trace points, with points added so that none is more than 2 m apart), on the axis, on both faces and halfway to the next point, and the lowest sample is taken; the ground a level top given by height_m counts from; on a wall that climbs, at or near its low end; a traced, varying top has no single top: height_m is then the drawn height above that point, per trace point, and top less height_m equals the ±0.00 only for a level top (decided 11 Dec 2026); a temple, stoa or treasury the top of its stylobate; a theatre its orchestra; a stadium its arena; an exedra its base level; a pool its rim; a platform, platform base or terrace its foot; a city wall the lowest ground along it; a conduit its bed; a mosaic drawn flat its stated floor (G1, G2). Streets, squares, the terrain, porticos, streams, pavements and draped mosaics have none."
+     "description": "The object's reference level (its ±0.00) above sea level (m): the one absolute level of an object. Every _height_m value of the object counts from it. For a building the entrance floor its city names (input key entrance_floor_asl_m on the building row, with entrance_floor_measured and entrance_floor_sources; the mass then stands on it); otherwise the base the engine draws the mass from (its top less height_m: the ground at its centre, the raised level on a slope, or a terrace top), marked in the floor facet measured rule_derived, basis terrain. A building row that states base_asl_m and top_asl_m: its stated base, marked in the floor facet basis stated_base, with no measured word. The same base for a gate (no threshold is modelled), a tower, a rubble heap, a monument, and a theatre or bridge drawn from a site row (no orchestra or deck of its own); a retaining wall the lowest ground under it: the ground is sampled at each of its axis points (its trace points, with points added so that none is more than 2 m apart), on the axis, on both faces and halfway to the next point, and the lowest sample is taken; the ground a level top given by height_m counts from; on a wall that climbs, at or near its low end; a traced, varying top has no single top: height_m is then the drawn height above that point, per trace point, and top less height_m equals the ±0.00 only for a level top; a temple, stoa or treasury the top of its stylobate; a theatre its orchestra; a stadium its arena; an exedra its base level; a pool its rim; a platform, platform base or terrace its foot; a city wall the lowest ground along it; a conduit its bed; a mosaic drawn flat its stated floor. Streets, squares, the terrain, porticos, streams, pavements and draped mosaics have none."
     },
     "assessment": {
      "$ref": "#/$defs/assessment",
-     "description": "One shared assessment type (#344): evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier (evidence design 3.3, G19; format/assessment.py assessment_schema and _facet_rules)."
+     "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
     },
     "area_m2": {
      "type": "number",
@@ -1178,7 +1178,7 @@
     },
     "level_height_m": {
      "type": "number",
-     "description": "A storey's principal level above its building's reference level ref_asl_m (m): on the ground storey the entrance room's floor (G8). In CityJSON on the BuildingStorey; in GeoJSON (no storey object) on each room (G10)."
+     "description": "A storey's principal level above its building's reference level ref_asl_m (m): on the ground storey the entrance room's floor. In CityJSON on the BuildingStorey; in GeoJSON (no storey object) on each room."
     },
     "below_ground": {
      "type": "boolean",
@@ -1204,7 +1204,7 @@
     },
     "colour_note": {
      "type": "string",
-     "description": "A colour the source gives that differs from the library colour, or what the source says of the colour."
+     "description": "What a source says of the colour: a colour it gives, or its words about the colour."
     },
     "material": {
      "type": "string",
@@ -1213,7 +1213,7 @@
     },
     "material_dating": {
      "$ref": "#/$defs/dating",
-     "description": "When the object's material (the plain field material) is dated: the shared dating type, with its open-end rule (E29). Beside the object's own dating (when the object stood), never merged with it (design 5.1 E36 (2), decided 11 Dec 2026). A material record keeps its own dating inside the record."
+     "description": "When the object's material (the plain field material) is dated: the shared dating type, with its open-end rule. Beside the object's own dating (when the object stood), never merged with it. A material record keeps its own dating inside the record."
     },
     "material_mix": {
      "type": "array",
@@ -1261,7 +1261,7 @@
           }
          }
         ],
-        "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+        "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
        },
        "dating": {
         "$ref": "#/$defs/dating"
@@ -1316,7 +1316,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1365,7 +1365,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1414,7 +1414,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1463,7 +1463,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1512,7 +1512,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1561,7 +1561,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1610,7 +1610,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1659,7 +1659,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1708,7 +1708,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1757,7 +1757,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1806,7 +1806,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1853,7 +1853,7 @@
            }
           }
          ],
-         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words (decided 9 Dec 2026)."
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
         },
         "dating": {
          "$ref": "#/$defs/dating"
@@ -1896,7 +1896,7 @@
     "version_of": {
      "type": "string",
      "minLength": 1,
-     "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id, C10)."
+     "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
     },
     "valid_from": {
      "type": "object",
@@ -1974,16 +1974,16 @@
          }
         ]
        },
-       "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source (design 5.1 E27). One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+       "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
        "minItems": 1
       },
       "period": {
        "type": "string",
        "minLength": 1,
-       "description": "The period's name, a word from the city's own period list (its PERIODS key); a check warns when the window falls outside that period's years (D-c; the check is step 6)."
+       "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
       }
      },
-     "description": "The version's start, as a dating value (D-a): the window in which it began, with the version's own evidence word and the sources of the events that began it (round C, decided 9 Dec 2026). The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open (design 5.1 E29): at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+     "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
      "anyOf": [
       {
        "required": [
@@ -2084,16 +2084,16 @@
          }
         ]
        },
-       "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source (design 5.1 E27). One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+       "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
        "minItems": 1
       },
       "period": {
        "type": "string",
        "minLength": 1,
-       "description": "The period's name, a word from the city's own period list (its PERIODS key); a check warns when the window falls outside that period's years (D-c; the check is step 6)."
+       "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
       }
      },
-     "description": "The version's end, as a dating value (D-a); null: the end is unknown (never 'still standing') and carries no dating. One end may be open (design 5.1 E29): at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+     "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
      "anyOf": [
       {
        "required": [
@@ -2188,7 +2188,7 @@
        "minimum": 0
       }
      },
-     "description": "The street's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is street."
+     "description": "The street's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is street."
     },
     "square": {
      "type": "object",
@@ -2223,7 +2223,7 @@
        "description": "Colonnades along a street."
       }
      },
-     "description": "The square's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is square."
+     "description": "The square's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is square."
     },
     "approach_road": {
      "type": "object",
@@ -2293,7 +2293,7 @@
        "minimum": 0
       }
      },
-     "description": "The approach_road's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is approach_road."
+     "description": "The approach_road's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is approach_road."
     },
     "excluded_street": {
      "type": "object",
@@ -2363,7 +2363,7 @@
        "minimum": 0
       }
      },
-     "description": "The excluded_street's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is excluded_street."
+     "description": "The excluded_street's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is excluded_street."
     },
     "door": {
      "type": "object",
@@ -2373,11 +2373,11 @@
       "height_m": {
        "type": "number",
        "minimum": 0,
-       "description": "A door's opening height above the door's own floor, door.floor_height_m (m) (decided 9 Dec 2026; design 2.8.6 'Door floors'). The head is ref_asl_m + floor_height_m + height_m; no head field is written."
+       "description": "A door's opening height above the door's own floor, door.floor_height_m (m). The head is ref_asl_m + floor_height_m + height_m; no head field is written."
       },
       "floor_height_m": {
        "type": "number",
-       "description": "The floor the door stands on, above its building's reference level ref_asl_m (m), like a room's floor_height_m. The engine's door floor: the higher of the ground-storey room floors beside the door and the highest ground under it (engine/interiors.py door_levels); in a building whose floors are published, the room floors only. It moves with the building's ±0.00 (re-levelling). decided 9 Dec 2026 (design 2.8.6 'Door floors')."
+       "description": "The floor the door stands on, above its building's reference level ref_asl_m (m), like a room's floor_height_m. The engine's door floor: the higher of the ground-storey room floors beside the door and the highest ground under it; in a building whose floors are published, the room floors only. It moves with the building's ±0.00 (re-levelling)."
       },
       "opens_from": {
        "type": "string",
@@ -2385,7 +2385,7 @@
        "description": "Optional. The other building (or place) this doorway opens from, when no room of its own building lies beside it (an entrance from another building onto ground the plans leave undrawn). The core's interior-wall check then notes the doorway instead of failing it."
       }
      },
-     "description": "The door's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is door."
+     "description": "The door's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is door."
     },
     "window": {
      "type": "object",
@@ -2399,7 +2399,7 @@
       },
       "sill_height_m": {
        "type": "number",
-       "description": "A window's sill (the bottom of a round window's circle) above the floor the part stands on (m): its own floor_height_m, the engine's floor for the part, the higher of the room floors beside it and the ground under it (design 5.1 E33, O5)."
+       "description": "A window's sill (the bottom of a round window's circle) above the floor the part stands on (m): its own floor_height_m, the engine's floor for the part, the higher of the room floors beside it and the ground under it."
       },
       "shape": {
        "type": "string",
@@ -2411,7 +2411,7 @@
        "description": "The opening's outline across the wall."
       }
      },
-     "description": "The window's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is window."
+     "description": "The window's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is window."
     },
     "niche": {
      "type": "object",
@@ -2430,10 +2430,10 @@
       },
       "sill_height_m": {
        "type": "number",
-       "description": "A niche's sill above the floor the part stands on (m): its own floor_height_m, the engine's floor for the part, the higher of the room floors beside it and the ground under it (design 5.1 E33, O5)."
+       "description": "A niche's sill above the floor the part stands on (m): its own floor_height_m, the engine's floor for the part, the higher of the room floors beside it and the ground under it."
       }
      },
-     "description": "The niche's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is niche."
+     "description": "The niche's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is niche."
     },
     "stair": {
      "type": "object",
@@ -2465,10 +2465,10 @@
       "storey": {
        "type": "integer",
        "minimum": 0,
-       "description": "The storey the part belongs to, 0 = the ground storey (a stair: the storey it climbs from; a slab: the storey it is the floor of). The part stays under its building (G9); this number ties it to its BuildingStorey (design 5.1 E33)."
+       "description": "The storey the part belongs to, 0 = the ground storey (a stair: the storey it climbs from; a slab: the storey it is the floor of). The part stays under its building; this number ties it to its BuildingStorey."
       }
      },
-     "description": "The stair's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is stair."
+     "description": "The stair's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is stair."
     },
     "pillar": {
      "type": "object",
@@ -2480,7 +2480,7 @@
        "description": "True for a column or pier known only as a point and a diameter (`plan_columns`): its height is not known, so it is drawn as a short stub of a default height (a hypothesis, said in its evidence)."
       }
      },
-     "description": "The pillar's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is pillar."
+     "description": "The pillar's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is pillar."
     },
     "floors": {
      "type": "object",
@@ -2494,10 +2494,10 @@
       "storey": {
        "type": "integer",
        "minimum": 0,
-       "description": "The storey the part belongs to, 0 = the ground storey (a stair: the storey it climbs from; a slab: the storey it is the floor of). The part stays under its building (G9); this number ties it to its BuildingStorey (design 5.1 E33)."
+       "description": "The storey the part belongs to, 0 = the ground storey (a stair: the storey it climbs from; a slab: the storey it is the floor of). The part stays under its building; this number ties it to its BuildingStorey."
       }
      },
-     "description": "The floors's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is floors."
+     "description": "The floors's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is floors."
     },
     "room": {
      "type": "object",
@@ -2520,14 +2520,14 @@
       "storey": {
        "type": "integer",
        "minimum": 0,
-       "description": "GeoJSON only (no storey object): the storey a room belongs to, 0 = the ground storey (G10)."
+       "description": "GeoJSON only (no storey object): the storey a room belongs to, 0 = the ground storey."
       },
       "subfloor_height_m": {
        "type": "number",
        "description": "A hypocaust room's lower floor, at the foot of the pilae, above (+) or below (-) its building's reference level ref_asl_m (m); usually negative. floor_height_m stays the floor you walk on."
       }
      },
-     "description": "The room's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is room."
+     "description": "The room's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is room."
     },
     "mosaic": {
      "type": "object",
@@ -2540,7 +2540,7 @@
        "description": "Id of the model object (a building or street) a mosaic floor lies in or belongs to."
       }
      },
-     "description": "The mosaic's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is mosaic."
+     "description": "The mosaic's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is mosaic."
     },
     "conduit": {
      "type": "object",
@@ -2562,7 +2562,7 @@
        "description": "The most ground over the conduit (m), rounded up; it may be buried this deep and no deeper."
       }
      },
-     "description": "The conduit's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is conduit."
+     "description": "The conduit's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is conduit."
     },
     "exedra": {
      "type": "object",
@@ -2593,7 +2593,7 @@
        "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
       }
      },
-     "description": "The exedra's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is exedra."
+     "description": "The exedra's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is exedra."
     },
     "pavement": {
      "type": "object",
@@ -2613,7 +2613,7 @@
        "description": "What offset_m counts from: 'facade' or 'kerb' (the carriageway edge)."
       }
      },
-     "description": "The pavement's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is pavement."
+     "description": "The pavement's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is pavement."
     },
     "platform": {
      "type": "object",
@@ -2649,7 +2649,7 @@
        "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
       }
      },
-     "description": "The platform's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is platform."
+     "description": "The platform's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is platform."
     },
     "platform_base": {
      "type": "object",
@@ -2685,7 +2685,7 @@
        "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
       }
      },
-     "description": "The platform_base's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is platform_base."
+     "description": "The platform_base's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is platform_base."
     },
     "retaining_wall": {
      "type": "object",
@@ -2732,7 +2732,7 @@
        "description": "Hypothesis: the volume of cut (m3) the strip behind the wall (retaining_parts holds its width) needs to come down to the wall top. The model does not edit the terrain; the terrain generator of the city does."
       }
      },
-     "description": "The retaining_wall's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is retaining_wall."
+     "description": "The retaining_wall's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is retaining_wall."
     },
     "stadium": {
      "type": "object",
@@ -2826,7 +2826,7 @@
        "$ref": "#/$defs/kind_shared/properties/unchecked"
       }
      },
-     "description": "The stadium's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is stadium."
+     "description": "The stadium's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is stadium."
     },
     "stoa": {
      "type": "object",
@@ -2889,7 +2889,7 @@
        "$ref": "#/$defs/kind_shared/properties/unchecked"
       }
      },
-     "description": "The stoa's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is stoa."
+     "description": "The stoa's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is stoa."
     },
     "temple": {
      "type": "object",
@@ -2949,7 +2949,7 @@
        "$ref": "#/$defs/kind_shared/properties/unchecked"
       }
      },
-     "description": "The temple's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is temple."
+     "description": "The temple's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is temple."
     },
     "treasury": {
      "type": "object",
@@ -3028,7 +3028,7 @@
        "$ref": "#/$defs/kind_shared/properties/unchecked"
       }
      },
-     "description": "The treasury's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is treasury."
+     "description": "The treasury's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is treasury."
     },
     "theatre": {
      "type": "object",
@@ -3128,7 +3128,7 @@
        "$ref": "#/$defs/kind_shared/properties/unchecked"
       }
      },
-     "description": "The theatre's own fields (D24: one kind object, no prefix). Present only on an object whose +kind is theatre."
+     "description": "The theatre's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is theatre."
     }
    },
    "additionalProperties": false,
@@ -4289,6 +4289,77 @@
        }
       }
      }
+    },
+    "sources": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^(S\\d+[a-z]?|P\\d+|ai)$"
+     },
+     "patternProperties": {
+      "^S\\d+[a-z]?$": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "cite"
+       ],
+       "properties": {
+        "author": {
+         "type": "string",
+         "minLength": 1
+        },
+        "title": {
+         "type": "string",
+         "minLength": 1
+        },
+        "year": {
+         "type": "integer"
+        },
+        "cite": {
+         "type": "string",
+         "minLength": 1
+        },
+        "url": {
+         "type": "string",
+         "minLength": 1
+        },
+        "read_on": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+       }
+      },
+      "^P\\d+$": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1
+        },
+        "role": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "minProperties": 1
+      },
+      "^ai$": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "model": {
+         "type": "string",
+         "minLength": 1
+        },
+        "date": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+       },
+       "minProperties": 1
+      }
+     },
+     "description": "The sources register, keyed by id (closed entry fields): sources S-numbers (author, title, year, cite; url and read_on for a web source; only cite required), people P-numbers (name, role), AIs one entry ai (model, date). In a CityJSON file the root `+sources`, declared by the tessera Extension (the file names the Extension in `extensions`); in a GeoJSON file the plain root `sources`."
     }
    }
   }

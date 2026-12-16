@@ -27,7 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The core's own red controls for format 0.3.0 ({@code tests/test_format_validator.py} at
- * core commit 6d85155e), on the core's synthetic files under {@code format030/}.
+ * core commit 6d85155e), on the core's synthetic files under {@code format030/} (synced
+ * at core commit 53781b7e).
  */
 class TesseraValidatorTest {
 
@@ -47,26 +48,25 @@ class TesseraValidatorTest {
 		}
 	}
 
+	/**
+	 * The seed pair passes every check but two published rules: it cites S0 with no
+	 * register (the core's builds write none yet) and its TINRelief states no ground.
+	 */
 	@Test
 	void theSeedPairPassesCjvalOnItsPlusCopy() {
-		assertThat(VALIDATOR.validate(pair("seed"), pair("twins")).ok()).isTrue();
+		FormatReport report = VALIDATOR.validate(pair("seed"), pair("twins"));
+		FormatReport checks = new FormatReport(report.geojson(), report.cityjson(), report.twins(), report.stamp(),
+				report.copy(), report.cjval(), report.tree());
+		assertThat(checks.ok()).isTrue();
+		assertThat(report.rules()).extracting(RuleFinding::rule)
+			.containsOnly("sources-resolve", "terrain-ground-evidence");
 	}
 
 	@Test
 	void theCityJsonPairsPassCjvalOnTheirPlusCopy() {
-		for (String name : List.of("seed", "kinds", "exedra")) {
+		for (String name : List.of("seed", "kinds", "exedra", "doorground")) {
 			assertThat(VALIDATOR.validate(pair(name), null).cjval()).as(name).isEmpty();
 		}
-	}
-
-	/**
-	 * The doorground pair is a fragment: it has no {@code transform}, which CityJSON 2.0
-	 * requires, so cjval refuses it. The core's own test runs the pairs without cjval.
-	 */
-	@Test
-	void theDoorgroundPairHasNoTransform() {
-		assertThat(VALIDATOR.validate(pair("doorground"), null).cjval())
-			.containsExactly("schema: required property 'transform' not found [path:]");
 	}
 
 	@Test
@@ -120,10 +120,10 @@ class TesseraValidatorTest {
 	@Test
 	void aPlusCopyEqualsItsMainFile() {
 		ObjectNode main = seedWithRegister();
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), OWN, Map.of());
-		assertThat(copy.has("+sources")).isTrue();
+		ObjectNode copy = FormatRules.plusCopy(main, OWN, Map.of());
+		assertThat(copy.get("+sources")).isEqualTo(main.get("+sources"));
 		assertThat(copy.has("sources")).isFalse();
-		assertThat(FormatRules.copyProblems(main, copy, List.of("sources"), OWN)).isEmpty();
+		assertThat(FormatRules.copyProblems(main, copy, List.of("+sources"), OWN)).isEmpty();
 	}
 
 	static Stream<Arguments> copyChanges() {
@@ -137,6 +137,8 @@ class TesseraValidatorTest {
 				Arguments.of((Consumer<ObjectNode>) (c) -> ((ObjectNode) c.path("CityObjects")).remove("terrain"),
 						"in the main file only"),
 				Arguments.of((Consumer<ObjectNode>) (c) -> c.putObject("+sources"),
+						"+sources: the copy's root member differs"),
+				Arguments.of((Consumer<ObjectNode>) (c) -> c.remove("+sources"),
 						"+sources: the copy's root member differs"));
 	}
 
@@ -144,16 +146,22 @@ class TesseraValidatorTest {
 	@MethodSource("copyChanges")
 	void redControlACopyThatSaysMoreOrOtherFails(Consumer<ObjectNode> change, String want) {
 		ObjectNode main = seedWithRegister();
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), OWN, Map.of());
+		ObjectNode copy = FormatRules.plusCopy(main, OWN, Map.of());
 		change.accept(copy);
-		assertThat(FormatRules.copyProblems(main, copy, List.of("sources"), OWN).toString()).contains(want);
+		assertThat(FormatRules.copyProblems(main, copy, List.of("+sources"), OWN).toString()).contains(want);
 	}
 
 	@Test
 	void aPublicationCopyPassesAndOneNamingNoExtensionFails() {
 		ObjectNode main = pair("seed");
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), OWN, Map.of("tessera", ref("tessera")));
-		assertThat(VALIDATOR.validateCopy(copy, main).ok()).isTrue();
+		ObjectNode copy = FormatRules.plusCopy(main, OWN, Map.of("tessera", ref("tessera")));
+		FormatReport report = VALIDATOR.validateCopy(copy, main);
+		assertThat(report.copy()).isEmpty();
+		assertThat(report.cjval()).isEmpty();
+		// The seed has no register and its terrain states no ground: the copy breaks the
+		// same rules as its main file, on the same objects.
+		assertThat(report.rules()).isNotEmpty();
+		assertThat(pairs(report.rules())).isEqualTo(pairs(VALIDATOR.validate(main, null).rules()));
 		copy.putObject("extensions");
 		assertThat(VALIDATOR.validateCopy(copy, main).cjval().get(0)).contains("names none of the extensions");
 	}
@@ -203,11 +211,32 @@ class TesseraValidatorTest {
 	 * F1, F2 and F5 parity: for each synthetic file, the objects the schema check (or the
 	 * plan-twin rule) names are the objects the core's check names
 	 * ({@code expected-objects.json}, written by {@code parity/expected_objects.py} at
-	 * the pinned core commit).
+	 * the pinned core commit), and with as many messages for each object
+	 * ({@code expected-counts.json}).
 	 */
+	@Test
+	void aFailedAnyOfIsOneMessage() {
+		ObjectNode doc = plain(json("format030/i34-dating-open-end-without-basis.city.json"));
+		List<String> messages = VALIDATOR.validate(doc, null).cityjson().get("temple1");
+		assertThat(messages).hasSize(1);
+		assertThat(messages.get(0)).startsWith("dating: not valid under any of the given schemas (")
+			.contains("'latest'")
+			.contains("'basis'");
+	}
+
+	@Test
+	void severalExtraNamesOnOneObjectAreOneMessage() {
+		ObjectNode doc = json("format030/city-broken/extra-several.city.json");
+		List<String> messages = VALIDATOR.validate(doc, null).cityjson().get("demo-house");
+		assertThat(messages).containsExactly(
+				"attributes: additional properties are not allowed ('extra_one', 'extra_two', 'extra_three' were unexpected)");
+	}
+
 	@Test
 	void theSchemaNamesTheSameObjectsAsTheCore() {
 		List<String> differ = new ArrayList<>();
+		List<String> countDiffer = new ArrayList<>();
+		JsonNode counts = json("format030/expected-counts.json");
 		JsonNode expected = json("format030/expected-objects.json");
 		for (Map.Entry<String, JsonNode> entry : expected.properties()) {
 			boolean twinRule = entry.getKey().startsWith("twins:");
@@ -216,7 +245,7 @@ class TesseraValidatorTest {
 			if (file.startsWith("pairs/")) {
 				doc = (ObjectNode) json("format030/" + file).path("doc");
 			}
-			else if (file.startsWith("geo-broken/")) {
+			else if (file.startsWith("geo-broken/") || file.startsWith("city-broken/")) {
 				doc = json("format030/" + file);
 			}
 			else {
@@ -231,14 +260,38 @@ class TesseraValidatorTest {
 			if (!got.equals(want)) {
 				differ.add(file + " core=" + want + " java=" + got);
 			}
+			JsonNode core = counts.path(entry.getKey());
+			found.forEach((id, messages) -> {
+				if (messages.size() != core.path(id).asInt()) {
+					countDiffer.add(entry.getKey() + " " + id + " core=" + core.path(id).asInt() + " java="
+							+ messages.size() + " " + messages);
+				}
+			});
 		}
-		assertThat(expected.size()).isEqualTo(81);
+		assertThat(expected.size()).isEqualTo(119);
 		assertThat(differ).isEmpty();
+		// Ship counts messages per object, so the counts match the core's
+		// (expected-counts.json) on every object: a failed anyOf or oneOf is one message.
+		assertThat(countDiffer).isEmpty();
+	}
+
+	/**
+	 * A main file's register is {@code +sources}; a plain root {@code sources} is
+	 * refused, and the finding is keyed {@code (root)}, as the core keys it.
+	 */
+	@Test
+	void aPlainRootSourcesIsRefusedAtTheRoot() {
+		ObjectNode main = pair("seed");
+		main.putObject("sources").putObject("S0").put("cite", "DEMO register");
+		Map<String, List<String>> found = VALIDATOR.validate(main, null).cityjson();
+		assertThat(found).containsOnlyKeys("(root)");
+		assertThat(found.get("(root)")).singleElement().asString().contains("sources");
+		assertThat(VALIDATOR.validate(seedWithRegister(), null).cityjson()).isEmpty();
 	}
 
 	private static ObjectNode seedWithRegister() {
 		ObjectNode main = pair("seed");
-		main.putObject("sources").putObject("S0").put("cite", "DEMO register");
+		main.putObject("+sources").putObject("S0").put("cite", "DEMO register");
 		return main;
 	}
 
@@ -263,17 +316,12 @@ class TesseraValidatorTest {
 	}
 
 	/**
-	 * The plain form of a {@code +} file: no {@code +} on attributes or root members, no
-	 * {@code extensions}.
+	 * The plain form of a {@code +} file: no {@code +} on attributes; root members (the
+	 * register {@code +sources}) and {@code extensions} as they are.
 	 */
-	private static ObjectNode plain(ObjectNode plus) {
+	static ObjectNode plain(ObjectNode plus) {
 		ObjectNode out = Jsons.mapper().createObjectNode();
-		plus.properties().forEach((member) -> {
-			if (!"extensions".equals(member.getKey())) {
-				String name = member.getKey().startsWith("+") ? member.getKey().substring(1) : member.getKey();
-				out.set(name, member.getValue());
-			}
-		});
+		plus.properties().forEach((member) -> out.set(member.getKey(), member.getValue()));
 		for (JsonNode object : out.path("CityObjects")) {
 			JsonNode attributes = object.get("attributes");
 			if (attributes != null && attributes.isObject()) {
@@ -287,15 +335,21 @@ class TesseraValidatorTest {
 		return out;
 	}
 
-	private static ObjectNode pair(String name) {
+	private static Set<String> pairs(List<RuleFinding> found) {
+		Set<String> out = new java.util.TreeSet<>();
+		found.forEach((f) -> out.add(f.rule() + " " + f.id()));
+		return out;
+	}
+
+	static ObjectNode pair(String name) {
 		return (ObjectNode) json("format030/pairs/" + name + ".030.json").path("doc");
 	}
 
-	private static ObjectNode json(String path) {
+	static ObjectNode json(String path) {
 		return (ObjectNode) Jsons.mapper().readTree(text(path));
 	}
 
-	private static String text(String path) {
+	static String text(String path) {
 		try (InputStream in = TesseraValidatorTest.class.getResourceAsStream("/" + path)) {
 			if (in == null) {
 				throw new IllegalStateException("Missing " + path);

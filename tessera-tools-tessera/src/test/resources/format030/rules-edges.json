@@ -1,0 +1,7416 @@
+{
+ "about": "The core's verdicts of the format rules on edge cases written by parity/rules_edges.py.",
+ "cases": {
+  "gsb-hypothesised": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.0
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesised terrace"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "gsb-capital": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.0
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "Hypothesis: a terrace"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-setting-basis",
+     "o1"
+    ]
+   ]
+  },
+  "gsb-a-hypothesis": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.0
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "a hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-setting-basis",
+     "o1"
+    ]
+   ]
+  },
+  "gsb-empty-basis": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.0
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": ""
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-setting-basis",
+     "o1"
+    ]
+   ]
+  },
+  "gsb-no-setting": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.0
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-setting-basis",
+     "o1"
+    ]
+   ]
+  },
+  "gsb-empty-ground": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": ""
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "gsb-platform": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform",
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "gcb-cut-deep": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.4
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "gcb-cut-0.05": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.05
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "gcb-cut-buried-false": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.4
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       },
+       "buried_by_design": false
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "gcb-cut-buried-true": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "cut",
+        "cut_depth_m": 0.4
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       },
+       "buried_by_design": true
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "gcb-depth-not-a-cut": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "bed",
+        "cut_depth_m": 0.4
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "gcb-platform-bed": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform",
+       "platform": {
+        "ground": "bed",
+        "ground_depth_m": 0.3
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "gcb-theatre-bed": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "theatre",
+       "theatre": {
+        "ground": "bed",
+        "ground_depth_m": 0.3
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "gcb-theatre-cut-bed-depth": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "theatre",
+       "theatre": {
+        "ground": "cut",
+        "ground_depth_m": 0.3
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "gcb-sideways-cut-depth": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "ground": "sideways",
+        "cut_depth_m": 0.4
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "gcb-sideways-bed-depth": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "theatre",
+       "theatre": {
+        "ground": "sideways",
+        "ground_depth_m": 0.3
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "gcb-no-ground-cut-depth": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "temple",
+       "temple": {
+        "cut_depth_m": 0.4
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "gcb-platform-cut": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform",
+       "platform": {
+        "ground": "cut",
+        "cut_depth_m": 0.3
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "gcb-platform-cut-bed-depth": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform",
+       "platform": {
+        "ground": "cut",
+        "ground_depth_m": 0.3
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "gcb-stadium-bed-cut-depth": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "stadium",
+       "stadium": {
+        "ground": "bed",
+        "cut_depth_m": 0.3
+       },
+       "assessment": {
+        "ground_setting": {
+         "basis": "hypothesis"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "ground-cut-buried",
+     "o1"
+    ]
+   ]
+  },
+  "tge-no-attributes": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "TINRelief"
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "terrain-ground-evidence",
+     "o1"
+    ]
+   ]
+  },
+  "tge-no-facet": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "TINRelief",
+      "attributes": {
+       "kind": "terrain"
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "terrain-ground-evidence",
+     "o1"
+    ]
+   ]
+  },
+  "tge-word-then-text": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "TINRelief",
+      "attributes": {
+       "kind": "terrain",
+       "assessment": {
+        "ground": {
+         "source_kind": "survey",
+         "evidence": "plausible, from a survey",
+         "basis": "a survey"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "tge-empty-source-kind": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "TINRelief",
+      "attributes": {
+       "kind": "terrain",
+       "assessment": {
+        "ground": {
+         "source_kind": "",
+         "evidence": "measured",
+         "basis": "a survey"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "terrain-ground-evidence",
+     "o1"
+    ]
+   ]
+  },
+  "tge-modern-measured": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "TINRelief",
+      "attributes": {
+       "kind": "terrain",
+       "assessment": {
+        "ground": {
+         "source_kind": "modern_surface",
+         "evidence": "measured",
+         "basis": "today"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "terrain-ground-evidence",
+     "o1"
+    ]
+   ]
+  },
+  "tge-modern-hypothesis-text": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "TINRelief",
+      "attributes": {
+       "kind": "terrain",
+       "assessment": {
+        "ground": {
+         "source_kind": "modern_surface",
+         "evidence": "hypothesis: today",
+         "basis": "today"
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "sr-solid-two-roles": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "portico",
+       "solid_roles": [
+        "base",
+        "base"
+       ]
+      },
+      "geometry": [
+       {
+        "type": "Solid",
+        "lod": "2",
+        "boundaries": [
+         []
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "solid-roles",
+     "o1"
+    ]
+   ]
+  },
+  "sr-composite-two-roles": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "portico",
+       "solid_roles": [
+        "base",
+        "base"
+       ]
+      },
+      "geometry": [
+       {
+        "type": "CompositeSolid",
+        "lod": "2",
+        "boundaries": [
+         [
+          []
+         ],
+         [
+          []
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "solid-roles",
+     "o1"
+    ]
+   ]
+  },
+  "sr-multisurface-one-role": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "portico",
+       "solid_roles": [
+        "base"
+       ]
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": []
+       }
+      ]
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "sr-second-geometry-ignored": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "portico",
+       "solid_roles": [
+        "base",
+        "base"
+       ]
+      },
+      "geometry": [
+       {
+        "type": "MultiSolid",
+        "lod": "2",
+        "boundaries": [
+         [],
+         []
+        ]
+       },
+       {
+        "type": "Solid",
+        "lod": "1",
+        "boundaries": [
+         []
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "sr-first-multisolid-wrong": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "portico",
+       "solid_roles": [
+        "base"
+       ]
+      },
+      "geometry": [
+       {
+        "type": "MultiSolid",
+        "lod": "2",
+        "boundaries": [
+         [],
+         []
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "solid-roles",
+     "o1"
+    ]
+   ]
+  },
+  "sr-no-geometry": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "portico",
+       "solid_roles": [
+        "base",
+        "base",
+        "base"
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "sr-parts-without-roles": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "portico",
+       "material_parts": {
+        "base": {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         }
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "solid-roles",
+     "o1"
+    ]
+   ]
+  },
+  "me-mix-no-evidence": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_mix": [
+        {
+         "material": "tufa",
+         "assessment": {
+          "basis": "S1"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "me-mix-no-basis": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_mix": [
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "material-evidence",
+     "o1"
+    ]
+   ]
+  },
+  "me-mix-hypothesis": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_mix": [
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "hypothesis",
+          "basis": "S1"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "material-evidence",
+     "o1"
+    ]
+   ]
+  },
+  "me-entry-without-material": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_surfaces": {
+        "face": {
+         "assessment": {}
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "me-own-no-facet": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material": "tufa"
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "material-evidence",
+     "o1"
+    ]
+   ]
+  },
+  "mms-0.995": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_mix": [
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         },
+         "share": 0.5
+        },
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         },
+         "share": 0.495
+        }
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "mms-0.5-0.49": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_mix": [
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         },
+         "share": 0.5
+        },
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         },
+         "share": 0.49
+        }
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "material-mix-shares",
+     "o1"
+    ]
+   ]
+  },
+  "mms-null-and-given": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_mix": [
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         },
+         "share": 1.0
+        },
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         },
+         "share": null
+        }
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "material-mix-shares",
+     "o1"
+    ]
+   ]
+  },
+  "mms-one-missing": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_mix": [
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         },
+         "share": 0.5
+        },
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "material-mix-shares",
+     "o1"
+    ]
+   ]
+  },
+  "voi-trailing-tilde": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "house~": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "version_of": "house"
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "voi-two-tildes": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "house~a~b": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "version_of": "house"
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "voi-site-with-tilde": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "house~a~b": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "version_of": "house~a"
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "version-of-id",
+     "house~a~b"
+    ]
+   ]
+  },
+  "voi-other": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "hut~1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "version_of": "house"
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "version-of-id",
+     "hut~1"
+    ]
+   ]
+  },
+  "dwo-valid-to-null": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "valid_from": {
+        "earliest": 10,
+        "latest": 20
+       },
+       "valid_to": null
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "dwo-equal": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "dating": {
+        "earliest": 10,
+        "latest": 10
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "dwo-record": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "wall",
+       "material_mix": [
+        {
+         "material": "tufa",
+         "assessment": {
+          "evidence": "documented",
+          "basis": "S1"
+         },
+         "dating": {
+          "earliest": 30,
+          "latest": 20
+         }
+        }
+       ]
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "dating-window-order",
+     "o1"
+    ]
+   ]
+  },
+  "vwo-ends-before": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "valid_from": {
+        "earliest": 30,
+        "latest": 40
+       },
+       "valid_to": {
+        "earliest": 10,
+        "latest": 20
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "version-window-order",
+     "o1"
+    ]
+   ]
+  },
+  "sr-unknown": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "assessment": {
+        "object": {
+         "sources": [
+          "S2",
+          "P1",
+          "ai",
+          "S1"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "sources-resolve",
+     "o1"
+    ]
+   ]
+  },
+  "sr-id-at": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "assessment": {
+        "object": {
+         "sources": [
+          {
+           "id": "S9",
+           "at": "p. 1"
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "sources-resolve",
+     "o1"
+    ]
+   ]
+  },
+  "sr-not-an-s-id": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "assessment": {
+        "object": {
+         "sources": [
+          "S1x2",
+          "s3",
+          "S٣"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "sr-no-register": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "dating": {
+        "earliest": 1,
+        "latest": 2,
+        "sources": [
+         "S1"
+        ]
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "sources-resolve",
+     "o1"
+    ]
+   ]
+  },
+  "hd-trailing-zeros": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "eave_height_m": 1.25
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "hd-too-many": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "eave_height_m": 1.255
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "height-decimals",
+     "o1"
+    ]
+   ]
+  },
+  "hd-ref-asl": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "ref_asl_m": 100.12345
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "hd-window-sill": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "window",
+       "window": {
+        "sill_height_m": 0.1234
+       }
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": [
+    [
+     "height-decimals",
+     "o1"
+    ]
+   ]
+  },
+  "hd-sill-outside-kind": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "sill_height_m": 0.1234
+      }
+     }
+    },
+    "vertices": []
+   },
+   "pairs": []
+  },
+  "ros-on-top": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ros-1050-over-1000": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1050
+     ],
+     [
+      2000,
+      1000,
+      1050
+     ],
+     [
+      2000,
+      2000,
+      1050
+     ],
+     [
+      1000,
+      2000,
+      1050
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "rests-on-support",
+     "o1"
+    ]
+   ]
+  },
+  "ros-1040-over-1000": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1040
+     ],
+     [
+      2000,
+      1000,
+      1040
+     ],
+     [
+      2000,
+      2000,
+      1040
+     ],
+     [
+      1000,
+      2000,
+      1040
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ros-960-under-1000": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      960
+     ],
+     [
+      2000,
+      1000,
+      960
+     ],
+     [
+      2000,
+      2000,
+      960
+     ],
+     [
+      1000,
+      2000,
+      960
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ros-900-under-1000": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      900
+     ],
+     [
+      2000,
+      1000,
+      900
+     ],
+     [
+      2000,
+      2000,
+      900
+     ],
+     [
+      1000,
+      2000,
+      900
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "rests-on-support",
+     "o1"
+    ]
+   ]
+  },
+  "ros-floating": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1500
+     ],
+     [
+      2000,
+      1000,
+      1500
+     ],
+     [
+      2000,
+      2000,
+      1500
+     ],
+     [
+      1000,
+      2000,
+      1500
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "rests-on-support",
+     "o1"
+    ]
+   ]
+  },
+  "ros-names-nothing": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "nowhere"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "rests-on-support",
+     "o1"
+    ]
+   ]
+  },
+  "ros-support-no-geometry": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      }
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      1000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "rests-on-support",
+     "o1"
+    ]
+   ]
+  },
+  "ros-no-own-geometry": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      }
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ros-translate": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1050
+     ],
+     [
+      2000,
+      1000,
+      1050
+     ],
+     [
+      2000,
+      2000,
+      1050
+     ],
+     [
+      1000,
+      2000,
+      1050
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      100.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ros-plus-copy": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "+kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "+kind": "building",
+       "+rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1500
+     ],
+     [
+      2000,
+      1000,
+      1500
+     ],
+     [
+      2000,
+      2000,
+      1500
+     ],
+     [
+      1000,
+      2000,
+      1500
+     ],
+     [
+      1000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      1000,
+      4000
+     ],
+     [
+      2000,
+      2000,
+      4000
+     ],
+     [
+      1000,
+      2000,
+      4000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ws-inside": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      2000,
+      3000
+     ],
+     [
+      1000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ws-inside-buried": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      -2000
+     ],
+     [
+      2000,
+      1000,
+      -2000
+     ],
+     [
+      2000,
+      2000,
+      -2000
+     ],
+     [
+      1000,
+      2000,
+      -2000
+     ],
+     [
+      1000,
+      1000,
+      500
+     ],
+     [
+      2000,
+      1000,
+      500
+     ],
+     [
+      2000,
+      2000,
+      500
+     ],
+     [
+      1000,
+      2000,
+      500
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ws-half-out": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      9000,
+      1000,
+      1000
+     ],
+     [
+      11000,
+      1000,
+      1000
+     ],
+     [
+      11000,
+      2000,
+      1000
+     ],
+     [
+      9000,
+      2000,
+      1000
+     ],
+     [
+      9000,
+      1000,
+      3000
+     ],
+     [
+      11000,
+      1000,
+      3000
+     ],
+     [
+      11000,
+      2000,
+      3000
+     ],
+     [
+      9000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "within-support",
+     "o1"
+    ]
+   ]
+  },
+  "ws-tiny-out": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1000
+     ],
+     [
+      10005,
+      1000,
+      1000
+     ],
+     [
+      10005,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      3000
+     ],
+     [
+      10005,
+      1000,
+      3000
+     ],
+     [
+      10005,
+      2000,
+      3000
+     ],
+     [
+      1000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ws-base-above": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1100
+     ],
+     [
+      2000,
+      1000,
+      1100
+     ],
+     [
+      2000,
+      2000,
+      1100
+     ],
+     [
+      1000,
+      2000,
+      1100
+     ],
+     [
+      1000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      2000,
+      3000
+     ],
+     [
+      1000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "within-support",
+     "o1"
+    ]
+   ]
+  },
+  "ws-base-1040": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1040
+     ],
+     [
+      2000,
+      1000,
+      1040
+     ],
+     [
+      2000,
+      2000,
+      1040
+     ],
+     [
+      1000,
+      2000,
+      1040
+     ],
+     [
+      1000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      2000,
+      3000
+     ],
+     [
+      1000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ws-outside": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      20000,
+      1000,
+      1000
+     ],
+     [
+      21000,
+      1000,
+      1000
+     ],
+     [
+      21000,
+      2000,
+      1000
+     ],
+     [
+      20000,
+      2000,
+      1000
+     ],
+     [
+      20000,
+      1000,
+      3000
+     ],
+     [
+      21000,
+      1000,
+      3000
+     ],
+     [
+      21000,
+      2000,
+      3000
+     ],
+     [
+      20000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "within-support",
+     "o1"
+    ]
+   ]
+  },
+  "ws-names-nothing": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "nowhere"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      2000,
+      3000
+     ],
+     [
+      1000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "within-support",
+     "o1"
+    ]
+   ]
+  },
+  "ws-support-no-geometry": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      }
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      1000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      2000,
+      3000
+     ],
+     [
+      1000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "within-support",
+     "o1"
+    ]
+   ]
+  },
+  "ws-no-own-geometry": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      }
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "ros-no-transform": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "rests_on": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10,
+      0,
+      0
+     ],
+     [
+      10,
+      10,
+      0
+     ],
+     [
+      0,
+      10,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      10,
+      0,
+      1
+     ],
+     [
+      10,
+      10,
+      1
+     ],
+     [
+      0,
+      10,
+      1
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      2,
+      1,
+      2
+     ],
+     [
+      2,
+      2,
+      2
+     ],
+     [
+      1,
+      2,
+      2
+     ],
+     [
+      1,
+      1,
+      4
+     ],
+     [
+      2,
+      1,
+      4
+     ],
+     [
+      2,
+      2,
+      4
+     ],
+     [
+      1,
+      2,
+      4
+     ]
+    ]
+   },
+   "pairs": [
+    [
+     "rests-on-support",
+     "o1"
+    ]
+   ]
+  },
+  "ws-no-transform": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10,
+      0,
+      0
+     ],
+     [
+      10,
+      10,
+      0
+     ],
+     [
+      0,
+      10,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      10,
+      0,
+      1
+     ],
+     [
+      10,
+      10,
+      1
+     ],
+     [
+      0,
+      10,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      1,
+      1
+     ],
+     [
+      2,
+      2,
+      1
+     ],
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      1,
+      1,
+      3
+     ],
+     [
+      2,
+      1,
+      3
+     ],
+     [
+      2,
+      2,
+      3
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ]
+   },
+   "pairs": []
+  },
+  "ws-plan-no-area": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "kind": "building",
+       "within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      1000,
+      1000
+     ],
+     [
+      2000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      2000,
+      1000
+     ],
+     [
+      1000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      1000,
+      3000
+     ],
+     [
+      2000,
+      2000,
+      3000
+     ],
+     [
+      1000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": [
+    [
+     "within-support",
+     "o1"
+    ]
+   ]
+  },
+  "ws-plus-copy": {
+   "doc": {
+    "type": "CityJSON",
+    "version": "2.0",
+    "+sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "CityObjects": {
+     "sup": {
+      "type": "Building",
+      "attributes": {
+       "+kind": "platform"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           3,
+           2,
+           1,
+           0
+          ]
+         ],
+         [
+          [
+           4,
+           5,
+           6,
+           7
+          ]
+         ],
+         [
+          [
+           0,
+           1,
+           5,
+           4
+          ]
+         ],
+         [
+          [
+           1,
+           2,
+           6,
+           5
+          ]
+         ],
+         [
+          [
+           2,
+           3,
+           7,
+           6
+          ]
+         ],
+         [
+          [
+           3,
+           0,
+           4,
+           7
+          ]
+         ]
+        ]
+       }
+      ]
+     },
+     "o1": {
+      "type": "Building",
+      "attributes": {
+       "+kind": "building",
+       "+within": "sup"
+      },
+      "geometry": [
+       {
+        "type": "MultiSurface",
+        "lod": "2",
+        "boundaries": [
+         [
+          [
+           11,
+           10,
+           9,
+           8
+          ]
+         ],
+         [
+          [
+           12,
+           13,
+           14,
+           15
+          ]
+         ],
+         [
+          [
+           8,
+           9,
+           13,
+           12
+          ]
+         ],
+         [
+          [
+           9,
+           10,
+           14,
+           13
+          ]
+         ],
+         [
+          [
+           10,
+           11,
+           15,
+           14
+          ]
+         ],
+         [
+          [
+           11,
+           8,
+           12,
+           15
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    "vertices": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      10000,
+      0,
+      0
+     ],
+     [
+      10000,
+      10000,
+      0
+     ],
+     [
+      0,
+      10000,
+      0
+     ],
+     [
+      0,
+      0,
+      1000
+     ],
+     [
+      10000,
+      0,
+      1000
+     ],
+     [
+      10000,
+      10000,
+      1000
+     ],
+     [
+      0,
+      10000,
+      1000
+     ],
+     [
+      20000,
+      1000,
+      1000
+     ],
+     [
+      21000,
+      1000,
+      1000
+     ],
+     [
+      21000,
+      2000,
+      1000
+     ],
+     [
+      20000,
+      2000,
+      1000
+     ],
+     [
+      20000,
+      1000,
+      3000
+     ],
+     [
+      21000,
+      1000,
+      3000
+     ],
+     [
+      21000,
+      2000,
+      3000
+     ],
+     [
+      20000,
+      2000,
+      3000
+     ]
+    ],
+    "transform": {
+     "scale": [
+      0.001,
+      0.001,
+      0.001
+     ],
+     "translate": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": []
+  },
+  "geo-unknown": {
+   "doc": {
+    "type": "FeatureCollection",
+    "sources": {
+     "S1": {
+      "cite": "A book."
+     }
+    },
+    "features": [
+     {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+       "id": "f1",
+       "kind": "building",
+       "dating": {
+        "earliest": 1,
+        "latest": 2,
+        "sources": [
+         "S1",
+         "S7"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "pairs": [
+    [
+     "sources-resolve",
+     "f1"
+    ]
+   ]
+  },
+  "geo-plus-register-ignored": {
+   "doc": {
+    "type": "FeatureCollection",
+    "+sources": {
+     "S7": {
+      "cite": "A book."
+     }
+    },
+    "features": [
+     {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+       "id": "f1",
+       "kind": "building",
+       "dating": {
+        "earliest": 1,
+        "latest": 2,
+        "sources": [
+         "S7"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "pairs": [
+    [
+     "sources-resolve",
+     "f1"
+    ]
+   ]
+  }
+ }
+}

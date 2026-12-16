@@ -3,11 +3,15 @@ package org.alexmond.tesseratools.tessera;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
@@ -25,7 +29,11 @@ import tools.jackson.databind.node.ObjectNode;
  */
 public final class FormatRules {
 
+	private static final Pattern COMBINATOR = Pattern.compile("/(anyOf|oneOf)(?=/)");
+
 	private static final String ROOT = "(root)";
+
+	private static final String FALSE = "false";
 
 	/**
 	 * Numbers compare by value, so {@code 1} equals {@code 1.0} as in the core.
@@ -48,9 +56,30 @@ public final class FormatRules {
 	 * @return errors per object
 	 */
 	public static Map<String, List<String>> schemaErrors(Schema schema, JsonNode doc) {
+		List<Error> errors = schema.validate(doc);
+		Map<String, Set<String>> reasons = new LinkedHashMap<>();
+		Map<String, Set<String>> extras = new LinkedHashMap<>();
+		for (Error error : errors) {
+			String key = combinatorKey(error);
+			if (key != null) {
+				reasons.computeIfAbsent(key, (k) -> new LinkedHashSet<>()).add(error.getMessage());
+			}
+			else if (extraKey(error) != null) {
+				extras.computeIfAbsent(extraKey(error), (k) -> new LinkedHashSet<>()).add(extraName(error));
+			}
+		}
 		Map<String, List<String>> out = new LinkedHashMap<>();
-		for (Error error : schema.validate(doc)) {
-			NodePath path = error.getInstanceLocation();
+		Set<String> said = new HashSet<>();
+		for (Error error : errors) {
+			String key = combinatorKey(error);
+			// A branch error is reported where its anyOf or oneOf is, as the core does.
+			NodePath path = (key != null) ? combinatorLocation(error) : error.getInstanceLocation();
+			if (key == null && FALSE.equals(error.getKeyword()) && path != null && path.getNameCount() > 0) {
+				// A false schema refuses the member itself: the core's jsonschema reports
+				// it
+				// at the object that holds it (a plain root sources at (root)).
+				path = path.getParent();
+			}
 			int n = (path != null) ? path.getNameCount() : 0;
 			Object first = (n > 0) ? path.getElement(0) : null;
 			String where;
@@ -58,17 +87,109 @@ public final class FormatRules {
 				where = String.valueOf(path.getElement(1));
 			}
 			else if ("features".equals(first) && n > 1 && path.getElement(1) instanceof Integer index) {
-				JsonNode id = doc.path("features").path(index).path("properties").get("id");
-				where = (id != null && !id.isNull()) ? text(id) : "feature " + index;
+				where = featureName(doc.path("features").path(index), index);
 			}
 			else {
 				where = (n > 0) ? join(path) : ROOT;
 			}
 			Object last = (n > 0) ? path.getElement(n - 1) : null;
-			String message = (last instanceof String field) ? field + ": " + error.getMessage() : error.getMessage();
+			String prefix = (last instanceof String field) ? field + ": " : "";
+			String extra = (key != null) ? null : extraKey(error);
+			String message;
+			if (extra != null) {
+				if (!said.add(extra)) {
+					continue;
+				}
+				// One message per object for its extra names, as the core's jsonschema
+				// gives it; NetworkNT gives one per name.
+				message = prefix + "additional properties are not allowed ("
+						+ String.join(", ", extras.get(extra).stream().map((name) -> "'" + name + "'").toList())
+						+ ((extras.get(extra).size() == 1) ? " was" : " were") + " unexpected)";
+			}
+			else if (key == null) {
+				message = prefix + error.getMessage();
+			}
+			else if (said.add(key)) {
+				// A failed anyOf or oneOf is one message, as the core's jsonschema gives
+				// it; its branches' errors are the reasons, each said once.
+				String which = key.endsWith("oneOf") ? "exactly one" : "any";
+				message = prefix + "not valid under " + which + " of the given schemas ("
+						+ String.join("; ", reasons.get(key)) + ")";
+			}
+			else {
+				continue;
+			}
 			out.computeIfAbsent(where, (k) -> new ArrayList<>()).add(message);
 		}
 		return out;
+	}
+
+	/**
+	 * The instance location and the schema path up to the outermost {@code anyOf} or
+	 * {@code oneOf} this error is a branch of, or null when it is not under one.
+	 */
+	private static String combinatorKey(Error error) {
+		String evaluation = String.valueOf(error.getEvaluationPath());
+		Matcher matcher = COMBINATOR.matcher(evaluation);
+		if (!matcher.find()) {
+			return null;
+		}
+		return combinatorLocation(error) + " " + evaluation.substring(0, matcher.end());
+	}
+
+	/**
+	 * For an {@code additionalProperties} or {@code unevaluatedProperties} error: its
+	 * instance location and schema path, the same for every extra name of one object at
+	 * one schema site. Null for any other keyword.
+	 */
+	private static String extraKey(Error error) {
+		String keyword = error.getKeyword();
+		if (!"additionalProperties".equals(keyword) && !"unevaluatedProperties".equals(keyword)) {
+			return null;
+		}
+		return "extra " + error.getInstanceLocation() + " " + error.getEvaluationPath();
+	}
+
+	private static String extraName(Error error) {
+		String name = error.getProperty();
+		return (name != null) ? name : error.getMessage();
+	}
+
+	/**
+	 * The instance location of the outermost {@code anyOf} or {@code oneOf} an error is a
+	 * branch of: the error's own location, less one step for each keyword after the
+	 * combinator that moves into the instance ({@code properties/X},
+	 * {@code patternProperties/P}, {@code additionalProperties}, {@code items},
+	 * {@code prefixItems/N}, {@code contains}). The last keyword is the one that failed;
+	 * it reports at the instance it was given, so it is not counted.
+	 */
+	private static NodePath combinatorLocation(Error error) {
+		String evaluation = String.valueOf(error.getEvaluationPath());
+		Matcher matcher = COMBINATOR.matcher(evaluation);
+		NodePath location = error.getInstanceLocation();
+		if (!matcher.find() || location == null) {
+			return location;
+		}
+		String[] steps = evaluation.substring(matcher.end() + 1).split("/");
+		int up = 0;
+		// steps[0] is the branch index; the last step is the failing keyword.
+		for (int i = 1; i < steps.length - 1; i++) {
+			switch (steps[i]) {
+				case "properties", "patternProperties", "prefixItems" -> {
+					up++;
+					i++;
+				}
+				case "additionalProperties", "items", "contains", "unevaluatedProperties", "unevaluatedItems" -> up++;
+				case "allOf", "anyOf", "oneOf", "dependentSchemas", "$defs" -> i++;
+				default -> {
+					// $ref, if, then, else, not: the same instance
+				}
+			}
+		}
+		for (int i = 0; i < up && location.getNameCount() > 0; i++) {
+			location = location.getParent();
+		}
+		return location;
 	}
 
 	/**
@@ -181,21 +302,19 @@ public final class FormatRules {
 
 	/**
 	 * F7: the {@code +} form of a main CityJSON file. Every attribute but CityJSON's own
-	 * is prefixed, so are the root members an extension declares, and {@code extensions}
-	 * names the extensions given.
+	 * is prefixed, the root members are kept as they are (the register is
+	 * {@code +sources} in the main file already), and {@code extensions} names the
+	 * extensions given.
 	 * @param city the main CityJSON document
-	 * @param rootNames root members to prefix, without {@code +}
 	 * @param cityJsonOwn attribute names CityJSON itself defines
 	 * @param extensions extension name to its {@code {url, version}}
 	 * @return the copy
 	 */
-	public static ObjectNode plusCopy(JsonNode city, Collection<String> rootNames, Set<String> cityJsonOwn,
-			Map<String, JsonNode> extensions) {
+	public static ObjectNode plusCopy(JsonNode city, Set<String> cityJsonOwn, Map<String, JsonNode> extensions) {
 		ObjectNode out = Jsons.mapper().createObjectNode();
 		for (Map.Entry<String, JsonNode> member : city.properties()) {
 			if (!"CityObjects".equals(member.getKey())) {
-				String name = rootNames.contains(member.getKey()) ? "+" + member.getKey() : member.getKey();
-				out.set(name, member.getValue().deepCopy());
+				out.set(member.getKey(), member.getValue().deepCopy());
 			}
 		}
 		ObjectNode named = out.putObject("extensions");
@@ -243,11 +362,11 @@ public final class FormatRules {
 
 	/**
 	 * F3: a {@code +} copy says what the main file says. Each object's attributes, with
-	 * {@code +} removed, equal the main file's; so do the root members an extension
-	 * declares.
+	 * {@code +} removed, equal the main file's; the root members an extension declares
+	 * (the register {@code +sources}) are the main file's, unchanged.
 	 * @param main the main CityJSON document
 	 * @param copy the publication copy
-	 * @param rootNames the declared root members, without {@code +}
+	 * @param rootNames the declared root members, as the extension names them
 	 * @param cityJsonOwn attribute names CityJSON itself defines
 	 * @return problems per object id, {@code (root)} for root members
 	 */
@@ -271,10 +390,8 @@ public final class FormatRules {
 			}
 		}
 		for (String name : rootNames) {
-			JsonNode got = copy.get("+" + name);
-			JsonNode want = main.get(name);
-			if (!same(got, want) || copy.has(name)) {
-				add(out, ROOT, "+" + name + ": the copy's root member differs from the main file's " + name);
+			if (!same(copy.get(name), main.get(name))) {
+				add(out, ROOT, name + ": the copy's root member differs from the main file's");
 			}
 		}
 		return out;
@@ -335,6 +452,18 @@ public final class FormatRules {
 			parts.add(String.valueOf(path.getElement(i)));
 		}
 		return String.join("/", parts);
+	}
+
+	/**
+	 * The name of a GeoJSON feature in a finding: its properties' {@code id}, or
+	 * {@code feature N} (its index in {@code features}) when it has none.
+	 * @param feature the feature
+	 * @param index its index in {@code features}
+	 * @return the name
+	 */
+	static String featureName(JsonNode feature, int index) {
+		JsonNode id = feature.path("properties").get("id");
+		return (id != null && !id.isNull()) ? text(id) : "feature " + index;
 	}
 
 	private static String text(JsonNode node) {

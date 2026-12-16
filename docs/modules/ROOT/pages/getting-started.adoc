@@ -2,12 +2,12 @@
 
 The library:
 
-[source,xml]
+[source,xml,subs=attributes+]
 ----
 <dependency>
     <groupId>org.alexmond</groupId>
     <artifactId>tessera-tools-cjval</artifactId>
-    <version>0.1.0</version>
+    <version>{page-component-version}</version>
 </dependency>
 ----
 
@@ -27,6 +27,17 @@ boolean ok = result.isValid();
 ----
 
 `stopWhenInvalid()` skips later checks after the first failure. By default every check runs.
+
+Check a Tessera model, format 0.3.0, from Java:
+
+[source,java]
+----
+TesseraValidator validator = new TesseraValidator();
+FormatReport report = validator.validate(city, geo); // two JsonNode documents; geo may be null
+boolean ok = report.ok();
+----
+
+`TesseraValidator.fromReleaseFolder(dir)` uses a city's own built schemas and extension in place of the format's own.
 The CityJSON executable uses that sequence. There is no separate geometry command.
 The starter still checks schema and structure only.
 `CjValidator.getReport` still returns the cjval 0.10.0 report.
@@ -44,18 +55,34 @@ When that flag is true, a valid file with warnings is rejected.
 
 == Executables
 
+The executables are not on Maven Central. The combined `tessera-tools` jar is attached to each https://github.com/alexmond/tessera-tools/releases[GitHub release], with a `.sha256` file; the others are built from source.
+
 [source,bash]
 ----
-java -jar tessera-tools-cjval-cli-0.1.0-SNAPSHOT.jar city.json --report -e extension.json
-java -jar tessera-tools-geojson-cli-0.1.0-SNAPSHOT.jar city.geojson --report
-java -jar tessera-tools-tessera-cli-0.1.0-SNAPSHOT.jar model.city.json --geojson model.geojson --report
-java -jar tessera-tools-cli-0.1.0-SNAPSHOT.jar model.city.json --geojson model.geojson --copy model.pub.city.json --report
+java -jar tessera-tools-cjval-cli-*.jar city.json --report -e extension.json
+java -jar tessera-tools-geojson-cli-*.jar city.geojson --report
+java -jar tessera-tools-tessera-cli-*.jar model.city.json --geojson model.geojson --report
+java -jar tessera-tools-cli-*.jar model.city.json --geojson model.geojson --copy model.pub.city.json --report
 ----
 
 `tessera-tools-cli` runs every check on a Tessera model, format 0.3.0: `cjval`, `geometry`, `geojson FILE`, `tessera`, and one `tessera-copy FILE` per publication copy.
-`--no-geometry` and `--no-format` skip a check.
+`--no-cjval`, `--no-geometry` and `--no-format` skip a check; `--only` names the validators to run, comma-separated.
+Raw cjval checks a main file with the Extensions it names in `extensions`, when it names them at the address of the format's files (or `--schema-dir`). `-e FILE` adds an extension file (repeat for more); one with the same name replaces the format's.
+`--profile closure` runs the geometry check on solids only: at least four faces (301), closed (302), 2-manifold (303), one piece (305), wound one way (307), pointing outward (405).
+`--version` prints the tools version and the format the jar pins.
 A CityJSON file that is not a Tessera model has no format stamp: check it with `--no-format`, or with the cjval executable.
-With `--schema-dir DIR`, the format check reads a city's own built schemas and extension from its release folder.
+With `--schema-dir DIR`, the format check reads a city's own built schemas, extensions and `format.json` from its release folder; nothing comes from the jar, and a missing file stops the command.
+
+`--batch` checks many models in one JVM. Each line of the manifest on stdin is one model, and only `city` is required:
+
+[source,json]
+----
+{"city": "a.city.json", "geojson": "a.geojson", "copies": ["a.pub.city.json"], "schema_dir": "release", "only": ["tessera"]}
+----
+
+Each model gets one `check_report` line, in order, with `"line": N`.
+A line that cannot run (a missing file, a line that is not JSON) gets a `run` validator that did not run, with a `cannot_run` finding.
+The exit status is 2 when any line could not run, else 1 when any model is invalid, else 0.
 
 Exit status is 0 when every check passed, 1 when any check failed, and 2 when the command cannot be run.
 Warnings do not change the status.
@@ -86,3 +113,16 @@ Warnings do not change the status.
 ----
 
 Text output prints one line per finding, as `geometry: 302 b: geometry 0 shell 0 has 4 open edges`.
+
+== API documentation
+
+Javadoc for each library, on javadoc.io:
+
+* {api-common}/{page-component-version}/index.html[tessera-tools-common^]
+* {api-cjval}/{page-component-version}/index.html[tessera-tools-cjval^]
+* {api-geojson}/{page-component-version}/index.html[tessera-tools-geojson^]
+* {api-cjseq}/{page-component-version}/index.html[tessera-tools-cjseq^]
+* {api-geometry}/{page-component-version}/index.html[tessera-tools-geometry^]
+* {api-tessera}/{page-component-version}/index.html[tessera-tools-tessera^]
+* {api-temporal}/{page-component-version}/index.html[tessera-tools-temporal^]
+* {api-spring-boot-starter}/{page-component-version}/index.html[tessera-tools-spring-boot-starter^]

@@ -4,8 +4,14 @@ version: true
 start_page: ROOT:index.adoc
 asciidoc:
   attributes:
-    api-core: https://javadoc.io/doc/org.alexmond/tessera-tools-core/latest
-    api-starter: https://javadoc.io/doc/org.alexmond/tessera-tools-spring-boot-starter/latest
+    api-common: https://javadoc.io/doc/org.alexmond/tessera-tools-common
+    api-cjval: https://javadoc.io/doc/org.alexmond/tessera-tools-cjval
+    api-geojson: https://javadoc.io/doc/org.alexmond/tessera-tools-geojson
+    api-cjseq: https://javadoc.io/doc/org.alexmond/tessera-tools-cjseq
+    api-geometry: https://javadoc.io/doc/org.alexmond/tessera-tools-geometry
+    api-tessera: https://javadoc.io/doc/org.alexmond/tessera-tools-tessera
+    api-temporal: https://javadoc.io/doc/org.alexmond/tessera-tools-temporal
+    api-spring-boot-starter: https://javadoc.io/doc/org.alexmond/tessera-tools-spring-boot-starter
     toc: left
     sectnums: ''
     author: 'Alexander Mondshain'

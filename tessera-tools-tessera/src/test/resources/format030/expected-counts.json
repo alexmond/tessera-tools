@@ -1,0 +1,314 @@
+{
+ "c01-two-kind-objects.city.json": {
+  "theatre1": 1
+ },
+ "c02-kind-object-not-matching.city.json": {
+  "house1": 1
+ },
+ "c03-bridge-with-building-parts.city.json": {},
+ "city-broken/extra-several-nested.city.json": {
+  "demo-house": 1
+ },
+ "city-broken/extra-several.city.json": {
+  "demo-house": 1
+ },
+ "city-broken/property-names-several.city.json": {
+  "demo-house": 6
+ },
+ "city-broken/required-several.city.json": {
+  "demo-house": 2
+ },
+ "city-broken/root-extension-version.city.json": {
+  "extensions/tessera/version": 1
+ },
+ "city-broken/root-metadata-not-object.city.json": {
+  "metadata": 1
+ },
+ "city-broken/root-plain-sources.city.json": {
+  "(root)": 1
+ },
+ "city-broken/root-register-bad-id.city.json": {
+  "+sources": 1
+ },
+ "city-broken/root-register-no-cite.city.json": {
+  "+sources/S1": 1
+ },
+ "city-broken/root-unknown-member.city.json": {},
+ "geo-broken/anyof-dating-and-source.geojson": {
+  "demo-house": 2
+ },
+ "geo-broken/anyof-dating-no-basis.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/anyof-source-deep.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/anyof-source-extra.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/anyof-source-missing-at.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/anyof-source-number.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/anyof-source-pattern.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/anyof-source-two-items.geojson": {
+  "demo-house": 2
+ },
+ "geo-broken/dependent-required-both.geojson": {
+  "demo-street-south": 3
+ },
+ "geo-broken/extra-several-nested.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/extra-several.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/height-negative.geojson": {
+  "demo-house": 1
+ },
+ "geo-broken/no-id.geojson": {
+  "feature 2": 2
+ },
+ "geo-broken/not-anyof-corridor.geojson": {
+  "demo-street-south-corridor": 2
+ },
+ "geo-broken/outline-bad-as-source.geojson": {
+  "demo-house-outline": 1
+ },
+ "geo-broken/property-names-several.geojson": {
+  "demo-street-south": 6
+ },
+ "geo-broken/required-several.geojson": {
+  "demo-house": 5
+ },
+ "geo-broken/twin-bad-as-source.geojson": {
+  "demo-street-south-corridor": 1
+ },
+ "geo-broken/twin-dangling.geojson": {},
+ "geo-broken/twin-wrong-kind.geojson": {},
+ "i01-facet-not-for-the-type.city.json": {
+  "street1": 1
+ },
+ "i02-unknown-facet.city.json": {
+  "house1": 2
+ },
+ "i03-storey-wrong-facet.city.json": {
+  "house1-s0": 1
+ },
+ "i04-terrain-wrong-facet.city.json": {
+  "terrain": 1
+ },
+ "i05-object-without-p.city.json": {
+  "house1": 1
+ },
+ "i06-tier-p-mismatch.city.json": {
+  "house1": 1
+ },
+ "i07-empty-sources-not-excluded.city.json": {
+  "house1": 1
+ },
+ "i08-material-narrowing.city.json": {
+  "wall1": 1
+ },
+ "i09-ground-source-kind-without-basis.city.json": {
+  "terrain": 1
+ },
+ "i10-evidence-word.city.json": {
+  "house1": 1
+ },
+ "i11-sources-as-string.city.json": {
+  "house1": 1
+ },
+ "i12-by-not-a-person-or-ai.city.json": {
+  "house1": 1
+ },
+ "i13-stated-without-value.city.json": {
+  "door1": 1
+ },
+ "i14-register-bad-id.city.json": {
+  "+sources": 1
+ },
+ "i15-old-flat-name.city.json": {
+  "house1": 1
+ },
+ "i16-temporal-without-its-extension.city.json": {
+  "temple1": 1
+ },
+ "i17-window-year-0.city.json": {
+  "temple1": 2
+ },
+ "i18-window-not-an-object.city.json": {
+  "temple1": 2
+ },
+ "i19-missing-shape-facet.city.json": {
+  "house1": 1
+ },
+ "i20-empty-facet.city.json": {
+  "house1": 1
+ },
+ "i21-empty-kind-object.city.json": {
+  "temple1": 1
+ },
+ "i22-ref-asl-on-a-street.city.json": {},
+ "i23-unknown-field-in-facet.city.json": {
+  "house1": 1
+ },
+ "i24-storey-old-storey-level.city.json": {
+  "house1-r1": 1
+ },
+ "i25-dating-without-window.city.json": {},
+ "i26-dating-year-0.city.json": {
+  "mosaic1": 1
+ },
+ "i27-dating-evidence-word.city.json": {
+  "temple1": 1
+ },
+ "i28-dating-old-text.city.json": {
+  "temple1": 1
+ },
+ "i29-material-record-date-without-window.city.json": {},
+ "i32-theatre-typed-othercon.city.json": {
+  "t2": 1
+ },
+ "i33-prefixed-old-field.city.json": {
+  "theatre1": 1
+ },
+ "i34-dating-open-end-without-basis.city.json": {
+  "temple1": 1
+ },
+ "i34-shared-field-bad-word.city.json": {
+  "theatre1": 1
+ },
+ "i35-material-record-date-open-end-without-basis.city.json": {
+  "wall1": 1
+ },
+ "i35-register-source-without-cite.city.json": {
+  "+sources/S1": 1
+ },
+ "i36-register-person-unknown-field.city.json": {
+  "+sources/P1": 1
+ },
+ "i37-floor-measured-word.city.json": {
+  "house1-r1": 1
+ },
+ "i38-material-record-old-key.city.json": {
+  "wall1": 1
+ },
+ "i39-dating-without-source.city.json": {
+  "temple1": 1
+ },
+ "i40-dating-without-evidence-word.city.json": {
+  "mosaic1": 1
+ },
+ "i41-version-start-without-source.city.json": {
+  "temple1": 2
+ },
+ "i42-exedra-typed-building.city.json": {
+  "ex1": 1
+ },
+ "i43-passage-typed-othercon.city.json": {
+  "pass1": 1
+ },
+ "i44-street-field-prefixless-flat.city.json": {
+  "street1": 1
+ },
+ "k01-road-with-othercon-mosaic.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k02-square-with-othercon-mosaic.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k03-building-with-buildingpart-mosaic.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k04-building-with-bce-mosaic.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k05-room-with-bce-mosaic.city.json": {
+  "b": 1,
+  "m": 1,
+  "r": 1
+ },
+ "k06-building-with-cityfurniture-monument.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k07-building-with-bf-monument.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k08-building-with-othercon-child.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k09-group-road-and-mosaic.city.json": {
+  "m": 1,
+  "r": 1
+ },
+ "k10-buildingpart-multisurface.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k11-bce-without-parent.city.json": {
+  "m": 1
+ },
+ "k12-road-with-road-child.city.json": {
+  "m": 1,
+  "p": 1
+ },
+ "k13-group-members-without-parents.city.json": {
+  "m": 1,
+  "r": 1
+ },
+ "pairs/doorground.030.json": {},
+ "pairs/exedra.030.json": {},
+ "pairs/kinds.030.json": {},
+ "pairs/seed.030.json": {},
+ "pairs/twins.030.json": {},
+ "twins:geo-broken/anyof-dating-and-source.geojson": {},
+ "twins:geo-broken/anyof-dating-no-basis.geojson": {},
+ "twins:geo-broken/anyof-source-deep.geojson": {},
+ "twins:geo-broken/anyof-source-extra.geojson": {},
+ "twins:geo-broken/anyof-source-missing-at.geojson": {},
+ "twins:geo-broken/anyof-source-number.geojson": {},
+ "twins:geo-broken/anyof-source-pattern.geojson": {},
+ "twins:geo-broken/anyof-source-two-items.geojson": {},
+ "twins:geo-broken/dependent-required-both.geojson": {},
+ "twins:geo-broken/extra-several-nested.geojson": {},
+ "twins:geo-broken/extra-several.geojson": {},
+ "twins:geo-broken/height-negative.geojson": {},
+ "twins:geo-broken/no-id.geojson": {
+  "demo-street-south-corridor": 1
+ },
+ "twins:geo-broken/not-anyof-corridor.geojson": {
+  "demo-street-south-corridor": 2
+ },
+ "twins:geo-broken/outline-bad-as-source.geojson": {
+  "demo-house-outline": 1
+ },
+ "twins:geo-broken/property-names-several.geojson": {},
+ "twins:geo-broken/required-several.geojson": {
+  "demo-house-outline": 1
+ },
+ "twins:geo-broken/twin-bad-as-source.geojson": {
+  "demo-street-south-corridor": 1
+ },
+ "twins:geo-broken/twin-dangling.geojson": {
+  "demo-street-south-corridor": 1
+ },
+ "twins:geo-broken/twin-wrong-kind.geojson": {
+  "demo-street-south-corridor": 1
+ },
+ "v01-one-object-per-type.city.json": {},
+ "v02-two-extensions.city.json": {},
+ "v03-bridge.city.json": {},
+ "v04-bridge-with-bridge-parts.city.json": {}
+}

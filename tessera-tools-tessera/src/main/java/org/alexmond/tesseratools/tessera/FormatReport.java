@@ -13,9 +13,14 @@ import java.util.Map;
  * @param stamp F6: the format stamp
  * @param copy F3: a publication copy against its main file
  * @param cjval F7: cjval's errors on the {@code +} copy, or on the publication copy
+ * @param tree F4: the tree rule (K2, K7), one message per break, each starting with the
+ * object id
+ * @param rules the published format rules ({@link ModelRules}), each finding with its
+ * rule id
  */
 public record FormatReport(Map<String, List<String>> geojson, Map<String, List<String>> cityjson,
-		Map<String, List<String>> twins, List<String> stamp, Map<String, List<String>> copy, List<String> cjval) {
+		Map<String, List<String>> twins, List<String> stamp, Map<String, List<String>> copy, List<String> cjval,
+		List<String> tree, List<RuleFinding> rules) {
 
 	public FormatReport {
 		geojson = copyOf(geojson);
@@ -24,6 +29,24 @@ public record FormatReport(Map<String, List<String>> geojson, Map<String, List<S
 		stamp = List.copyOf(stamp);
 		copy = copyOf(copy);
 		cjval = List.copyOf(cjval);
+		tree = List.copyOf(tree);
+		rules = List.copyOf(rules);
+	}
+
+	/**
+	 * A report without findings of the published format rules.
+	 * @param geojson F1
+	 * @param cityjson F2
+	 * @param twins F5
+	 * @param stamp F6
+	 * @param copy F3
+	 * @param cjval F7
+	 * @param tree F4
+	 */
+	public FormatReport(Map<String, List<String>> geojson, Map<String, List<String>> cityjson,
+			Map<String, List<String>> twins, List<String> stamp, Map<String, List<String>> copy, List<String> cjval,
+			List<String> tree) {
+		this(geojson, cityjson, twins, stamp, copy, cjval, tree, List.of());
 	}
 
 	/**
@@ -32,7 +55,7 @@ public record FormatReport(Map<String, List<String>> geojson, Map<String, List<S
 	 */
 	public boolean ok() {
 		return this.geojson.isEmpty() && this.cityjson.isEmpty() && this.twins.isEmpty() && this.stamp.isEmpty()
-				&& this.copy.isEmpty() && this.cjval.isEmpty();
+				&& this.copy.isEmpty() && this.cjval.isEmpty() && this.tree.isEmpty() && this.rules.isEmpty();
 	}
 
 	private static Map<String, List<String>> copyOf(Map<String, List<String>> map) {

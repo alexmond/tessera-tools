@@ -15,11 +15,13 @@ class TesseraChecksTest {
 	@Test
 	void eachRuleBecomesAFindingWithItsCodeAndObject() {
 		FormatReport report = new FormatReport(Map.of("f1", List.of("g")), Map.of("o2", List.of("c")),
-				Map.of("t5", List.of("t")), List.of("s"), Map.of("o3", List.of("p")), List.of("j"));
+				Map.of("t5", List.of("t")), List.of("s"), Map.of("o3", List.of("p")), List.of("j"),
+				List.of("o4: a door is a part of a Building, not of Road", "no colon"));
 		List<Finding> findings = TesseraChecks.findings(report);
 		assertThat(findings).extracting(Finding::getCode)
-			.containsExactly("schema-geojson", "schema-cityjson", "copy", "twin", "stamp", "cjval");
-		assertThat(findings).extracting(Finding::getPath).containsExactly("f1", "o2", "o3", "t5", "", "");
+			.containsExactly("schema-geojson", "schema-cityjson", "copy", "twin", "stamp", "cjval", "tree", "tree");
+		assertThat(findings).extracting(Finding::getPath).containsExactly("f1", "o2", "o3", "t5", "", "", "o4", "");
+		assertThat(findings.get(6).getMessage()).isEqualTo("a door is a part of a Building, not of Road");
 		assertThat(report.ok()).isFalse();
 	}
 

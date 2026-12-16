@@ -25,7 +25,9 @@ import org.alexmond.tesseratools.tessera.TesseraValidator;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The Tessera command on the core's synthetic seed pair (format 0.3.0).
+ * The Tessera command on the core's synthetic seed pair (format 0.3.0), with a register
+ * (+sources, and sources in the GeoJSON file) declared by the tessera Extension it names
+ * and the terrain's ground stated, so that it keeps the published format rules.
  */
 class TesseraCommandTest {
 
@@ -85,8 +87,7 @@ class TesseraCommandTest {
 	void aPublicationCopyIsCheckedAgainstItsMainFile() throws IOException {
 		JsonNode main = MAPPER.readTree(this.city.toFile());
 		ObjectNode ref = MAPPER.createObjectNode().put("url", "x").put("version", "0.3.0");
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), Set.of("measuredHeight", "roofType"),
-				Map.of("tessera", ref));
+		ObjectNode copy = FormatRules.plusCopy(main, Set.of("measuredHeight", "roofType"), Map.of("tessera", ref));
 		Path good = this.directory.resolve("seed.pub.city.json");
 		Files.writeString(good, copy.toString());
 		Result result = run(this.city.toString(), "--copy", good.toString(), "-s");
@@ -140,10 +141,39 @@ class TesseraCommandTest {
 		assertThat(none.err).contains("Cannot read schema folder");
 	}
 
+	@Test
+	void theReleaseFolderGivesFormatJsonAndTheStamp() throws IOException {
+		Path release = layerRelease();
+		Path format = release.resolve(TesseraValidator.FORMAT);
+		ObjectNode facts = (ObjectNode) MAPPER.readTree(format.toFile());
+		facts.putObject("stamp").put("name", "tessera").put("version", "0.3.1");
+		Files.writeString(format, facts.toString());
+		Result stamp = run(this.city.toString(), "-d", release.toString());
+		assertThat(stamp.code).isEqualTo(1);
+		assertThat(stamp.out).contains("stamp").contains("0.3.1");
+		facts.remove("stamp");
+		Files.writeString(format, facts.toString());
+		Path extension = release.resolve(TesseraValidator.EXTENSION);
+		ObjectNode ext = (ObjectNode) MAPPER.readTree(extension.toFile());
+		ext.put("version", "0.3.2");
+		Files.writeString(extension, ext.toString());
+		Result fallback = run(this.city.toString(), "-d", release.toString());
+		assertThat(fallback.code).isEqualTo(1);
+		assertThat(fallback.out).contains("stamp").contains("0.3.2");
+		Files.writeString(format, "{}");
+		Result empty = run(this.city.toString(), "-d", release.toString());
+		assertThat(empty.code).isEqualTo(2);
+		assertThat(empty.err).contains("has no \"twins\"");
+		Files.delete(format);
+		Result missing = run(this.city.toString(), "-d", release.toString());
+		assertThat(missing.code).isEqualTo(2);
+		assertThat(missing.err).contains("Cannot read file").contains(TesseraValidator.FORMAT);
+	}
+
 	private Path layerRelease() throws IOException {
 		Path release = Files.createDirectories(this.directory.resolve("release"));
 		for (String name : List.of(TesseraValidator.CITYJSON_SCHEMA, TesseraValidator.GEOJSON_SCHEMA,
-				TesseraValidator.EXTENSION)) {
+				TesseraValidator.EXTENSION, TesseraValidator.FORMAT)) {
 			Files.writeString(release.resolve(name), resource("layer-release/" + name));
 		}
 		return release;

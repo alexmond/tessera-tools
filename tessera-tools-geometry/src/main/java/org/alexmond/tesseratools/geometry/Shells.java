@@ -22,10 +22,10 @@ final class Shells {
 
 	/**
 	 * True when the shell is one manifold piece, and closed when {@code closed} is
-	 * required.
+	 * required. {@code selfIntersection} also runs the costly 306 test.
 	 */
 	static boolean check(Face[] faces, double[][] xyz, double eps, boolean closed, int shellIndex,
-			List<GeometryIssue> issues, String objectId, String where) {
+			List<GeometryIssue> issues, String objectId, String where, boolean selfIntersection) {
 		if (closed && faces.length < 4) {
 			issues.add(GeometryIssue.of(GeometryCode.TOO_FEW_POLYGONS, objectId, where + " has fewer than 4 polygons"));
 		}
@@ -50,7 +50,7 @@ final class Shells {
 		boolean manifold = edges.nonManifold == 0 && !badVertex && edges.flipped == 0 && parts == 1
 				&& (!closed || (edges.open == 0 && faces.length >= 4));
 		if (manifold) {
-			measure(faces, xyz, eps, closed, shellIndex, issues, objectId, where);
+			measure(faces, xyz, eps, closed, shellIndex, issues, objectId, where, selfIntersection);
 		}
 		return manifold;
 	}
@@ -85,7 +85,7 @@ final class Shells {
 	}
 
 	private static void measure(Face[] faces, double[][] xyz, double eps, boolean closed, int shellIndex,
-			List<GeometryIssue> issues, String objectId, String where) {
+			List<GeometryIssue> issues, String objectId, String where, boolean selfIntersection) {
 		if (closed) {
 			double volume = Math3.volume(faces, xyz);
 			boolean outer = shellIndex == 0;
@@ -93,6 +93,9 @@ final class Shells {
 				issues.add(GeometryIssue.of(GeometryCode.WRONG_ORIENTATION_SHELL, objectId,
 						where + " points the wrong way"));
 			}
+		}
+		if (!selfIntersection) {
+			return;
 		}
 		int[][] tris = Triangles.triangulate(faces, xyz, eps);
 		if (tris != null && Triangles.anyProperIntersection(tris, xyz, eps)) {

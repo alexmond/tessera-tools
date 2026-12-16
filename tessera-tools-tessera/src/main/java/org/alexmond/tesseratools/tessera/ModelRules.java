@@ -1,0 +1,518 @@
+package org.alexmond.tesseratools.tessera;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.regex.Pattern;
+
+import tools.jackson.databind.JsonNode;
+
+/**
+ * The format rules of the Tessera model 0.3.0, from the core's published rules
+ * ({@code rules.json}, class format); the two that read geometry are in
+ * {@link SupportRules} and run on a main CityJSON file only. Each finding's rule is the
+ * rule's id. A rule reads only what it names and skips a value of the wrong type: the
+ * JSON Schema reports that. Attribute names are read with or without {@code +}, so a
+ * publication copy reads as its main file does.
+ */
+public final class ModelRules {
+
+	/**
+	 * The ids of the rules {@link #check} runs, in the order of the published rules.
+	 */
+	public static final List<String> IDS = List.of("rests-on-support", "within-support", "ground-setting-basis",
+			"ground-cut-buried", "pillar-section", "terrain-ground-evidence", "height-decimals", "material-evidence",
+			"material-mix-shares", "solid-roles", "sources-resolve", "dating-window-order", "version-window-order",
+			"version-of-id");
+
+	/**
+	 * The profile rules ({@code --profile tessera-quality}), not run.
+	 */
+	public static final List<String> PROFILE = List.of("no-float", "no-buried-top", "water-below-rim",
+			"road-above-ground", "road-ceiling", "ground-depth-limit", "excavated-coverage", "cavea-record-evidence");
+
+	private static final Set<String> SETTING_KINDS = Set.of("temple", "treasury", "stoa", "theatre", "stadium",
+			"exedra");
+
+	private static final List<String> CUT_KINDS = List.of("temple", "treasury", "stoa", "theatre", "stadium", "exedra",
+			"platform");
+
+	private static final Set<String> GROUND_EVIDENCE = Set.of("measured", "documented", "plausible", "hypothesis");
+
+	private static final Set<String> MATERIAL_EVIDENCE = Set.of("documented", "plausible");
+
+	private static final Set<String> WINDOWS = Set.of("dating", "material_dating", "valid_from", "valid_to");
+
+	private static final Pattern S_ID = Pattern.compile("^S\\d+[a-z]?$");
+
+	private static final Pattern EVIDENCE_WORD = Pattern.compile("^[a-z_]+");
+
+	private static final String HYPOTHESIS = "hypothesis";
+
+	private static final double DEPTH = 0.05;
+
+	private static final double SHARE_SUM = 0.01;
+
+	private static final String BASIS = "basis";
+
+	private static final String EVIDENCE = "evidence";
+
+	private static final String GROUND = "ground";
+
+	private static final String MATERIAL = "material";
+
+	private static final String KIND = "kind";
+
+	private static final String EARLIEST = "earliest";
+
+	private static final String LATEST = "latest";
+
+	private final Map<String, Integer> decimals;
+
+	/**
+	 * Rules with the decimals table of {@code format.json}.
+	 * @param decimals field name to the most decimals of its value; a dotted name is a
+	 * field of a kind object
+	 */
+	public ModelRules(Map<String, Integer> decimals) {
+		this.decimals = Map.copyOf(decimals);
+	}
+
+	/**
+	 * Runs the rules on a CityJSON file (a main file or a publication copy) or on a
+	 * GeoJSON file. In a GeoJSON file an object is a feature, its attributes are its
+	 * properties, its id is their {@code id}, and the register is the root
+	 * {@code sources}; the rules on the terrain and on solids do not run there.
+	 * @param doc the CityJSON or GeoJSON document
+	 * @return the findings, in object order
+	 */
+	public List<RuleFinding> check(JsonNode doc) {
+		List<RuleFinding> out = new ArrayList<>();
+		boolean geojson = "FeatureCollection".equals(doc.path("type").asString(""));
+		String registerName = geojson ? "sources" : "+sources";
+		JsonNode register = doc.get(registerName);
+		Map<String, JsonNode> shapes = new LinkedHashMap<>();
+		Map<String, Attributes> objects = new LinkedHashMap<>();
+		if (geojson) {
+			JsonNode features = doc.path("features");
+			for (int i = 0; i < features.size(); i++) {
+				JsonNode feature = features.get(i);
+				objects.put(FormatRules.featureName(feature, i), new Attributes(feature.path("properties")));
+			}
+		}
+		else {
+			for (Map.Entry<String, JsonNode> entry : doc.path("CityObjects").properties()) {
+				shapes.put(entry.getKey(), entry.getValue());
+				objects.put(entry.getKey(), new Attributes(entry.getValue().path("attributes")));
+			}
+		}
+		boolean plus = shapes.values()
+			.stream()
+			.anyMatch(
+					(object) -> object.path("attributes").propertyNames().stream().anyMatch((n) -> n.startsWith("+")));
+		if (!geojson && !plus) {
+			SupportRules.check(doc, out);
+		}
+		pillarSection(objects, out);
+		for (Map.Entry<String, Attributes> entry : objects.entrySet()) {
+			String id = entry.getKey();
+			Attributes a = entry.getValue();
+			BiConsumer<String, String> say = (rule, message) -> out.add(new RuleFinding(rule, id, message));
+			groundSettingBasis(a, say);
+			groundCutBuried(a, say);
+			JsonNode object = shapes.get(id);
+			if (object != null && "TINRelief".equals(object.path("type").asString(""))) {
+				terrainGroundEvidence(a, say);
+			}
+			heightDecimals(a, say);
+			materialEvidence(a, say);
+			materialMixShares(a, say);
+			if (!geojson) {
+				solidRoles(object, a, say);
+			}
+			sourcesResolve(a, register, registerName, say);
+			windows("", a.node, say);
+			versionWindowOrder(a, say);
+			versionOfId(id, a, say);
+		}
+		return out;
+	}
+
+	private static void groundSettingBasis(Attributes a, BiConsumer<String, String> say) {
+		String kind = a.text(KIND);
+		JsonNode setting = a.facet("ground_setting");
+		// A platform has no ground basis: a ground_setting it carries is not tested.
+		if (kind == null || !SETTING_KINDS.contains(kind) || empty(a.kindObject(kind).get(GROUND))) {
+			return;
+		}
+		JsonNode basis = (setting != null) ? setting.get(BASIS) : null;
+		if (basis == null || !basis.isString()) {
+			say.accept("ground-setting-basis", kind + ".ground is set but assessment.ground_setting.basis is missing");
+		}
+		else if (!basis.asString().startsWith(HYPOTHESIS)) {
+			say.accept("ground-setting-basis",
+					"assessment.ground_setting.basis does not start with the word hypothesis");
+		}
+	}
+
+	private static void groundCutBuried(Attributes a, BiConsumer<String, String> say) {
+		String kind = a.text(KIND);
+		JsonNode buried = a.get("buried_by_design");
+		if (kind == null || !CUT_KINDS.contains(kind) || buried != null && buried.isBoolean() && buried.asBoolean()) {
+			return;
+		}
+		JsonNode own = a.kindObject(kind);
+		String ground = own.path(GROUND).asString("");
+		if (!"cut".equals(ground) && !"bed".equals(ground)) {
+			// Another setting (level, terrace) is not tested here.
+			return;
+		}
+		// The depth is cut_depth_m or ground_depth_m, whatever the setting; with both,
+		// the larger.
+		String field = null;
+		double deepest = 0;
+		for (String name : List.of("cut_depth_m", "ground_depth_m")) {
+			JsonNode depth = own.get(name);
+			if (depth != null && depth.isNumber() && (field == null || depth.asDouble() > deepest)) {
+				field = name;
+				deepest = depth.asDouble();
+			}
+		}
+		if (field != null && deepest > DEPTH) {
+			say.accept("ground-cut-buried", "a " + ground + " with " + kind + "." + field + " "
+					+ own.get(field).asString() + ", deeper than 0.05 m, without buried_by_design true");
+		}
+	}
+
+	private static void pillarSection(Map<String, Attributes> objects, List<RuleFinding> out) {
+		boolean any = objects.values()
+			.stream()
+			.anyMatch((a) -> "pillar".equals(a.text(KIND)) && a.get("section") != null);
+		for (Map.Entry<String, Attributes> entry : objects.entrySet()) {
+			Attributes a = entry.getValue();
+			if (!"pillar".equals(a.text(KIND))) {
+				continue;
+			}
+			String section = a.text("section");
+			if (section == null) {
+				if (any) {
+					out.add(new RuleFinding("pillar-section", entry.getKey(),
+							"another pillar carries section, this one does not"));
+				}
+			}
+			else if (("square".equals(section) || "octagonal".equals(section))
+					&& empty(a.facetField("section", BASIS))) {
+				out.add(new RuleFinding("pillar-section", entry.getKey(),
+						"a " + section + " pillar has no assessment.section.basis"));
+			}
+		}
+	}
+
+	private static void terrainGroundEvidence(Attributes a, BiConsumer<String, String> say) {
+		JsonNode ground = a.facet(GROUND);
+		if (ground == null) {
+			say.accept("terrain-ground-evidence", "the TINRelief has no assessment.ground");
+			return;
+		}
+		String sourceKind = ground.path("source_kind").asString(null);
+		String evidence = word(ground.get(EVIDENCE));
+		if (empty(ground.get("source_kind"))) {
+			say.accept("terrain-ground-evidence", "assessment.ground.source_kind is missing or empty");
+		}
+		if (evidence == null || !GROUND_EVIDENCE.contains(evidence)) {
+			say.accept("terrain-ground-evidence",
+					"assessment.ground.evidence is not measured, documented, plausible or hypothesis");
+		}
+		else if ("modern_surface".equals(sourceKind) && !"plausible".equals(evidence) && !HYPOTHESIS.equals(evidence)) {
+			say.accept("terrain-ground-evidence",
+					"with source_kind modern_surface the evidence is plausible or hypothesis, not " + evidence);
+		}
+		if (empty(ground.get(BASIS))) {
+			say.accept("terrain-ground-evidence", "assessment.ground.basis is missing or empty");
+		}
+	}
+
+	private void heightDecimals(Attributes a, BiConsumer<String, String> say) {
+		for (Map.Entry<String, Integer> entry : this.decimals.entrySet()) {
+			String field = entry.getKey();
+			int dot = field.indexOf('.');
+			JsonNode value = (dot < 0) ? a.get(field)
+					: a.kindObject(field.substring(0, dot)).get(field.substring(dot + 1));
+			if (value == null || !value.isNumber()) {
+				continue;
+			}
+			int scale = Math.max(0, new BigDecimal(value.asString()).stripTrailingZeros().scale());
+			if (scale > entry.getValue()) {
+				say.accept("height-decimals", field + " is " + value.asString() + ": " + scale
+						+ " decimals, format.json allows " + entry.getValue());
+			}
+		}
+	}
+
+	private static void materialEvidence(Attributes a, BiConsumer<String, String> say) {
+		JsonNode material = a.get(MATERIAL);
+		if (material != null && material.isString()) {
+			named(MATERIAL, a.facet(MATERIAL), say);
+		}
+		JsonNode surfaces = a.get("material_surfaces");
+		if (surfaces != null) {
+			surfaces.properties().forEach((e) -> record("material_surfaces." + e.getKey(), e.getValue(), say));
+		}
+		JsonNode parts = a.get("material_parts");
+		if (parts != null) {
+			parts.properties().forEach((e) -> record("material_parts." + e.getKey(), e.getValue(), say));
+		}
+		JsonNode mix = a.get("material_mix");
+		if (mix != null && mix.isArray()) {
+			for (int i = 0; i < mix.size(); i++) {
+				mixItem("material_mix[" + i + "]", mix.get(i), say);
+			}
+		}
+	}
+
+	private static void record(String where, JsonNode entry, BiConsumer<String, String> say) {
+		if (entry != null && entry.path(MATERIAL).isString()) {
+			named(where, entry.get("assessment"), say);
+		}
+	}
+
+	private static void mixItem(String where, JsonNode item, BiConsumer<String, String> say) {
+		if (item == null || !item.path(MATERIAL).isString()) {
+			return;
+		}
+		JsonNode facet = item.get("assessment");
+		JsonNode evidence = (facet != null) ? facet.get(EVIDENCE) : null;
+		if (evidence != null && !MATERIAL_EVIDENCE.contains(evidence.asString(""))) {
+			say.accept("material-evidence",
+					where + ": the material's evidence is " + evidence.asString("") + ", not documented or plausible");
+		}
+		if (facet == null || empty(facet.get(BASIS))) {
+			say.accept("material-evidence", where + ": the material's basis is missing or empty");
+		}
+	}
+
+	private static void named(String where, JsonNode facet, BiConsumer<String, String> say) {
+		String evidence = (facet != null) ? facet.path(EVIDENCE).asString(null) : null;
+		if (evidence == null || !MATERIAL_EVIDENCE.contains(evidence)) {
+			say.accept("material-evidence", where + ": the material's evidence is "
+					+ ((evidence != null) ? evidence : "missing") + ", not documented or plausible");
+		}
+		if (facet == null || empty(facet.get(BASIS))) {
+			say.accept("material-evidence", where + ": the material's basis is missing or empty");
+		}
+	}
+
+	private static void materialMixShares(Attributes a, BiConsumer<String, String> say) {
+		JsonNode mix = a.get("material_mix");
+		if (mix == null || !mix.isArray() || mix.isEmpty()) {
+			return;
+		}
+		int given = 0;
+		double sum = 0;
+		for (JsonNode item : mix) {
+			JsonNode share = item.get("share");
+			if (share != null && !share.isNull()) {
+				given++;
+				if (!share.isNumber()) {
+					say.accept("material-mix-shares", "material_mix: a share is not a number");
+					return;
+				}
+				sum += share.asDouble();
+			}
+		}
+		if (given != 0 && given != mix.size()) {
+			say.accept("material-mix-shares",
+					"material_mix: " + given + " of " + mix.size() + " shares are given; give all or none");
+		}
+		else if (given != 0 && Math.abs(sum - 1) > SHARE_SUM) {
+			say.accept("material-mix-shares", "material_mix: the shares add up to " + sum + ", not 1");
+		}
+	}
+
+	private static void solidRoles(JsonNode object, Attributes a, BiConsumer<String, String> say) {
+		JsonNode roles = a.get("solid_roles");
+		if (roles == null) {
+			if (a.get("material_parts") != null) {
+				say.accept("solid-roles", "material_parts without solid_roles");
+			}
+			return;
+		}
+		if (!roles.isArray()) {
+			return;
+		}
+		JsonNode geometry = object.path("geometry").path(0);
+		if (geometry.isMissingNode()) {
+			return;
+		}
+		String type = geometry.path("type").asString("");
+		int solids = "MultiSolid".equals(type) ? geometry.path("boundaries").size() : 1;
+		if (roles.size() != solids) {
+			say.accept("solid-roles", "solid_roles has " + roles.size() + " entries, the first geometry (" + type
+					+ ") has " + solids + ((solids == 1) ? " solid" : " solids"));
+		}
+	}
+
+	private static void sourcesResolve(Attributes a, JsonNode register, String registerName,
+			BiConsumer<String, String> say) {
+		List<String> cited = new ArrayList<>();
+		citations(a.node, false, cited);
+		for (String id : cited) {
+			if (register == null || !register.isObject() || !register.has(id)) {
+				say.accept("sources-resolve", id + " is cited but is not in the register " + registerName);
+			}
+		}
+	}
+
+	/**
+	 * The S ids under every member named {@code sources}, at any depth.
+	 */
+	private static void citations(JsonNode node, boolean inSources, List<String> out) {
+		if (node == null) {
+			return;
+		}
+		if (node.isObject()) {
+			if (inSources) {
+				String id = node.path("id").asString(null);
+				if (id != null && S_ID.matcher(id).matches() && !out.contains(id)) {
+					out.add(id);
+				}
+				return;
+			}
+			for (Map.Entry<String, JsonNode> member : node.properties()) {
+				String name = bare(member.getKey());
+				citations(member.getValue(), "sources".equals(name), out);
+			}
+		}
+		else if (node.isArray()) {
+			for (JsonNode item : node) {
+				if (inSources && item.isString()) {
+					String id = item.asString();
+					if (S_ID.matcher(id).matches() && !out.contains(id)) {
+						out.add(id);
+					}
+				}
+				else {
+					citations(item, inSources, out);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Every window of years (dating, material_dating, valid_from, valid_to) at any depth.
+	 */
+	private static void windows(String path, JsonNode node, BiConsumer<String, String> say) {
+		if (node.isObject()) {
+			for (Map.Entry<String, JsonNode> member : node.properties()) {
+				String name = bare(member.getKey());
+				String at = path.isEmpty() ? name : path + "." + name;
+				JsonNode value = member.getValue();
+				if (WINDOWS.contains(name) && value.isObject()) {
+					JsonNode earliest = value.get(EARLIEST);
+					JsonNode latest = value.get(LATEST);
+					if (earliest != null && latest != null && earliest.isIntegralNumber() && latest.isIntegralNumber()
+							&& earliest.asLong() > latest.asLong()) {
+						say.accept("dating-window-order",
+								at + ": earliest " + earliest.asLong() + " is after latest " + latest.asLong());
+					}
+				}
+				windows(at, value, say);
+			}
+		}
+		else if (node.isArray()) {
+			for (int i = 0; i < node.size(); i++) {
+				windows(path + "[" + i + "]", node.get(i), say);
+			}
+		}
+	}
+
+	private static void versionWindowOrder(Attributes a, BiConsumer<String, String> say) {
+		JsonNode from = a.get("valid_from");
+		JsonNode to = a.get("valid_to");
+		if (from == null || to == null) {
+			return;
+		}
+		JsonNode begins = from.get(EARLIEST);
+		JsonNode ends = to.get(LATEST);
+		if (begins != null && ends != null && begins.isIntegralNumber() && ends.isIntegralNumber()
+				&& begins.asLong() > ends.asLong()) {
+			say.accept("version-window-order",
+					"valid_from.earliest " + begins.asLong() + " is after valid_to.latest " + ends.asLong());
+		}
+	}
+
+	private static void versionOfId(String id, Attributes a, BiConsumer<String, String> say) {
+		String site = a.text("version_of");
+		if (site == null) {
+			return;
+		}
+		int tilde = id.indexOf('~');
+		String own = (tilde < 0) ? id : id.substring(0, tilde);
+		if (!own.equals(site)) {
+			say.accept("version-of-id", "the site's id " + own + " (the id before its first ~) is not " + site);
+		}
+	}
+
+	/**
+	 * The word an evidence text begins with, or null.
+	 */
+	private static String word(JsonNode value) {
+		if (value == null || !value.isString()) {
+			return null;
+		}
+		java.util.regex.Matcher matcher = EVIDENCE_WORD.matcher(value.asString());
+		return matcher.find() ? matcher.group() : null;
+	}
+
+	private static boolean empty(JsonNode value) {
+		return value == null || !value.isString() || value.asString().isBlank();
+	}
+
+	private static String bare(String name) {
+		return name.startsWith("+") ? name.substring(1) : name;
+	}
+
+	/**
+	 * One object's attributes, read with or without {@code +}.
+	 */
+	private static final class Attributes {
+
+		private final JsonNode node;
+
+		private Attributes(JsonNode node) {
+			this.node = node.isObject() ? node : tools.jackson.databind.node.MissingNode.getInstance();
+		}
+
+		JsonNode get(String name) {
+			JsonNode value = this.node.get(name);
+			return (value != null) ? value : this.node.get("+" + name);
+		}
+
+		String text(String name) {
+			JsonNode value = get(name);
+			return (value != null && value.isString()) ? value.asString() : null;
+		}
+
+		JsonNode kindObject(String kind) {
+			JsonNode value = get(kind);
+			return (value != null && value.isObject()) ? value : tools.jackson.databind.node.MissingNode.getInstance();
+		}
+
+		JsonNode facet(String name) {
+			JsonNode assessment = get("assessment");
+			JsonNode facet = (assessment != null) ? assessment.get(name) : null;
+			return (facet != null && facet.isObject()) ? facet : null;
+		}
+
+		JsonNode facetField(String facet, String field) {
+			JsonNode value = facet(facet);
+			return (value != null) ? value.get(field) : null;
+		}
+
+	}
+
+}
