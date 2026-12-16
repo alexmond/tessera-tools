@@ -27,7 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The core's own red controls for format 0.3.0 ({@code tests/test_format_validator.py} at
- * core commit 6d85155e), on the core's synthetic files under {@code format030/}.
+ * core commit 6d85155e), on the core's synthetic files under {@code format030/} (synced
+ * at core commit 53781b7e).
  */
 class TesseraValidatorTest {
 
