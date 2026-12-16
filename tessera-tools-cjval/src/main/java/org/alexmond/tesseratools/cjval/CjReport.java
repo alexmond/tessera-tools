@@ -20,6 +20,7 @@ public final class CjReport {
 	private final CheckResults checks;
 
 	/**
+	 * A report with every field given.
 	 * @param type report type, {@code cjval_report}
 	 * @param cjvalVersion version of this library
 	 * @param file name passed by the caller
