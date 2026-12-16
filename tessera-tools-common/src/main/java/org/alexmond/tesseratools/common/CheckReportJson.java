@@ -22,6 +22,17 @@ public final class CheckReportJson {
 	 * @return the JSON text
 	 */
 	public static String text(String file, SequenceResult result) {
+		return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(node(file, result));
+	}
+
+	/**
+	 * The report as a JSON object, for a caller that adds members or prints it on one
+	 * line.
+	 * @param file the file name shown in the report
+	 * @param result the sequence result
+	 * @return the {@code check_report} object
+	 */
+	public static ObjectNode node(String file, SequenceResult result) {
 		if (result == null) {
 			throw new IllegalArgumentException("A result is required");
 		}
@@ -34,7 +45,7 @@ public final class CheckReportJson {
 		for (CheckResult check : result.getResults()) {
 			validators.add(validator(check));
 		}
-		return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+		return root;
 	}
 
 	private static ObjectNode validator(CheckResult check) {

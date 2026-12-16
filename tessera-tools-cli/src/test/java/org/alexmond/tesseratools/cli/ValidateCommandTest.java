@@ -1,5 +1,6 @@
 package org.alexmond.tesseratools.cli;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,7 +22,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.alexmond.tesseratools.geometry.GeometryChecks;
 import org.alexmond.tesseratools.tessera.FormatRules;
+import org.alexmond.tesseratools.tessera.TesseraSchema;
 import org.alexmond.tesseratools.tessera.TesseraValidator;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -100,7 +103,7 @@ class ValidateCommandTest {
 	void badArgumentsAndUnreadableFilesExitTwo() throws IOException {
 		assertThat(run("--nope").err).contains("Unknown option");
 		assertThat(run(this.city.toString(), this.city.toString()).err).contains("Only one");
-		assertThat(run(this.city.toString(), "--copy").err).contains("needs a file");
+		assertThat(run(this.city.toString(), "--copy").err).contains("needs a value");
 		assertThat(run(this.city.toString(), "--no-format", "-c", this.city.toString()).err)
 			.contains("drop --no-format");
 		assertThat(run(this.directory.resolve("missing.city.json").toString()).err).contains("Cannot read");
@@ -155,6 +158,120 @@ class ValidateCommandTest {
 		List<String> names = new ArrayList<>();
 		MAPPER.readTree(result.out).get("validators").forEach((v) -> names.add(v.get("name").asString()));
 		return names;
+	}
+
+	@Test
+	void onlyAndNoOptionsChooseTheValidators() throws IOException {
+		Result only = run(this.city.toString(), "-g", this.geo.toString(), "--only", "tessera,geojson", "-r");
+		assertThat(only.code).as(only.err).isZero();
+		assertThat(validators(only)).containsExactly("geojson twins.geojson", "tessera");
+		Result noCjval = run(this.city.toString(), "--no-cjval", "--no-geometry", "-r");
+		assertThat(validators(noCjval)).containsExactly("tessera");
+		assertThat(run(this.city.toString(), "--only", "nope").err).contains("Unknown validator nope");
+		Result nothing = run(this.city.toString(), "--only", "geojson");
+		assertThat(nothing.code).isEqualTo(2);
+		assertThat(nothing.err).contains("Nothing to run");
+	}
+
+	@Test
+	void extensionFilesGoToRawCjval() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		ObjectNode plus = FormatRules.plusCopy(doc, List.of("sources"), Set.of("measuredHeight", "roofType"),
+				Map.of("tessera", MAPPER.createObjectNode().put("url", "x").put("version", "0.3.0")));
+		Path file = this.directory.resolve("plus.city.json");
+		Files.writeString(file, plus.toString());
+		Result without = run(file.toString(), "--only", "cjval", "-r");
+		assertThat(without.code).isEqualTo(1);
+		Path extension = this.directory.resolve("tessera.ext.json");
+		Files.writeString(extension, new TesseraSchema().extension());
+		Result with = run(file.toString(), "--only", "cjval", "-e", extension.toString(), "-r");
+		assertThat(with.code).as(with.out).isZero();
+		assertThat(run(file.toString(), "-e", this.directory.resolve("none.json").toString()).code).isEqualTo(2);
+	}
+
+	@Test
+	void theClosureProfileRunsOnlyTheShellCodes() {
+		Result closure = run(this.city.toString(), "--only", "geometry", "--profile", "closure", "-r");
+		assertThat(closure.code).as(closure.out).isZero();
+		JsonNode geometry = MAPPER.readTree(closure.out).get("validators").get(0);
+		assertThat(geometry.get("name").asString()).isEqualTo("geometry");
+		assertThat(geometry.get("not_checked").get(0).asString()).isEqualTo(GeometryChecks.CLOSURE_ONLY);
+		assertThat(run(this.city.toString(), "--profile", "tessera-quality").err).contains("Unknown profile");
+	}
+
+	@Test
+	void versionNamesTheFormat() {
+		Result version = run("--version");
+		assertThat(version.code).isZero();
+		assertThat(version.out).startsWith("tessera-tools ").contains("(format tessera 0.3.0)");
+	}
+
+	@Test
+	void batchPrintsOneReportPerLineInOrder() throws IOException {
+		ObjectNode bad = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) bad.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		Path invalid = this.directory.resolve("bad.city.json");
+		Files.writeString(invalid, bad.toString());
+		String manifest = line(this.city, this.geo) + "\n\n" + line(invalid, null) + "\n";
+		Result ok = batch(line(this.city, this.geo) + "\n", "--only", "tessera");
+		assertThat(ok.code).as(ok.out + ok.err).isZero();
+		Result result = batch(manifest, "--only", "tessera");
+		assertThat(result.code).isEqualTo(1);
+		String[] lines = result.out.strip().split("\n");
+		assertThat(lines).hasSize(2);
+		JsonNode first = MAPPER.readTree(lines[0]);
+		assertThat(first.get("line").asInt()).isEqualTo(1);
+		assertThat(first.get("valid").asBoolean()).isTrue();
+		assertThat(first.get("file").asString()).isEqualTo(this.city.toString());
+		JsonNode second = MAPPER.readTree(lines[1]);
+		assertThat(second.get("line").asInt()).isEqualTo(3);
+		assertThat(second.get("valid").asBoolean()).isFalse();
+		Result broken = batch(manifest + "{\"city\": \"" + this.directory.resolve("none.city.json") + "\"}\nnot json\n",
+				"--only", "tessera");
+		assertThat(broken.code).isEqualTo(2);
+		String[] four = broken.out.strip().split("\n");
+		assertThat(four).hasSize(4);
+		JsonNode missing = MAPPER.readTree(four[2]);
+		assertThat(missing.get("validators").get(0).get("name").asString()).isEqualTo("run");
+		assertThat(missing.get("validators").get(0).get("ran").asBoolean()).isFalse();
+		assertThat(missing.get("validators").get(0).get("findings").get(0).get("code").asString())
+			.isEqualTo("cannot_run");
+		assertThat(MAPPER.readTree(four[3]).get("validators").get(0).get("findings").get(0).get("message").asString())
+			.startsWith("Cannot parse the line");
+		Path array = this.directory.resolve("array.city.json");
+		Files.writeString(array, "[]");
+		Result odd = batch(line(array, null) + "\n" + line(this.city, null) + "\n", "--only", "cjval,tessera");
+		String[] two = odd.out.strip().split("\n");
+		assertThat(two).as(odd.err).hasSize(2);
+		assertThat(MAPPER.readTree(two[1]).get("line").asInt()).isEqualTo(2);
+		Result perLine = batch("{\"city\": \"" + this.city + "\", \"only\": [\"tessera\"]}\n");
+		assertThat(validators(perLine.out.strip())).containsExactly("tessera");
+		assertThat(run("--batch", this.city.toString()).err).contains("from the manifest");
+		assertThat(run("--batch", "-r").err).contains("drop --report");
+	}
+
+	private String line(Path city, Path geo) {
+		ObjectNode line = MAPPER.createObjectNode().put("city", city.toString());
+		if (geo != null) {
+			line.put("geojson", geo.toString());
+		}
+		return line.toString();
+	}
+
+	private static List<String> validators(String report) {
+		List<String> names = new ArrayList<>();
+		MAPPER.readTree(report).get("validators").forEach((v) -> names.add(v.get("name").asString()));
+		return names;
+	}
+
+	private Result batch(String manifest, String... options) {
+		List<String> args = new ArrayList<>(List.of("--batch"));
+		args.addAll(List.of(options));
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		ByteArrayOutputStream err = new ByteArrayOutputStream();
+		int code = new ValidateCommand(new ByteArrayInputStream(manifest.getBytes(StandardCharsets.UTF_8)))
+			.run(args.toArray(String[]::new), new PrintStream(out), new PrintStream(err));
+		return new Result(code, out.toString(StandardCharsets.UTF_8), err.toString(StandardCharsets.UTF_8));
 	}
 
 	private Result run(String... args) {

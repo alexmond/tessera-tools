@@ -1,11 +1,20 @@
 package org.alexmond.tesseratools.cli;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
 
 import org.alexmond.tesseratools.cjval.CjChecks;
 import org.alexmond.tesseratools.common.Check;
@@ -16,20 +25,43 @@ import org.alexmond.tesseratools.common.SequenceResult;
 import org.alexmond.tesseratools.geojson.GeoJsonChecks;
 import org.alexmond.tesseratools.geometry.GeometryChecks;
 import org.alexmond.tesseratools.tessera.TesseraChecks;
+import org.alexmond.tesseratools.tessera.TesseraSchema;
 import org.alexmond.tesseratools.tessera.TesseraValidator;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Every check on a Tessera model in one report: cjval on the CityJSON file, its surfaces
  * and solids, the GeoJSON file (RFC 7946), and the format 0.3.0 check of the pair and of
- * each publication copy.
+ * each publication copy. {@code --batch} checks many models in one JVM, one JSON line in
+ * and one report line out per model.
  */
 public final class ValidateCommand {
 
+	/**
+	 * The validator names {@code --only} accepts.
+	 */
+	static final List<String> VALIDATORS = List.of("cjval", "geometry", "geojson", "tessera", "tessera-copy");
+
+	/**
+	 * The profiles {@code --profile} accepts.
+	 */
+	static final List<String> PROFILES = List.of("closure");
+
 	private static final JsonMapper MAPPER = JsonMapper.builder().build();
+
+	private final InputStream in;
+
+	public ValidateCommand() {
+		this(System.in);
+	}
+
+	ValidateCommand(InputStream in) {
+		this.in = in;
+	}
 
 	public int run(String[] args, PrintStream out, PrintStream err) {
 		try {
@@ -47,19 +79,25 @@ public final class ValidateCommand {
 			out.println(usage());
 			return 0;
 		}
+		if (options.version) {
+			out.println(version());
+			return 0;
+		}
 		if (options.error != null) {
 			err.println(options.error);
 			err.println(usage());
 			return 2;
 		}
-		if (options.file == null) {
+		if (options.batch) {
+			return batch(options, out, err);
+		}
+		if (options.model.city == null) {
 			err.println("A CityJSON file is required.");
 			err.println(usage());
 			return 2;
 		}
 		try {
-			String city = read(options.file);
-			SequenceResult result = CheckSequence.of(checks(options).toArray(Check[]::new)).run(city);
+			SequenceResult result = validate(options.model, options, new HashMap<>());
 			print(options, result, out);
 			return result.isValid() ? 0 : 1;
 		}
@@ -69,28 +107,157 @@ public final class ValidateCommand {
 		}
 	}
 
-	private static List<Check> checks(Options options) throws IOException {
-		List<Check> checks = new ArrayList<>();
-		checks.add(CjChecks.file(options.file.getFileName().toString(), List.of()));
-		if (!options.noGeometry) {
-			checks.add(GeometryChecks.file());
+	/**
+	 * One manifest line in, one report line out, in order. A line that cannot run gets a
+	 * report with a {@code run} validator that did not run. Exit 2 when any line could
+	 * not run, else 1 when any is invalid, else 0.
+	 */
+	private int batch(Options options, PrintStream out, PrintStream err) {
+		Map<Path, TesseraValidator> validators = new HashMap<>();
+		boolean invalid = false;
+		boolean failed = false;
+		int number = 0;
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(this.in, StandardCharsets.UTF_8))) {
+			String line = reader.readLine();
+			while (line != null) {
+				number++;
+				if (!line.isBlank()) {
+					ObjectNode report;
+					try {
+						Model model = Model.of(MAPPER.readTree(line));
+						SequenceResult result = validate(model, options, validators);
+						report = CheckReportJson.node(model.name, result);
+						invalid |= !result.isValid();
+					}
+					catch (IOException | RuntimeException ex) {
+						report = cannotRun(line, ex);
+						failed = true;
+					}
+					report.put("line", number);
+					out.println(MAPPER.writeValueAsString(report));
+				}
+				line = reader.readLine();
+			}
 		}
-		String geoText = (options.geojson != null) ? read(options.geojson) : null;
-		if (geoText != null) {
-			checks.add(new Bound("geojson " + name(options.geojson), GeoJsonChecks.file(), geoText));
+		catch (IOException ex) {
+			err.println("Cannot read the manifest: " + ex.getMessage());
+			return 2;
+		}
+		if (failed) {
+			return 2;
+		}
+		return invalid ? 1 : 0;
+	}
+
+	private static ObjectNode cannotRun(String line, Exception ex) {
+		ObjectNode report = MAPPER.createObjectNode();
+		report.put("type", "check_report");
+		String file = "";
+		try {
+			file = MAPPER.readTree(line).path("city").asString("");
+		}
+		catch (JacksonException ignored) {
+			// the line is not JSON: the message says so
+		}
+		report.put("file", file);
+		report.put("valid", false);
+		report.put("has_warnings", false);
+		ObjectNode run = report.putArray("validators").addObject();
+		run.put("name", "run");
+		run.put("ran", false);
+		run.put("valid", false);
+		run.put("has_warnings", false);
+		run.putArray("not_checked");
+		ObjectNode finding = run.putArray("findings").addObject();
+		finding.put("code", "cannot_run");
+		finding.put("path", "");
+		String message;
+		if (ex instanceof JacksonException json) {
+			message = "Cannot parse the line: " + json.getOriginalMessage();
+		}
+		else if (ex instanceof IOException || ex instanceof IllegalArgumentException) {
+			message = ex.getMessage();
+		}
+		else {
+			message = "Cannot check this line: " + ex;
+		}
+		finding.put("message", message);
+		finding.put("warning", false);
+		return report;
+	}
+
+	private static SequenceResult validate(Model model, Options options, Map<Path, TesseraValidator> validators)
+			throws IOException {
+		String city = read(model.city);
+		Set<String> run = selected(model, options);
+		List<Check> checks = new ArrayList<>();
+		if (run.contains("cjval")) {
+			List<String> extensions = new ArrayList<>();
+			for (Path extension : options.extensions) {
+				extensions.add(read(extension));
+			}
+			checks.add(CjChecks.file(name(model.city), extensions));
+		}
+		if (run.contains("geometry")) {
+			checks.add(options.profiles.contains("closure") ? GeometryChecks.closure() : GeometryChecks.file());
+		}
+		String geoText = (model.geojson != null) ? read(model.geojson) : null;
+		if (geoText != null && run.contains("geojson")) {
+			checks.add(new Bound("geojson " + name(model.geojson), GeoJsonChecks.file(), geoText));
+		}
+		if (run.contains("tessera") || (run.contains("tessera-copy") && !model.copies.isEmpty())) {
+			TesseraValidator validator = validator(model.schemaDir, validators);
+			JsonNode geo = (geoText != null) ? parse(model.geojson, geoText) : null;
+			if (run.contains("tessera")) {
+				checks.add(TesseraChecks.file(validator, geo));
+			}
+			if (run.contains("tessera-copy")) {
+				for (Path copy : model.copies) {
+					checks.add(new Bound("tessera-copy " + name(copy),
+							TesseraChecks.copy(validator, parse(copy, read(copy))), null));
+				}
+			}
+		}
+		if (checks.isEmpty()) {
+			throw new IOException("Nothing to run: the selection " + run + " has no check for these files");
+		}
+		return CheckSequence.of(checks.toArray(Check[]::new)).run(city);
+	}
+
+	/**
+	 * The validators to run: {@code --only} (or the line's {@code only}), less each
+	 * {@code --no-} option.
+	 */
+	private static Set<String> selected(Model model, Options options) {
+		Set<String> run = new LinkedHashSet<>(
+				(model.only != null) ? model.only : (options.only != null) ? options.only : VALIDATORS);
+		for (String name : run) {
+			if (!VALIDATORS.contains(name)) {
+				throw new IllegalArgumentException("Unknown validator " + name + "; known: " + VALIDATORS);
+			}
+		}
+		if (options.noCjval) {
+			run.remove("cjval");
+		}
+		if (options.noGeometry) {
+			run.remove("geometry");
 		}
 		if (options.noFormat) {
-			return checks;
+			run.remove("tessera");
+			run.remove("tessera-copy");
 		}
-		TesseraValidator validator = (options.schemaDir != null) ? TesseraValidator.fromReleaseFolder(options.schemaDir)
-				: new TesseraValidator();
-		JsonNode geo = (geoText != null) ? parse(options.geojson, geoText) : null;
-		checks.add(TesseraChecks.file(validator, geo));
-		for (Path copy : options.copies) {
-			checks.add(new Bound("tessera-copy " + name(copy), TesseraChecks.copy(validator, parse(copy, read(copy))),
-					null));
+		return run;
+	}
+
+	private static TesseraValidator validator(Path schemaDir, Map<Path, TesseraValidator> validators)
+			throws IOException {
+		Path key = (schemaDir != null) ? schemaDir.toAbsolutePath().normalize() : Path.of("");
+		TesseraValidator validator = validators.get(key);
+		if (validator == null) {
+			validator = (schemaDir != null) ? TesseraValidator.fromReleaseFolder(schemaDir) : new TesseraValidator();
+			validators.put(key, validator);
 		}
-		return checks;
+		return validator;
 	}
 
 	private static JsonNode parse(Path path, String text) throws IOException {
@@ -115,7 +282,7 @@ public final class ValidateCommand {
 
 	private static void print(Options options, SequenceResult result, PrintStream out) {
 		if (options.report) {
-			out.println(CheckReportJson.text(name(options.file), result));
+			out.println(CheckReportJson.text(name(options.model.city), result));
 			return;
 		}
 		out.println(CheckReportText.status(result));
@@ -126,10 +293,40 @@ public final class ValidateCommand {
 		}
 	}
 
+	/**
+	 * The tools version and the format this jar pins.
+	 * @return for example {@code tessera-tools 0.1.0 (format tessera 0.3.0)}
+	 */
+	static String version() {
+		TesseraSchema format = new TesseraSchema();
+		return "tessera-tools " + toolsVersion() + " (format " + format.extensionName() + " " + format.release() + ")";
+	}
+
+	/**
+	 * The version in {@code META-INF/build-info.properties}, or {@code unknown} when the
+	 * jar has none (a run from the IDE).
+	 */
+	private static String toolsVersion() {
+		try (InputStream stream = ValidateCommand.class.getResourceAsStream("/META-INF/build-info.properties")) {
+			if (stream == null) {
+				return "unknown";
+			}
+			Properties info = new Properties();
+			info.load(stream);
+			return info.getProperty("build.version", "unknown");
+		}
+		catch (IOException ex) {
+			return "unknown";
+		}
+	}
+
 	static String usage() {
 		return """
 				Usage: tessera-tools CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
-				                     [--no-geometry] [--no-format] [-r|--report] [-s|--summary]
+				                     [--only NAMES] [--no-cjval] [--no-geometry] [--no-format]
+				                     [-e|--extensionfiles EXT]... [--profile NAMES] [-r|--report] [-s|--summary]
+				       tessera-tools --batch [options] < manifest.jsonl
+				       tessera-tools --version
 
 				Runs every check on a Tessera model, format 0.3.0, and prints one report:
 				  cjval              the CityJSON file: schema and structure (cjval 0.10.0)
@@ -143,32 +340,44 @@ public final class ValidateCommand {
 
 				  --geojson      the model's GeoJSON file
 				  --copy         a publication copy (repeat for more)
-				  --schema-dir   the city's release folder: use its built schemas and extension
-				                 in place of the format's own (for a city with words of its own)
+				  --schema-dir   the city's release folder: its built schemas, extensions and
+				                 format.json, in place of the format's own; a missing file is an error
+				  --only NAMES   run only these validators, comma-separated:
+				                 cjval, geometry, geojson, tessera, tessera-copy
+				  --no-cjval     skip raw cjval (the tessera check still runs cjval on the + copy)
 				  --no-geometry  skip the surface and solid check
-				  --no-format    skip the format 0.3.0 check (for a CityJSON file that is not a
-				                 Tessera model: it has no format stamp)
+				  --no-format    skip the format check (tessera and tessera-copy), for a CityJSON
+				                 file that is not a Tessera model
+				  -e EXT         an extension file for raw cjval (repeat for more)
+				  --profile NAMES  closure: the geometry check runs on solids only, and reports
+				                 only 301, 302, 303, 305, 307 and 405 (is each shell closed)
+				  --batch        read a manifest on stdin, one JSON object per line:
+				                 {"city": F, "geojson": F, "copies": [F], "schema_dir": D, "only": [N]}
+				                 (only "city" is required); print one check_report per line, in
+				                 order, with "line": N. The options above apply to every line;
+				                 a line's "only" replaces --only.
 				  --report       print the JSON report
 				  --summary      print one status line
+				  --version      print the tools version and the format it pins
 
-				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
+				Exit status: 0 valid, 1 invalid, 2 the command could not be run. In batch mode:
+				2 when any line could not run (its report has a "run" validator with a
+				cannot_run finding), else 1 when any line is invalid, else 0.
 				Warnings do not make the file invalid.
 				""";
 	}
 
-	private static final class Options {
+	/**
+	 * The files of one model.
+	 */
+	private static final class Model {
 
-		private boolean help;
+		/**
+		 * The city path as the manifest gives it, for the report's {@code file}.
+		 */
+		private String name;
 
-		private boolean report;
-
-		private boolean summary;
-
-		private boolean noGeometry;
-
-		private boolean noFormat;
-
-		private Path file;
+		private Path city;
 
 		private Path geojson;
 
@@ -176,15 +385,77 @@ public final class ValidateCommand {
 
 		private final List<Path> copies = new ArrayList<>();
 
+		private List<String> only;
+
+		static Model of(JsonNode line) {
+			if (!line.isObject()) {
+				throw new IllegalArgumentException("A manifest line must be a JSON object");
+			}
+			Model model = new Model();
+			String city = line.path("city").asString("");
+			if (city.isEmpty()) {
+				throw new IllegalArgumentException("A manifest line needs \"city\"");
+			}
+			model.name = city;
+			model.city = Path.of(city);
+			model.geojson = path(line.get("geojson"));
+			model.schemaDir = path(line.get("schema_dir"));
+			for (JsonNode copy : line.path("copies")) {
+				model.copies.add(Path.of(copy.asString()));
+			}
+			if (line.has("only")) {
+				model.only = new ArrayList<>();
+				for (JsonNode name : line.get("only")) {
+					model.only.add(name.asString());
+				}
+			}
+			return model;
+		}
+
+		private static Path path(JsonNode node) {
+			return (node != null && node.isString()) ? Path.of(node.asString()) : null;
+		}
+
+	}
+
+	private static final class Options {
+
+		private boolean help;
+
+		private boolean version;
+
+		private boolean report;
+
+		private boolean summary;
+
+		private boolean batch;
+
+		private boolean noCjval;
+
+		private boolean noGeometry;
+
+		private boolean noFormat;
+
+		private List<String> only;
+
+		private final Set<String> profiles = new LinkedHashSet<>();
+
+		private final List<Path> extensions = new ArrayList<>();
+
+		private final Model model = new Model();
+
 		private String error;
 
 		private static Options parse(String[] args) {
 			Options options = new Options();
-			for (int i = 0; i < args.length; i++) {
+			for (int i = 0; i < args.length && options.error == null; i++) {
 				String arg = args[i];
 				switch (arg) {
 					case "--help", "-h" -> {
 						options.help = true;
+					}
+					case "--version" -> {
+						options.version = true;
 					}
 					case "--report", "-r" -> {
 						options.report = true;
@@ -192,49 +463,95 @@ public final class ValidateCommand {
 					case "--summary", "-s" -> {
 						options.summary = true;
 					}
+					case "--batch" -> {
+						options.batch = true;
+					}
+					case "--no-cjval" -> {
+						options.noCjval = true;
+					}
 					case "--no-geometry" -> {
 						options.noGeometry = true;
 					}
 					case "--no-format" -> {
 						options.noFormat = true;
 					}
-					case "--geojson", "-g", "--copy", "-c", "--schema-dir", "-d" -> {
+					case "--geojson", "-g", "--copy", "-c", "--schema-dir", "-d", "-e", "--extensionfiles", "--only",
+							"--profile" -> {
 						if (i + 1 >= args.length) {
-							options.error = arg + " needs a file";
+							options.error = arg + " needs a value";
 							return options;
 						}
-						options.value(arg, Path.of(args[++i]));
+						options.value(arg, args[++i]);
 					}
 					default -> options.positional(arg);
 				}
 			}
-			if (options.noFormat && (!options.copies.isEmpty() || options.schemaDir != null)) {
-				options.error = "--copy and --schema-dir are part of the format check; drop --no-format.";
-			}
+			options.check();
 			return options;
 		}
 
-		private void value(String arg, Path value) {
+		private void check() {
+			if (this.error != null) {
+				return;
+			}
+			if (this.noFormat && (!this.model.copies.isEmpty() || this.model.schemaDir != null)) {
+				this.error = "--copy and --schema-dir are part of the format check; drop --no-format.";
+			}
+			else if (this.batch && (this.model.city != null || this.model.geojson != null
+					|| !this.model.copies.isEmpty() || this.model.schemaDir != null)) {
+				this.error = "--batch takes its files from the manifest on stdin, not from the command line.";
+			}
+			else if (this.batch && (this.report || this.summary)) {
+				this.error = "--batch always prints one JSON report per line; drop --report and --summary.";
+			}
+		}
+
+		private void value(String arg, String value) {
 			switch (arg) {
 				case "--geojson", "-g" -> {
-					this.geojson = value;
+					this.model.geojson = Path.of(value);
 				}
 				case "--schema-dir", "-d" -> {
-					this.schemaDir = value;
+					this.model.schemaDir = Path.of(value);
 				}
-				default -> this.copies.add(value);
+				case "-e", "--extensionfiles" -> {
+					this.extensions.add(Path.of(value));
+				}
+				case "--only" -> {
+					this.only = names(value, VALIDATORS, "validator");
+				}
+				case "--profile" -> {
+					List<String> names = names(value, PROFILES, "profile");
+					if (names != null) {
+						this.profiles.addAll(names);
+					}
+				}
+				default -> this.model.copies.add(Path.of(value));
 			}
+		}
+
+		private List<String> names(String value, List<String> known, String what) {
+			List<String> names = new ArrayList<>();
+			for (String name : value.split(",")) {
+				String trimmed = name.trim();
+				if (!known.contains(trimmed)) {
+					this.error = "Unknown " + what + " " + trimmed + "; known: " + String.join(", ", known);
+					return null;
+				}
+				names.add(trimmed);
+			}
+			return names;
 		}
 
 		private void positional(String arg) {
 			if (arg.startsWith("-")) {
 				this.error = "Unknown option " + arg;
 			}
-			else if (this.file != null) {
+			else if (this.model.city != null) {
 				this.error = "Only one CityJSON file is accepted.";
 			}
 			else {
-				this.file = Path.of(arg);
+				this.model.city = Path.of(arg);
 			}
 		}
 
