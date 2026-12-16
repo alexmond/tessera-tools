@@ -90,7 +90,7 @@ Warnings do not change the status.
 === Output for a model or a person
 
 `--format llm` prints the findings as plain lines that a model (or a person) reads as they are: no JSON, no nesting, no code that needs a lookup.
-It works with the cjval, tessera and combined executables, and with `--batch`.
+It works with all four executables, and with `--batch` in the combined one.
 It prints the same findings as `--report`; it only lays them out differently, and the exit status does not change.
 Options take a space or an equals sign: `--format llm` or `--format=llm`.
 

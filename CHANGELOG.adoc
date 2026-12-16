@@ -2,7 +2,7 @@
 
 == 0.2.0
 
-* *New:* `--format llm` in the cjval, tessera and combined executables, also with `--batch`: the findings as plain lines that a model or a person reads without parsing. A verdict line, counts per validator and code, what was not run or not checked, then one section per code (errors first, then warnings) with one line per finding. Findings with the same message are one line naming their objects. `--max-ids` (10) and `--max-lines` (200) bound the size; a cut keeps every section's header and says what was cut. Geometry codes carry their val3dity names. It renders the same findings as `--report`, which, like the `--batch` JSON lines and the exit status, does not change. The renderer is `CheckReportLlm` in `tessera-tools-common`.
+* *New:* `--format llm` in all four executables (cjval, geojson, tessera and the combined one), also with `--batch`: the findings as plain lines that a model or a person reads without parsing. A verdict line, counts per validator and code, what was not run or not checked, then one section per code (errors first, then warnings) with one line per finding. Findings with the same message are one line naming their objects. `--max-ids` (10) and `--max-lines` (200) bound the size; a cut keeps every section's header and says what was cut. Geometry codes carry their val3dity names. It renders the same findings as `--report`, which, like the `--batch` JSON lines and the exit status, does not change. The renderer is `CheckReportLlm` in `tessera-tools-common`.
 
 == 0.1.0
 

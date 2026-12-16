@@ -71,7 +71,7 @@ java -jar tessera-tools-cli/target/tessera-tools-cli-*.jar --batch --only tesser
 java -jar tessera-tools-cli/target/tessera-tools-cli-*.jar model.city.json --geojson model.geojson --format llm
 ----
 
-`--format llm` (cjval, tessera and the combined command) prints the same findings as plain lines a model reads without parsing: a verdict, counts per rule, then each rule's findings, with repeated ones grouped and the size bounded.
+`--format llm` (cjval, geojson, tessera and the combined command) prints the same findings as plain lines a model reads without parsing: a verdict, counts per rule, then each rule's findings, with repeated ones grouped and the size bounded.
 
 Exit status is 0 when every check passed, 1 when any check failed, and 2 when the command cannot be run.
 Warnings do not change the status. `--report` prints one `check_report`. Each validator is an entry in `validators`, with `valid`, `not_checked`, and `findings`.
