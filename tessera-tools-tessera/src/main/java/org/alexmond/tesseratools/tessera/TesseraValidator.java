@@ -274,16 +274,19 @@ public final class TesseraValidator {
 
 	/**
 	 * The extension files of the Extensions a file names in its {@code extensions}
-	 * member, of those this format carries: what cjval checks a main file with.
+	 * member, of those this format carries at the same {@code url}: what cjval checks a
+	 * main file with. An Extension named at another address is not this format's file and
+	 * is left out.
 	 * @param doc a CityJSON document
 	 * @return extension name to its file text, in the order the file names them
 	 */
 	public Map<String, String> extensionsNamed(JsonNode doc) {
 		Map<String, String> out = new LinkedHashMap<>();
-		doc.path("extensions").propertyNames().forEach((name) -> {
-			String text = this.extensionText.get(name);
-			if (text != null) {
-				out.put(name, text);
+		doc.path("extensions").properties().forEach((named) -> {
+			String text = this.extensionText.get(named.getKey());
+			JsonNode ref = this.extensionRef.get(named.getKey());
+			if (text != null && ref.path("url").equals(named.getValue().path("url"))) {
+				out.put(named.getKey(), text);
 			}
 		});
 		return out;

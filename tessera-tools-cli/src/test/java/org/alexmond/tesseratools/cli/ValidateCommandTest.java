@@ -178,7 +178,10 @@ class ValidateCommandTest {
 	void rawCjvalReadsTheExtensionsAFileNamesAndExtensionFiles() throws IOException {
 		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
 		ObjectNode plus = FormatRules.plusCopy(doc, Set.of("measuredHeight", "roofType"),
-				Map.of("tessera", MAPPER.createObjectNode().put("url", "x").put("version", "0.3.0")));
+				Map.of("tessera",
+						MAPPER.createObjectNode()
+							.put("url", MAPPER.readTree(new TesseraSchema().extension()).path("url").asString())
+							.put("version", "0.3.0")));
 		Path file = this.directory.resolve("plus.city.json");
 		Files.writeString(file, plus.toString());
 		Result named = run(file.toString(), "--only", "cjval", "-r");
@@ -188,6 +191,11 @@ class ValidateCommandTest {
 		Path bare = this.directory.resolve("unnamed.city.json");
 		Files.writeString(bare, unnamed.toString());
 		assertThat(run(bare.toString(), "--only", "cjval", "-r").code).isEqualTo(1);
+		ObjectNode elsewhere = plus.deepCopy();
+		((ObjectNode) elsewhere.path("extensions").path("tessera")).put("url", "https://example.org/city.ext.json");
+		Path other = this.directory.resolve("elsewhere.city.json");
+		Files.writeString(other, elsewhere.toString());
+		assertThat(run(other.toString(), "--only", "cjval", "-r").code).as("not the format's file").isEqualTo(1);
 		Path extension = this.directory.resolve("tessera.ext.json");
 		Files.writeString(extension, new TesseraSchema().extension());
 		Result with = run(file.toString(), "--only", "cjval", "-e", extension.toString(), "-r");
