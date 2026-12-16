@@ -4514,7 +4514,8 @@
   {
    "required": [
     "CityObjects",
-    "metadata"
+    "metadata",
+    "extensions"
    ],
    "properties": {
     "version": {
@@ -4525,6 +4526,9 @@
     },
     "extensions": {
      "type": "object",
+     "required": [
+      "tessera"
+     ],
      "properties": {
       "tessera": {
        "type": "object",

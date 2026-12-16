@@ -18,6 +18,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from tessera.format import assessment, load_modules
+from tessera.format.loader import EXTENSION_URL
 from tessera.format.validator import schema_errors, twin_errors
 
 
@@ -112,6 +113,8 @@ def main(folder: str) -> None:
         record(f.name, schema_errors(v["cityjson"], plain(json.loads(f.read_text()))))
     (root / "city-broken").mkdir(exist_ok=True)
     seed_city = plain(json.loads((root / "c2" / "demo.city.json").read_text()))
+    # A main file names its Extensions (required since core b10870ce); c2 predates that.
+    seed_city.setdefault("extensions", {"tessera": {"url": EXTENSION_URL, "version": "0.3.0"}})
     for name, doc in broken_city(seed_city).items():
         (root / "city-broken" / f"{name}.city.json").write_text(json.dumps(doc, indent=1) + "\n")
         record("city-broken/" + name + ".city.json", schema_errors(v["cityjson"], doc))

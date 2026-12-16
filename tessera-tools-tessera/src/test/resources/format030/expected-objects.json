@@ -217,54 +217,67 @@
   "street1"
  ],
  "k01-road-with-othercon-mosaic.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k02-square-with-othercon-mosaic.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k03-building-with-buildingpart-mosaic.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k04-building-with-bce-mosaic.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k05-room-with-bce-mosaic.city.json": [
+  "(root)",
   "b",
   "m",
   "r"
  ],
  "k06-building-with-cityfurniture-monument.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k07-building-with-bf-monument.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k08-building-with-othercon-child.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k09-group-road-and-mosaic.city.json": [
+  "(root)",
   "m",
   "r"
  ],
  "k10-buildingpart-multisurface.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k11-bce-without-parent.city.json": [
+  "(root)",
   "m"
  ],
  "k12-road-with-road-child.city.json": [
+  "(root)",
   "m",
   "p"
  ],
  "k13-group-members-without-parents.city.json": [
+  "(root)",
   "m",
   "r"
  ],

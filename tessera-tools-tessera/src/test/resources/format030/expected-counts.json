@@ -217,54 +217,67 @@
   "street1": 1
  },
  "k01-road-with-othercon-mosaic.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k02-square-with-othercon-mosaic.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k03-building-with-buildingpart-mosaic.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k04-building-with-bce-mosaic.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k05-room-with-bce-mosaic.city.json": {
+  "(root)": 1,
   "b": 1,
   "m": 1,
   "r": 1
  },
  "k06-building-with-cityfurniture-monument.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k07-building-with-bf-monument.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k08-building-with-othercon-child.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k09-group-road-and-mosaic.city.json": {
+  "(root)": 1,
   "m": 1,
   "r": 1
  },
  "k10-buildingpart-multisurface.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k11-bce-without-parent.city.json": {
+  "(root)": 1,
   "m": 1
  },
  "k12-road-with-road-child.city.json": {
+  "(root)": 1,
   "m": 1,
   "p": 1
  },
  "k13-group-members-without-parents.city.json": {
+  "(root)": 1,
   "m": 1,
   "r": 1
  },

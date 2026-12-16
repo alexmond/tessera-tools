@@ -17240,5 +17240,11 @@
    300008,
    1390
   ]
- ]
+ ],
+ "extensions": {
+  "tessera": {
+   "url": "https://alexmond.github.io/tessera-formats/model/extensions/tessera/0.3.0/tessera.ext.json",
+   "version": "0.3.0"
+  }
+ }
 }
