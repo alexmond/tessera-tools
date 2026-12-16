@@ -12,10 +12,11 @@ import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The format rules of the Tessera model 0.3.0 that read attributes, from the core's
- * published rules ({@code rules.json}, class format). Each finding's rule is the rule's
- * id. A rule reads only what it names and skips a value of the wrong type: the JSON
- * Schema reports that. Attribute names are read with or without {@code +}, so a
+ * The format rules of the Tessera model 0.3.0, from the core's published rules
+ * ({@code rules.json}, class format); the two that read geometry are in
+ * {@link SupportRules} and run on a main CityJSON file only. Each finding's rule is the
+ * rule's id. A rule reads only what it names and skips a value of the wrong type: the
+ * JSON Schema reports that. Attribute names are read with or without {@code +}, so a
  * publication copy reads as its main file does.
  */
 public final class ModelRules {
@@ -23,9 +24,10 @@ public final class ModelRules {
 	/**
 	 * The ids of the rules {@link #check} runs, in the order of the published rules.
 	 */
-	public static final List<String> IDS = List.of("ground-setting-basis", "ground-cut-buried", "pillar-section",
-			"terrain-ground-evidence", "height-decimals", "material-evidence", "material-mix-shares", "solid-roles",
-			"sources-resolve", "dating-window-order", "version-window-order", "version-of-id");
+	public static final List<String> IDS = List.of("rests-on-support", "within-support", "ground-setting-basis",
+			"ground-cut-buried", "pillar-section", "terrain-ground-evidence", "height-decimals", "material-evidence",
+			"material-mix-shares", "solid-roles", "sources-resolve", "dating-window-order", "version-window-order",
+			"version-of-id");
 
 	/**
 	 * The profile rules ({@code --profile tessera-quality}), not run.
@@ -107,6 +109,13 @@ public final class ModelRules {
 				shapes.put(entry.getKey(), entry.getValue());
 				objects.put(entry.getKey(), new Attributes(entry.getValue().path("attributes")));
 			}
+		}
+		boolean plus = shapes.values()
+			.stream()
+			.anyMatch(
+					(object) -> object.path("attributes").propertyNames().stream().anyMatch((n) -> n.startsWith("+")));
+		if (!geojson && !plus) {
+			SupportRules.check(doc, out);
 		}
 		pillarSection(objects, out);
 		for (Map.Entry<String, Attributes> entry : objects.entrySet()) {

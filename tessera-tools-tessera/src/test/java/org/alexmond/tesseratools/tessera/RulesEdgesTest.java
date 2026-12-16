@@ -49,7 +49,7 @@ class RulesEdgesTest {
 			}
 			compared++;
 		}
-		assertThat(compared).isEqualTo(62);
+		assertThat(compared).isEqualTo(87);
 		assertThat(differ).isEmpty();
 	}
 

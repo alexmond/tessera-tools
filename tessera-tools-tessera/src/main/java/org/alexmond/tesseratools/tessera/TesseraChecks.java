@@ -29,11 +29,6 @@ public final class TesseraChecks {
 	static final String NO_TREE = "tree: the parent and type rule (F4: K2, K7); the format files carry no kinds table";
 
 	/**
-	 * Listed as not checked: the format rules that need geometry, not ported yet.
-	 */
-	static final String NOT_YET = "rests-on-support, within-support: not ported yet";
-
-	/**
 	 * Listed as not checked: the optional profile rules.
 	 */
 	static final String PROFILE = "profile tessera-quality: " + String.join(", ", ModelRules.PROFILE);
@@ -108,7 +103,6 @@ public final class TesseraChecks {
 			if (!this.validator.checksTree()) {
 				notChecked.add(NO_TREE);
 			}
-			notChecked.add(NOT_YET);
 			notChecked.add(PROFILE);
 			return run(name(), text, (city) -> this.validator.validate(city, this.geo), notChecked);
 		}

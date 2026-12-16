@@ -57,7 +57,54 @@ def item(share, evidence="documented", basis="S1"):
     return out
 
 
+def solids(boxes: dict, attrs: dict, transform=None, plus=False) -> dict:
+    """A CityJSON main file of boxes: id -> (x0, y0, x1, y1, z0, z1) in integer vertex units, or None for an object
+    without geometry. Each box is a MultiSurface of its six faces. attrs: id -> attributes."""
+    vertices, objects = [], {}
+    for oid, box in boxes.items():
+        a = dict(attrs.get(oid, {"kind": "building"}))
+        if plus:
+            a = {"+" + k: v for k, v in a.items()}
+        obj = {"type": "Building", "attributes": a}
+        if box is not None:
+            x0, y0, x1, y1, z0, z1 = box
+            base = len(vertices)
+            for z in (z0, z1):
+                vertices += [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]]
+            b, t = [base + i for i in range(4)], [base + 4 + i for i in range(4)]
+            faces = [[b[::-1]], [t]] + [[[b[i], b[(i + 1) % 4], t[(i + 1) % 4], t[i]]] for i in range(4)]
+            obj["geometry"] = [{"type": "MultiSurface", "lod": "2", "boundaries": faces}]
+        objects[oid] = obj
+    doc = {"type": "CityJSON", "version": "2.0", "+sources": {"S1": {"cite": "A book."}}, "CityObjects": objects,
+           "vertices": vertices}
+    if transform is not None:
+        doc["transform"] = transform
+    return doc
+
+
+MM = {"scale": [0.001, 0.001, 0.001], "translate": [0.0, 0.0, 0.0]}
+SUP = {"sup": {"kind": "platform"}}
+
+
+def rests(obj_box, sup_box="default", transform=MM, plus=False, on="sup"):
+    boxes = {"sup": (0, 0, 10000, 10000, 0, 1000) if sup_box == "default" else sup_box, "o1": obj_box}
+    return solids(boxes, {**SUP, "o1": {"kind": "building", "rests_on": on}}, transform, plus)
+
+
+def inside(obj_box, sup_box=(0, 0, 10000, 10000, 0, 1000), transform=MM, on="sup", plus=False):
+    boxes = {"sup": sup_box, "o1": obj_box}
+    return solids(boxes, {**SUP, "o1": {"kind": "building", "within": on}}, transform, plus)
+
+
 MS2 = [{"type": "MultiSolid", "lod": "2", "boundaries": [[], []]}]
+def walls_only() -> dict:
+    """An object whose geometry is only wall faces: its plan has no area."""
+    doc = inside((1000, 1000, 2000, 2000, 1000, 3000))
+    g = doc["CityObjects"]["o1"]["geometry"][0]
+    g["boundaries"] = g["boundaries"][2:]
+    return doc
+
+
 CASES = {
     # ground-setting-basis: a plain prefix test on lowercase `hypothesis`, on a non-empty ground
     "gsb-hypothesised": city(temple("cut", "hypothesised terrace", cut_depth_m=0.0)),
@@ -145,6 +192,34 @@ CASES = {
     "hd-ref-asl": city({"kind": "building", "ref_asl_m": 100.12345}),
     "hd-window-sill": city({"kind": "window", "window": {"sill_height_m": 0.1234}}),
     "hd-sill-outside-kind": city({"kind": "building", "sill_height_m": 0.1234}),
+    # rests-on-support: |lowest - support's highest| <= 0.05 in doubles after vertex * scale + translate
+    "ros-on-top": rests((1000, 1000, 2000, 2000, 1000, 4000)),
+    "ros-1050-over-1000": rests((1000, 1000, 2000, 2000, 1050, 4000)),
+    "ros-1040-over-1000": rests((1000, 1000, 2000, 2000, 1040, 4000)),
+    "ros-960-under-1000": rests((1000, 1000, 2000, 2000, 960, 4000)),
+    "ros-900-under-1000": rests((1000, 1000, 2000, 2000, 900, 4000)),
+    "ros-floating": rests((1000, 1000, 2000, 2000, 1500, 4000)),
+    "ros-names-nothing": rests((1000, 1000, 2000, 2000, 1000, 4000), on="nowhere"),
+    "ros-support-no-geometry": rests((1000, 1000, 2000, 2000, 1000, 4000), sup_box=None),
+    "ros-no-own-geometry": rests(None),
+    "ros-translate": rests((1000, 1000, 2000, 2000, 1050, 4000),
+                           transform={"scale": [0.001, 0.001, 0.001], "translate": [0.0, 0.0, 100.0]}),
+    "ros-plus-copy": rests((1000, 1000, 2000, 2000, 1500, 4000), plus=True),
+    # within-support: plan share >= 0.999 and base at most 0.05 above the support's top
+    "ws-inside": inside((1000, 1000, 2000, 2000, 1000, 3000)),
+    "ws-inside-buried": inside((1000, 1000, 2000, 2000, -2000, 500)),
+    "ws-half-out": inside((9000, 1000, 11000, 2000, 1000, 3000)),
+    "ws-tiny-out": inside((1000, 1000, 10005, 2000, 1000, 3000)),
+    "ws-base-above": inside((1000, 1000, 2000, 2000, 1100, 3000)),
+    "ws-base-1040": inside((1000, 1000, 2000, 2000, 1040, 3000)),
+    "ws-outside": inside((20000, 1000, 21000, 2000, 1000, 3000)),
+    "ws-names-nothing": inside((1000, 1000, 2000, 2000, 1000, 3000), on="nowhere"),
+    "ws-support-no-geometry": inside((1000, 1000, 2000, 2000, 1000, 3000), sup_box=None),
+    "ws-no-own-geometry": inside(None),
+    "ros-no-transform": rests((1, 1, 2, 2, 2, 4), sup_box=(0, 0, 10, 10, 0, 1), transform=None),
+    "ws-no-transform": inside((1, 1, 2, 2, 1, 3), sup_box=(0, 0, 10, 10, 0, 1), transform=None),
+    "ws-plan-no-area": walls_only(),
+    "ws-plus-copy": inside((20000, 1000, 21000, 2000, 1000, 3000), plus=True),
     # GeoJSON: the register is the root sources; a feature's id is its properties' id
     "geo-unknown": {"type": "FeatureCollection", "sources": {"S1": {"cite": "A book."}}, "features": [
         {"type": "Feature", "geometry": None, "properties": {"id": "f1", "kind": "building",
