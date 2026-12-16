@@ -154,7 +154,13 @@ class TesseraValidatorTest {
 	void aPublicationCopyPassesAndOneNamingNoExtensionFails() {
 		ObjectNode main = pair("seed");
 		ObjectNode copy = FormatRules.plusCopy(main, OWN, Map.of("tessera", ref("tessera")));
-		assertThat(VALIDATOR.validateCopy(copy, main).ok()).isTrue();
+		FormatReport report = VALIDATOR.validateCopy(copy, main);
+		assertThat(report.copy()).isEmpty();
+		assertThat(report.cjval()).isEmpty();
+		// The seed has no register and its terrain states no ground: the copy breaks the
+		// same rules as its main file, on the same objects.
+		assertThat(report.rules()).isNotEmpty();
+		assertThat(pairs(report.rules())).isEqualTo(pairs(VALIDATOR.validate(main, null).rules()));
 		copy.putObject("extensions");
 		assertThat(VALIDATOR.validateCopy(copy, main).cjval().get(0)).contains("names none of the extensions");
 	}
@@ -325,6 +331,12 @@ class TesseraValidatorTest {
 				((ObjectNode) object).set("attributes", bare);
 			}
 		}
+		return out;
+	}
+
+	private static Set<String> pairs(List<RuleFinding> found) {
+		Set<String> out = new java.util.TreeSet<>();
+		found.forEach((f) -> out.add(f.rule() + " " + f.id()));
 		return out;
 	}
 

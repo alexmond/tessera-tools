@@ -1,0 +1,397 @@
+{
+ "about": "The core's verdicts of the format rules (format/rules.json, class format) on every format030 fixture, written by `python3 -P tests/test_format_rules_check.py --write` (#382). tessera-tools compares its own (rule id, object id) pairs with these.",
+ "files": {
+  "c01-two-kind-objects.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "c02-kind-object-not-matching.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "c03-bridge-with-building-parts.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "i01-facet-not-for-the-type.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i02-unknown-facet.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i03-storey-wrong-facet.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i04-terrain-wrong-facet.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i05-object-without-p.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i06-tier-p-mismatch.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i07-empty-sources-not-excluded.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i08-material-narrowing.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i09-ground-source-kind-without-basis.city.json": {
+   "role": "schema-only",
+   "pairs": [
+    [
+     "terrain-ground-evidence",
+     "terrain"
+    ]
+   ]
+  },
+  "i10-evidence-word.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i11-sources-as-string.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i12-by-not-a-person-or-ai.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i13-stated-without-value.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i14-register-bad-id.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i15-old-flat-name.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i16-temporal-without-its-extension.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i17-window-year-0.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i18-window-not-an-object.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i19-missing-shape-facet.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i20-empty-facet.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i21-empty-kind-object.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i22-ref-asl-on-a-street.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i23-unknown-field-in-facet.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i24-storey-old-storey-level.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i25-dating-without-window.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "i26-dating-year-0.city.json": {
+   "role": "schema-only",
+   "pairs": [
+    [
+     "dating-window-order",
+     "mosaic1"
+    ]
+   ]
+  },
+  "i27-dating-evidence-word.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i28-dating-old-text.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i29-material-record-date-without-window.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "i32-theatre-typed-othercon.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i33-prefixed-old-field.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i34-dating-open-end-without-basis.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i34-shared-field-bad-word.city.json": {
+   "role": "schema-only",
+   "pairs": [
+    [
+     "ground-setting-basis",
+     "theatre1"
+    ]
+   ]
+  },
+  "i35-material-record-date-open-end-without-basis.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i35-register-source-without-cite.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i36-register-person-unknown-field.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i37-floor-measured-word.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i38-material-record-old-key.city.json": {
+   "role": "schema-only",
+   "stop": "rules-check: wall1: material_mix[0] holds the 0.2.0 key 'material_evidence'; in format 0.3.0 the record's judgement sits in its `assessment` (E14, E15)"
+  },
+  "i39-dating-without-source.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i40-dating-without-evidence-word.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i41-version-start-without-source.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i42-exedra-typed-building.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i43-passage-typed-othercon.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "i44-street-field-prefixless-flat.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "k01-road-with-othercon-mosaic.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k02-square-with-othercon-mosaic.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k03-building-with-buildingpart-mosaic.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k04-building-with-bce-mosaic.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k05-room-with-bce-mosaic.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k06-building-with-cityfurniture-monument.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k07-building-with-bf-monument.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k08-building-with-othercon-child.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k09-group-road-and-mosaic.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k10-buildingpart-multisurface.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k11-bce-without-parent.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "k12-road-with-road-child.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "k13-group-members-without-parents.city.json": {
+   "role": "schema-only",
+   "pairs": []
+  },
+  "v01-one-object-per-type.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "v02-two-extensions.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "v03-bridge.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "v04-bridge-with-bridge-parts.city.json": {
+   "role": "obeys",
+   "pairs": []
+  },
+  "pairs/doorground.030.json": {
+   "role": "edge-pair",
+   "pairs": [
+    [
+     "sources-resolve",
+     "synth-house"
+    ],
+    [
+     "sources-resolve",
+     "synth-house-d01"
+    ],
+    [
+     "sources-resolve",
+     "synth-house-r01"
+    ]
+   ]
+  },
+  "pairs/exedra.030.json": {
+   "role": "edge-pair",
+   "pairs": [
+    [
+     "sources-resolve",
+     "T1"
+    ]
+   ]
+  },
+  "pairs/kinds.030.json": {
+   "role": "edge-pair",
+   "pairs": [
+    [
+     "sources-resolve",
+     "S1"
+    ],
+    [
+     "sources-resolve",
+     "ST1"
+    ],
+    [
+     "sources-resolve",
+     "T1"
+    ],
+    [
+     "sources-resolve",
+     "temple-1"
+    ],
+    [
+     "sources-resolve",
+     "treasury-1"
+    ]
+   ]
+  },
+  "pairs/seed.030.json": {
+   "role": "edge-pair",
+   "pairs": [
+    [
+     "sources-resolve",
+     "demo-house"
+    ],
+    [
+     "sources-resolve",
+     "demo-house-d01"
+    ],
+    [
+     "sources-resolve",
+     "demo-house-floors"
+    ],
+    [
+     "sources-resolve",
+     "demo-house-r01"
+    ],
+    [
+     "sources-resolve",
+     "demo-house-thresholds"
+    ],
+    [
+     "sources-resolve",
+     "demo-house-walls"
+    ],
+    [
+     "sources-resolve",
+     "demo-square"
+    ],
+    [
+     "sources-resolve",
+     "demo-street-south"
+    ],
+    [
+     "sources-resolve",
+     "mosaic-demo-house"
+    ],
+    [
+     "sources-resolve",
+     "terrain"
+    ],
+    [
+     "terrain-ground-evidence",
+     "terrain"
+    ]
+   ]
+  },
+  "pairs/twins.030.json": {
+   "role": "edge-pair",
+   "pairs": [
+    [
+     "sources-resolve",
+     "demo-house"
+    ],
+    [
+     "sources-resolve",
+     "demo-house-outline"
+    ],
+    [
+     "sources-resolve",
+     "demo-street-south"
+    ],
+    [
+     "sources-resolve",
+     "demo-street-south-corridor"
+    ]
+   ]
+  }
+ }
+}

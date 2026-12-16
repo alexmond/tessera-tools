@@ -223,7 +223,8 @@ public final class TesseraValidator {
 
 	/**
 	 * The format check of a main file pair: F1 and F5 on the GeoJSON file (when given),
-	 * F2, F4, F6 and F7 on the CityJSON file.
+	 * F2, F4, F6 and F7 on the CityJSON file, and the format rules on both (a finding on
+	 * the GeoJSON file says so in its message).
 	 * @param city the CityJSON document
 	 * @param geo the GeoJSON document, or null
 	 * @return what was found
@@ -242,13 +243,19 @@ public final class TesseraValidator {
 		used.forEach((name) -> named.put(name, this.extensionRef.get(name)));
 		ObjectNode plus = FormatRules.plusCopy(city, this.cityJsonOwn, named);
 		List<String> treeProblems = (this.tree != null) ? this.tree.problems(city) : List.of();
+		List<RuleFinding> ruleFindings = new ArrayList<>(this.rules.check(city));
+		if (geo != null) {
+			this.rules.check(geo)
+				.forEach((found) -> ruleFindings
+					.add(new RuleFinding(found.rule(), found.id(), "in the GeoJSON file: " + found.message())));
+		}
 		return new FormatReport(geojson, cityjson, twinErrors, stampProblems, Map.of(), cjval(plus, used), treeProblems,
-				this.rules.check(city));
+				ruleFindings);
 	}
 
 	/**
 	 * F3 and F7 on a publication copy: it says what the main file says, and cjval passes
-	 * it with the extensions it names.
+	 * it with the extensions it names. The format rules run on it too.
 	 * @param copy the publication copy
 	 * @param main the main CityJSON document
 	 * @return what was found
@@ -269,7 +276,8 @@ public final class TesseraValidator {
 		else {
 			cjval = cjval(copy, named);
 		}
-		return new FormatReport(Map.of(), Map.of(), Map.of(), List.of(), problems, cjval, List.of());
+		return new FormatReport(Map.of(), Map.of(), Map.of(), List.of(), problems, cjval, List.of(),
+				this.rules.check(copy));
 	}
 
 	/**

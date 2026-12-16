@@ -72,7 +72,7 @@
       "p": 0.6
      },
      "ground_setting": {
-      "basis": "terrace from the ground rule"
+      "basis": "hypothesis: a terrace, from the ground rule"
      }
     }
    },
@@ -603,8 +603,12 @@
      "shape": {
       "level": 3,
       "p": 0.6
+     },
+     "ground_setting": {
+      "basis": "hypothesis: the cavea bedded in the slope, from the ground rule"
      }
-    }
+    },
+    "+buried_by_design": true
    },
    "geometry": [
     {
@@ -797,8 +801,12 @@
      "shape": {
       "level": 3,
       "p": 0.6
+     },
+     "ground_setting": {
+      "basis": "hypothesis: cut into the slope, from the ground rule"
      }
-    }
+    },
+    "+buried_by_design": true
    },
    "geometry": [
     {
@@ -1136,7 +1144,7 @@
       "evidence": "plausible"
      },
      "ground": {
-      "source_kind": "modern_surface",
+      "source_kind": "measured_surface",
       "evidence": "measured",
       "basis": "a survey",
       "accuracy_m": 0.5

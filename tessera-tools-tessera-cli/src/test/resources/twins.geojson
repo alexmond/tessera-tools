@@ -5,6 +5,11 @@
   "name": "tessera",
   "version": "0.3.0"
  },
+ "sources": {
+  "S0": {
+   "cite": "DEMO register (not data)"
+  }
+ },
  "features": [
   {
    "type": "Feature",

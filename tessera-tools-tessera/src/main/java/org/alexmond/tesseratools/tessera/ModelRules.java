@@ -39,8 +39,6 @@ public final class ModelRules {
 	private static final List<String> CUT_KINDS = List.of("temple", "treasury", "stoa", "theatre", "stadium", "exedra",
 			"platform");
 
-	private static final Set<String> BED_KINDS = Set.of("theatre", "stadium");
-
 	private static final Set<String> GROUND_EVIDENCE = Set.of("measured", "documented", "plausible", "hypothesis");
 
 	private static final Set<String> MATERIAL_EVIDENCE = Set.of("documented", "plausible");
@@ -49,7 +47,9 @@ public final class ModelRules {
 
 	private static final Pattern S_ID = Pattern.compile("^S\\d+[a-z]?$");
 
-	private static final Pattern HYPOTHESIS = Pattern.compile("^hypothesis\\b");
+	private static final Pattern EVIDENCE_WORD = Pattern.compile("^[a-z_]+");
+
+	private static final String HYPOTHESIS = "hypothesis";
 
 	private static final double DEPTH = 0.05;
 
@@ -81,34 +81,50 @@ public final class ModelRules {
 	}
 
 	/**
-	 * Runs the rules on a CityJSON file.
-	 * @param city the CityJSON document
+	 * Runs the rules on a CityJSON file (a main file or a publication copy) or on a
+	 * GeoJSON file. In a GeoJSON file an object is a feature, its attributes are its
+	 * properties, its id is their {@code id}, and the register is the root
+	 * {@code sources}; the rules on the terrain and on solids do not run there.
+	 * @param doc the CityJSON or GeoJSON document
 	 * @return the findings, in object order
 	 */
-	public List<RuleFinding> check(JsonNode city) {
+	public List<RuleFinding> check(JsonNode doc) {
 		List<RuleFinding> out = new ArrayList<>();
-		JsonNode register = city.get("+sources");
+		boolean geojson = "FeatureCollection".equals(doc.path("type").asString(""));
+		String registerName = geojson ? "sources" : "+sources";
+		JsonNode register = doc.get(registerName);
+		Map<String, JsonNode> shapes = new LinkedHashMap<>();
 		Map<String, Attributes> objects = new LinkedHashMap<>();
-		for (Map.Entry<String, JsonNode> entry : city.path("CityObjects").properties()) {
-			JsonNode object = entry.getValue();
-			objects.put(entry.getKey(), new Attributes(object.path("attributes")));
+		if (geojson) {
+			for (JsonNode feature : doc.path("features")) {
+				JsonNode properties = feature.path("properties");
+				objects.put(properties.path("id").asString(""), new Attributes(properties));
+			}
+		}
+		else {
+			for (Map.Entry<String, JsonNode> entry : doc.path("CityObjects").properties()) {
+				shapes.put(entry.getKey(), entry.getValue());
+				objects.put(entry.getKey(), new Attributes(entry.getValue().path("attributes")));
+			}
 		}
 		pillarSection(objects, out);
-		for (Map.Entry<String, JsonNode> entry : city.path("CityObjects").properties()) {
+		for (Map.Entry<String, Attributes> entry : objects.entrySet()) {
 			String id = entry.getKey();
-			JsonNode object = entry.getValue();
-			Attributes a = objects.get(id);
+			Attributes a = entry.getValue();
 			BiConsumer<String, String> say = (rule, message) -> out.add(new RuleFinding(rule, id, message));
 			groundSettingBasis(a, say);
 			groundCutBuried(a, say);
-			if ("TINRelief".equals(object.path("type").asString(""))) {
+			JsonNode object = shapes.get(id);
+			if (object != null && "TINRelief".equals(object.path("type").asString(""))) {
 				terrainGroundEvidence(a, say);
 			}
 			heightDecimals(a, say);
 			materialEvidence(a, say);
 			materialMixShares(a, say);
-			solidRoles(object, a, say);
-			sourcesResolve(a, register, say);
+			if (!geojson) {
+				solidRoles(object, a, say);
+			}
+			sourcesResolve(a, register, registerName, say);
 			windows("", a.node, say);
 			versionWindowOrder(a, say);
 			versionOfId(id, a, say);
@@ -125,14 +141,14 @@ public final class ModelRules {
 			}
 			return;
 		}
-		if (kind == null || !SETTING_KINDS.contains(kind) || a.kindObject(kind).get(GROUND) == null) {
+		if (kind == null || !SETTING_KINDS.contains(kind) || empty(a.kindObject(kind).get(GROUND))) {
 			return;
 		}
 		JsonNode basis = (setting != null) ? setting.get(BASIS) : null;
 		if (basis == null || !basis.isString()) {
 			say.accept("ground-setting-basis", kind + ".ground is set but assessment.ground_setting.basis is missing");
 		}
-		else if (!HYPOTHESIS.matcher(basis.asString()).find()) {
+		else if (!basis.asString().startsWith(HYPOTHESIS)) {
 			say.accept("ground-setting-basis",
 					"assessment.ground_setting.basis does not start with the word hypothesis");
 		}
@@ -145,16 +161,20 @@ public final class ModelRules {
 			return;
 		}
 		JsonNode own = a.kindObject(kind);
+		String ground = own.path(GROUND).asString("");
+		if (!"cut".equals(ground) && !"bed".equals(ground)) {
+			// The core's verdicts (53781b7e) test either depth on a cut or a bed.
+			return;
+		}
 		JsonNode cut = own.get("cut_depth_m");
 		if (cut != null && cut.isNumber() && cut.asDouble() > DEPTH) {
 			say.accept("ground-cut-buried",
 					kind + ".cut_depth_m is " + cut.asString() + ", deeper than 0.05 m, without buried_by_design");
 		}
 		JsonNode depth = own.get("ground_depth_m");
-		if (BED_KINDS.contains(kind) && "bed".equals(own.path(GROUND).asString("")) && depth != null && depth.isNumber()
-				&& depth.asDouble() > DEPTH) {
-			say.accept("ground-cut-buried", kind + ".ground_depth_m of a bed is " + depth.asString()
-					+ ", more than 0.05 m, without buried_by_design");
+		if (depth != null && depth.isNumber() && depth.asDouble() > DEPTH) {
+			say.accept("ground-cut-buried",
+					kind + ".ground_depth_m is " + depth.asString() + ", more than 0.05 m, without buried_by_design");
 		}
 	}
 
@@ -189,16 +209,15 @@ public final class ModelRules {
 			return;
 		}
 		String sourceKind = ground.path("source_kind").asString(null);
-		String evidence = ground.path(EVIDENCE).asString(null);
-		if (sourceKind == null) {
-			say.accept("terrain-ground-evidence", "assessment.ground.source_kind is missing");
+		String evidence = word(ground.get(EVIDENCE));
+		if (empty(ground.get("source_kind"))) {
+			say.accept("terrain-ground-evidence", "assessment.ground.source_kind is missing or empty");
 		}
 		if (evidence == null || !GROUND_EVIDENCE.contains(evidence)) {
 			say.accept("terrain-ground-evidence",
 					"assessment.ground.evidence is not measured, documented, plausible or hypothesis");
 		}
-		else if ("modern_surface".equals(sourceKind) && !"plausible".equals(evidence)
-				&& !"hypothesis".equals(evidence)) {
+		else if ("modern_surface".equals(sourceKind) && !"plausible".equals(evidence) && !HYPOTHESIS.equals(evidence)) {
 			say.accept("terrain-ground-evidence",
 					"with source_kind modern_surface the evidence is plausible or hypothesis, not " + evidence);
 		}
@@ -240,7 +259,7 @@ public final class ModelRules {
 		JsonNode mix = a.get("material_mix");
 		if (mix != null && mix.isArray()) {
 			for (int i = 0; i < mix.size(); i++) {
-				record("material_mix[" + i + "]", mix.get(i), say);
+				mixItem("material_mix[" + i + "]", mix.get(i), say);
 			}
 		}
 	}
@@ -248,6 +267,21 @@ public final class ModelRules {
 	private static void record(String where, JsonNode entry, BiConsumer<String, String> say) {
 		if (entry != null && entry.path(MATERIAL).isString()) {
 			named(where, entry.get("assessment"), say);
+		}
+	}
+
+	private static void mixItem(String where, JsonNode item, BiConsumer<String, String> say) {
+		if (item == null || !item.path(MATERIAL).isString()) {
+			return;
+		}
+		JsonNode facet = item.get("assessment");
+		JsonNode evidence = (facet != null) ? facet.get(EVIDENCE) : null;
+		if (evidence != null && !MATERIAL_EVIDENCE.contains(evidence.asString(""))) {
+			say.accept("material-evidence",
+					where + ": the material's evidence is " + evidence.asString("") + ", not documented or plausible");
+		}
+		if (facet == null || empty(facet.get(BASIS))) {
+			say.accept("material-evidence", where + ": the material's basis is missing or empty");
 		}
 	}
 
@@ -300,31 +334,25 @@ public final class ModelRules {
 		if (!roles.isArray()) {
 			return;
 		}
-		for (JsonNode geometry : object.path("geometry")) {
-			String type = geometry.path("type").asString("");
-			int solids;
-			if ("Solid".equals(type)) {
-				solids = 1;
-			}
-			else if ("MultiSolid".equals(type) || "CompositeSolid".equals(type)) {
-				solids = geometry.path("boundaries").size();
-			}
-			else {
-				continue;
-			}
-			if (roles.size() != solids) {
-				say.accept("solid-roles", "solid_roles has " + roles.size() + " entries, the " + type + " has " + solids
-						+ ((solids == 1) ? " solid" : " solids"));
-			}
+		JsonNode geometry = object.path("geometry").path(0);
+		if (geometry.isMissingNode()) {
+			return;
+		}
+		String type = geometry.path("type").asString("");
+		int solids = "MultiSolid".equals(type) ? geometry.path("boundaries").size() : 1;
+		if (roles.size() != solids) {
+			say.accept("solid-roles", "solid_roles has " + roles.size() + " entries, the first geometry (" + type
+					+ ") has " + solids + ((solids == 1) ? " solid" : " solids"));
 		}
 	}
 
-	private static void sourcesResolve(Attributes a, JsonNode register, BiConsumer<String, String> say) {
+	private static void sourcesResolve(Attributes a, JsonNode register, String registerName,
+			BiConsumer<String, String> say) {
 		List<String> cited = new ArrayList<>();
 		citations(a.node, false, cited);
 		for (String id : cited) {
 			if (register == null || !register.isObject() || !register.has(id)) {
-				say.accept("sources-resolve", id + " is cited but is not in the register +sources");
+				say.accept("sources-resolve", id + " is cited but is not in the register " + registerName);
 			}
 		}
 	}
@@ -412,10 +440,22 @@ public final class ModelRules {
 		if (site == null) {
 			return;
 		}
-		boolean ok = id.equals(site) || id.startsWith(site + "~") && id.length() > site.length() + 1;
-		if (!ok) {
-			say.accept("version-of-id", "the id is neither " + site + " nor " + site + "~<version>");
+		int tilde = id.indexOf('~');
+		String own = (tilde < 0) ? id : id.substring(0, tilde);
+		if (!own.equals(site)) {
+			say.accept("version-of-id", "the site's id " + own + " (the id before its first ~) is not " + site);
 		}
+	}
+
+	/**
+	 * The word an evidence text begins with, or null.
+	 */
+	private static String word(JsonNode value) {
+		if (value == null || !value.isString()) {
+			return null;
+		}
+		java.util.regex.Matcher matcher = EVIDENCE_WORD.matcher(value.asString());
+		return matcher.find() ? matcher.group() : null;
 	}
 
 	private static boolean empty(JsonNode value) {

@@ -31,8 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The combined command on the core's synthetic seed pair (format 0.3.0), with a register
- * (+sources) declared by the tessera Extension it names and the terrain's ground stated,
- * so that it keeps the published format rules.
+ * (+sources, and sources in the GeoJSON file) declared by the tessera Extension it names
+ * and the terrain's ground stated, so that it keeps the published format rules.
  */
 class ValidateCommandTest {
 
