@@ -283,7 +283,7 @@ class ValidateCommandTest {
 		assertThat(valid.code).isZero();
 		assertThat(valid.out).startsWith("seed.city.json: VALID, 0 errors, 0 warnings");
 		Result capped = run(invalid.toString(), "--format", "llm", "--max-lines", "1", "--max-ids", "2");
-		assertThat(capped.out).contains("[lines cut]", "every rule's header is kept");
+		assertThat(capped.out).contains("[lines cut]", "every rule's header and fix line are kept");
 	}
 
 	@Test
@@ -352,6 +352,73 @@ class ValidateCommandTest {
 		assertThat(blocks[0]).startsWith("line 1: " + this.city + ": VALID");
 		assertThat(blocks[1]).startsWith("line 2: " + invalid + ": INVALID").contains("error tessera stamp");
 		assertThat(blocks[2]).startsWith("line 3: : CANNOT RUN: Cannot parse the line");
+	}
+
+	@Test
+	void eachBatchLineTakesItsOwnRulesFile() throws IOException {
+		Path reds = this.directory.resolve("g02-geometry-reds.city.json");
+		Files.writeString(reds, resource("g02-geometry-reds.city.json"));
+		Path rules = Files.writeString(this.directory.resolve("mine.json"),
+				"{\"rules\": [{\"id\": \"within-support\", \"name\": \"mine\", \"fix\": \"my fix\"}]}");
+		Path broken = Files.writeString(this.directory.resolve("broken.json"), "{");
+		String own = MAPPER.createObjectNode().put("city", reds.toString()).put("rules", rules.toString()).toString();
+		String bad = MAPPER.createObjectNode().put("city", reds.toString()).put("rules", broken.toString()).toString();
+		Result result = batch(line(reds, null) + "\n" + own + "\n" + bad + "\n", "--only", "tessera", "--format",
+				"llm");
+		assertThat(result.code).isEqualTo(2);
+		String[] blocks = result.out.strip().split("\n\n");
+		assertThat(blocks).hasSize(3);
+		assertThat(blocks[0]).contains("error tessera within-support (lies within its support): 4\n  fix: Move");
+		assertThat(blocks[1]).contains("error tessera within-support (mine): 4\n  fix: my fix")
+			.contains("error tessera rests-on-support: 3\n  ");
+		assertThat(blocks[2]).startsWith("line 3: " + reds + ": CANNOT RUN: Cannot use " + broken);
+		Result single = run(reds.toString(), "--only", "tessera", "--format", "llm", "--rules", rules.toString());
+		assertThat(single.out).contains("error tessera within-support (mine): 4\n  fix: my fix");
+		assertThat(run(reds.toString(), "--rules", rules.toString()).err).contains("--rules needs --format llm.");
+		assertThat(run(reds.toString(), "--format", "llm", "--no-format", "--rules", rules.toString()).err)
+			.contains("drop --no-format");
+		assertThat(batch("", "--rules", rules.toString(), "--format", "llm").err)
+			.contains("--batch takes its files from the manifest");
+	}
+
+	@Test
+	void waiversComeFromTheOptionOrTheBatchLine() throws IOException {
+		Path reds = this.directory.resolve("g02-geometry-reds.city.json");
+		Files.writeString(reds, resource("g02-geometry-reds.city.json"));
+		Path waivers = Files.writeString(this.directory.resolve("waivers.json"), """
+				{"waive": [{"check": "geometry", "code": "102", "path": "w-flat", "who": "alex", "date": "2026-12-16",
+				            "reason": "a test face"}],
+				 "skip": [{"check": "cjval", "code": "duplicate_vertices", "who": "alex", "date": "2026-12-16",
+				           "reason": "shared corners"}]}""");
+		Result result = run(reds.toString(), "--format", "llm", "--waivers", waivers.toString());
+		assertThat(result.code).isEqualTo(1);
+		assertThat(result.out).startsWith("g02-geometry-reds.city.json: INVALID, 9 errors, 0 warnings, 4 waived")
+			.contains("waived geometry 102 (consecutive points same): 4\n  waived: a test face (alex, 2026-12-16)")
+			.contains("cjval (duplicate_vertices: skipped, shared corners (alex, 2026-12-16))");
+		String own = MAPPER.createObjectNode()
+			.put("city", reds.toString())
+			.put("waivers", waivers.toString())
+			.toString();
+		Result batch = batch(line(reds, null) + "\n" + own + "\n", "--only", "geometry", "--format", "llm");
+		String[] blocks = batch.out.strip().split("\n\n");
+		assertThat(blocks[0]).contains("error geometry 102");
+		assertThat(blocks[1]).contains("waived geometry 102")
+			.doesNotContain("unused_waiver")
+			.as("the skip names cjval, which --only leaves out; a skip that matches nothing is not reported")
+			.doesNotContain("duplicate_vertices");
+		Result shared = batch(line(reds, null) + "\n" + line(reds, null) + "\n", "--only", "geometry", "--format",
+				"llm", "--waivers", waivers.toString());
+		assertThat(shared.out.strip().split("\n\n")).hasSize(2)
+			.allSatisfy((block) -> assertThat(block).contains("waived geometry 102"));
+		Path typo = Files.writeString(this.directory.resolve("typo.json"), "{\"skip\": [{\"check\": \"geometery\", "
+				+ "\"code\": \"102\", \"who\": \"alex\", \"date\": \"2026-12-16\", \"reason\": \"r\"}]}");
+		Result unknown = run(reds.toString(), "--waivers", typo.toString());
+		assertThat(unknown.code).isEqualTo(2);
+		assertThat(unknown.err).contains("unknown validator geometery; known: cjval, geometry");
+		Files.writeString(waivers, "{");
+		Result broken = run(reds.toString(), "--waivers", waivers.toString());
+		assertThat(broken.code).isEqualTo(2);
+		assertThat(broken.err).contains("Cannot use " + waivers);
 	}
 
 	private String line(Path city, Path geo) {

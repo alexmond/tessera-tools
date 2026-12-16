@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * The result of one check. {@link #isValid()} is true only when the check ran and no
- * error was found. Warnings do not count. No Spring.
+ * error was found. Warnings and waived findings do not count. No Spring.
  */
 public final class CheckResult {
 
@@ -68,16 +68,33 @@ public final class CheckResult {
 			return false;
 		}
 		for (Finding finding : this.findings) {
-			if (!finding.isWarning()) {
+			if (!finding.isWarning() && !finding.isWaived()) {
 				return false;
 			}
 		}
 		return true;
 	}
 
+	/**
+	 * Whether a warning was found that the owner did not waive.
+	 * @return true when there is one
+	 */
 	public boolean hasWarnings() {
 		for (Finding finding : this.findings) {
-			if (finding.isWarning()) {
+			if (finding.isWarning() && !finding.isWaived()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether any finding was waived.
+	 * @return true when there is one
+	 */
+	public boolean hasWaived() {
+		for (Finding finding : this.findings) {
+			if (finding.isWaived()) {
 				return true;
 			}
 		}

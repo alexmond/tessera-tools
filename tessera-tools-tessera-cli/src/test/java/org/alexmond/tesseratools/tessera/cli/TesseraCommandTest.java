@@ -182,6 +182,58 @@ class TesseraCommandTest {
 		assertThat(missing.err).contains("Cannot read file").contains(TesseraValidator.FORMAT);
 	}
 
+	@Test
+	void theLlmFormatNamesEachFormatRuleAndSaysHowToFixIt() throws IOException {
+		Path reds = this.directory.resolve("g02-geometry-reds.city.json");
+		Files.writeString(reds, resource("g02-geometry-reds.city.json"));
+		Result bundled = run(reds.toString(), "--format", "llm");
+		assertThat(bundled.code).isEqualTo(1);
+		assertThat(bundled.out).contains("error tessera rests-on-support (rests on its support): 3\n"
+				+ "  fix: Move the object so its lowest point meets the top of the object named in `rests_on`");
+		Path rules = Files.writeString(this.directory.resolve("mine.json"), """
+				{"rules": [{"id": "rests-on-support", "name": "on its support", "fix": null,
+				            "fix_why": "a note here"}]}""");
+		Result mine = run(reds.toString(), "--format=llm", "--rules=" + rules);
+		assertThat(mine.out).contains("error tessera rests-on-support (on its support): 3\n  no fix: a note here")
+			.contains("error tessera within-support: 4\n  ");
+		assertThat(mine.out).doesNotContain("lies within its support");
+		Path release = layerRelease();
+		Result folder = run(reds.toString(), "--format", "llm", "-d", release.toString());
+		assertThat(folder.out).contains("error tessera rests-on-support: 3\n  ").doesNotContain("fix: ");
+		Files.writeString(release.resolve("rules.json"), "{");
+		Result broken = run(reds.toString(), "--format", "llm", "-d", release.toString());
+		assertThat(broken.code).isEqualTo(2);
+		assertThat(broken.err).contains("Cannot use").contains("rules.json");
+		assertThat(run(reds.toString(), "-r", "-d", release.toString()).code).as("--report never reads it")
+			.isEqualTo(1);
+		Result notLlm = run(reds.toString(), "--rules", rules.toString());
+		assertThat(notLlm.code).isEqualTo(2);
+		assertThat(notLlm.err).contains("--rules needs --format llm.");
+	}
+
+	@Test
+	void waiversAcceptFindingsByObjectId() throws IOException {
+		Path reds = this.directory.resolve("g02-geometry-reds.city.json");
+		Files.writeString(reds, resource("g02-geometry-reds.city.json"));
+		Path waivers = Files.writeString(this.directory.resolve("waivers.json"), """
+				{"waive": [
+				  {"check": "tessera", "code": "within-support", "path": "w-*", "who": "alex", "date": "2026-12-16",
+				   "reason": "the podium edge is uncertain"},
+				  {"check": "tessera", "code": "stamp", "who": "alex", "date": "2026-12-16", "reason": "a test file"},
+				  {"check": "tessera", "code": "rests-on-support", "path": "r-*", "who": "alex",
+				   "date": "2026-12-16", "reason": "test supports"},
+				  {"check": "tessera", "code": "twin", "who": "alex", "date": "2026-12-16", "reason": "old"}
+				]}""");
+		Result result = run(reds.toString(), "--format", "llm", "--waivers", waivers.toString());
+		assertThat(result.code).as(result.out).isZero();
+		assertThat(result.out).startsWith("g02-geometry-reds.city.json: VALID, 0 errors, 1 warning, 8 waived")
+			.contains("waived tessera within-support (lies within its support): 4\n"
+					+ "  waived: the podium edge is uncertain (alex, 2026-12-16)\n")
+			.contains("warning waivers unused_waiver: 1\n  no finding matched waive tessera twin: old");
+		JsonNode report = MAPPER.readTree(run(reds.toString(), "-r", "--waivers", waivers.toString()).out);
+		assertThat(report.get("valid").asBoolean()).isTrue();
+	}
+
 	private Path layerRelease() throws IOException {
 		Path release = Files.createDirectories(this.directory.resolve("release"));
 		for (String name : List.of(TesseraValidator.CITYJSON_SCHEMA, TesseraValidator.GEOJSON_SCHEMA,

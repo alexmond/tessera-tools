@@ -41,6 +41,9 @@ public final class CheckReportJson {
 		root.put("file", (file != null) ? file : "");
 		root.put("valid", result.isValid());
 		root.put("has_warnings", result.hasWarnings());
+		if (result.hasWaived()) {
+			root.put("has_waived", true);
+		}
 		ArrayNode validators = root.putArray("validators");
 		for (CheckResult check : result.getResults()) {
 			validators.add(validator(check));
@@ -54,6 +57,9 @@ public final class CheckReportJson {
 		node.put("ran", check.ran());
 		node.put("valid", check.isValid());
 		node.put("has_warnings", check.hasWarnings());
+		if (check.hasWaived()) {
+			node.put("has_waived", true);
+		}
 		ArrayNode skipped = node.putArray("not_checked");
 		for (String code : check.notChecked()) {
 			skipped.add(code);
@@ -71,6 +77,12 @@ public final class CheckReportJson {
 		node.put("path", finding.getPath());
 		node.put("message", finding.getMessage());
 		node.put("warning", finding.isWarning());
+		if (finding.isWaived()) {
+			ObjectNode waived = node.putObject("waived");
+			waived.put("who", finding.getWaiver().who());
+			waived.put("date", finding.getWaiver().date());
+			waived.put("reason", finding.getWaiver().reason());
+		}
 		return node;
 	}
 

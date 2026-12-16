@@ -8,13 +8,15 @@ error geometry 102 (consecutive points same): 4
   w-flat: geometry 0 shell 0 face 3 ring 0 repeats a point
 error geometry 405 (wrong orientation shell): 1
   w-flat: geometry 0 shell 0 points the wrong way
-error tessera rests-on-support: 3
+error tessera rests-on-support (rests on its support): 3
+  fix: Move the object so its lowest point meets the top of the object named in `rests_on`, or correct `rests_on` to name the object it stands on.
   r-bare: rests_on names bare, which is no object with geometry
   r-none: rests_on names nope, which is no object with geometry
   r-over: the lowest point is 0.050000000000000044 m from the highest point of pad, more than 0.05 m either way
 error tessera stamp (the format stamp): 1
   CityJSON has no stamp (neither root '+tessera_format' nor metadata 'tessera_format'), the format stamps {"name":"tessera","version":"0.3.0"}
-error tessera within-support: 4
+error tessera within-support (lies within its support): 4
+  fix: Move or reshape the object so its plan lies inside the plan of the object named in `within` and its base is not above that object's top, or correct `within`.
   0.0 of the plan lies inside the plan of podium, less than 0.999: 2 objects: w-flat, w-out
   w-half: 0.5 of the plan lies inside the plan of podium, less than 0.999
   w-high: the base is 0.100 m above the top of podium, more than 0.05 m
