@@ -87,8 +87,7 @@ public final class FormatRules {
 				where = String.valueOf(path.getElement(1));
 			}
 			else if ("features".equals(first) && n > 1 && path.getElement(1) instanceof Integer index) {
-				JsonNode id = doc.path("features").path(index).path("properties").get("id");
-				where = (id != null && !id.isNull()) ? text(id) : "feature " + index;
+				where = featureName(doc.path("features").path(index), index);
 			}
 			else {
 				where = (n > 0) ? join(path) : ROOT;
@@ -453,6 +452,18 @@ public final class FormatRules {
 			parts.add(String.valueOf(path.getElement(i)));
 		}
 		return String.join("/", parts);
+	}
+
+	/**
+	 * The name of a GeoJSON feature in a finding: its properties' {@code id}, or
+	 * {@code feature N} (its index in {@code features}) when it has none.
+	 * @param feature the feature
+	 * @param index its index in {@code features}
+	 * @return the name
+	 */
+	static String featureName(JsonNode feature, int index) {
+		JsonNode id = feature.path("properties").get("id");
+		return (id != null && !id.isNull()) ? text(id) : "feature " + index;
 	}
 
 	private static String text(JsonNode node) {

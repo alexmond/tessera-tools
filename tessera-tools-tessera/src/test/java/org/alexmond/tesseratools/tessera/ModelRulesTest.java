@@ -208,6 +208,19 @@ class ModelRulesTest {
 	}
 
 	@Test
+	void aGeoJsonFeatureWithoutAnIdIsNamedByItsIndex() {
+		ObjectNode geo = Jsons.mapper().createObjectNode();
+		geo.put("type", "FeatureCollection");
+		geo.putObject("sources").putObject("S1").put("cite", "A book.");
+		ArrayNode features = geo.putArray("features");
+		features.addObject().putObject("properties").put("id", "f0").put("kind", "building");
+		ObjectNode properties = features.addObject().putObject("properties");
+		properties.put("kind", "building").putObject("dating").putArray("sources").add("S9");
+		assertThat(RULES.check(geo)).extracting(RuleFinding::rule, RuleFinding::id)
+			.containsExactly(org.assertj.core.groups.Tuple.tuple("sources-resolve", "feature 1"));
+	}
+
+	@Test
 	void aWrongTypeIsSkippedNotThrown() {
 		ObjectNode city = city();
 		at(city, "temple-1").put("dating", "not a window").put("base_height_m", "1.5").put("buried_by_design", "x");

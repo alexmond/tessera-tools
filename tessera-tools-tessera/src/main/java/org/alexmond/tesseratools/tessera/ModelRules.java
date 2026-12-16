@@ -96,9 +96,10 @@ public final class ModelRules {
 		Map<String, JsonNode> shapes = new LinkedHashMap<>();
 		Map<String, Attributes> objects = new LinkedHashMap<>();
 		if (geojson) {
-			for (JsonNode feature : doc.path("features")) {
-				JsonNode properties = feature.path("properties");
-				objects.put(properties.path("id").asString(""), new Attributes(properties));
+			JsonNode features = doc.path("features");
+			for (int i = 0; i < features.size(); i++) {
+				JsonNode feature = features.get(i);
+				objects.put(FormatRules.featureName(feature, i), new Attributes(feature.path("properties")));
 			}
 		}
 		else {
