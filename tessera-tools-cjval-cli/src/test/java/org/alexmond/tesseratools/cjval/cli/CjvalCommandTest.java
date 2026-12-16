@@ -111,6 +111,19 @@ class CjvalCommandTest {
 	}
 
 	@Test
+	void theLlmFormatNamesTheGeometryCodeInWords() throws Exception {
+		Path file = directory.resolve("open.json");
+		Files.writeString(file, OPEN_CUBE);
+		Result result = run(file.toString(), "--format", "llm");
+		assertThat(result.code).isEqualTo(1);
+		assertThat(result.out).startsWith("open.json: INVALID, ")
+			.contains("error geometry 302 (shell not closed): ")
+			.contains("  b: ");
+		assertThat(run(file.toString(), "--format", "llm", "--report").err).contains("drop --report");
+		assertThat(run(file.toString(), "--max-lines", "5").code).isEqualTo(2);
+	}
+
+	@Test
 	void scaleZeroIsValidForCjvalAndInvalidForGeometry() throws Exception {
 		Path file = directory.resolve("scale.json");
 		Files.writeString(file, SCALE_ZERO);

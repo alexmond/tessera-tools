@@ -53,6 +53,22 @@ class GeoJsonCommandTest {
 	}
 
 	@Test
+	void theLlmFormatGivesTheVerdictAndTheFinding() throws Exception {
+		Path file = directory.resolve("bad.geojson");
+		Files.writeString(file, "{\"type\":\"Point\",\"coordinates\":[0,91]}");
+		Result result = run(file.toString(), "--format", "llm");
+		assertThat(result.code).isEqualTo(1);
+		assertThat(result.out).startsWith("bad.geojson: INVALID, 1 error, 0 warnings")
+			.contains("error geojson position: 1");
+		Path ring = directory.resolve("ring.geojson");
+		Files.writeString(ring, "{\"type\":\"Polygon\",\"coordinates\":[[[0,0],[0,1],[1,1],[1,0],[0,0]]]}");
+		Result warned = run(ring.toString(), "--format=llm");
+		assertThat(warned.code).isZero();
+		assertThat(warned.out).startsWith("ring.geojson: VALID, 0 errors, 1 warning").contains("warning geojson ");
+		assertThat(run(file.toString(), "--format", "llm", "-r").code).isEqualTo(2);
+	}
+
+	@Test
 	void reportIncludesAnIssue() throws Exception {
 		Path file = directory.resolve("bad.geojson");
 		Files.writeString(file, "{\"type\":\"Point\",\"coordinates\":[0,91]}");

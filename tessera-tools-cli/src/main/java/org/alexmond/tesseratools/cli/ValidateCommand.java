@@ -20,7 +20,9 @@ import java.util.Set;
 import org.alexmond.tesseratools.cjval.CjChecks;
 import org.alexmond.tesseratools.common.Check;
 import org.alexmond.tesseratools.common.CheckReportJson;
+import org.alexmond.tesseratools.common.CheckReportLlm;
 import org.alexmond.tesseratools.common.CheckReportText;
+import org.alexmond.tesseratools.common.LlmOptions;
 import org.alexmond.tesseratools.common.CheckSequence;
 import org.alexmond.tesseratools.common.SequenceResult;
 import org.alexmond.tesseratools.geojson.GeoJsonChecks;
@@ -118,24 +120,39 @@ public final class ValidateCommand {
 		boolean invalid = false;
 		boolean failed = false;
 		int number = 0;
+		int blocks = 0;
 		try (BufferedReader reader = new BufferedReader(new InputStreamReader(this.in, StandardCharsets.UTF_8))) {
 			String line = reader.readLine();
 			while (line != null) {
 				number++;
 				if (!line.isBlank()) {
 					ObjectNode report;
+					List<String> llm;
 					try {
 						Model model = Model.of(MAPPER.readTree(line));
 						SequenceResult result = validate(model, options, validators);
 						report = CheckReportJson.node(model.name, result);
+						llm = options.llm.llm() ? llm(model.name, result, options) : null;
 						invalid |= !result.isValid();
 					}
 					catch (IOException | RuntimeException ex) {
 						report = cannotRun(line, ex);
+						llm = List.of(cityOf(line) + ": CANNOT RUN: "
+								+ cannotRunMessage(ex).replaceAll("\\s*[\\r\\n]+\\s*", " / "));
 						failed = true;
 					}
 					report.put("line", number);
-					out.println(MAPPER.writeValueAsString(report));
+					if (options.llm.llm()) {
+						if (blocks > 0) {
+							out.println();
+						}
+						blocks++;
+						out.println("line " + number + ": " + llm.get(0));
+						llm.subList(1, llm.size()).forEach(out::println);
+					}
+					else {
+						out.println(MAPPER.writeValueAsString(report));
+					}
 				}
 				line = reader.readLine();
 			}
@@ -153,14 +170,7 @@ public final class ValidateCommand {
 	private static ObjectNode cannotRun(String line, Exception ex) {
 		ObjectNode report = MAPPER.createObjectNode();
 		report.put("type", "check_report");
-		String file = "";
-		try {
-			file = MAPPER.readTree(line).path("city").asString("");
-		}
-		catch (JacksonException ignored) {
-			// the line is not JSON: the message says so
-		}
-		report.put("file", file);
+		report.put("file", cityOf(line));
 		report.put("valid", false);
 		report.put("has_warnings", false);
 		ObjectNode run = report.putArray("validators").addObject();
@@ -172,19 +182,34 @@ public final class ValidateCommand {
 		ObjectNode finding = run.putArray("findings").addObject();
 		finding.put("code", "cannot_run");
 		finding.put("path", "");
-		String message;
-		if (ex instanceof JacksonException json) {
-			message = "Cannot parse the line: " + json.getOriginalMessage();
-		}
-		else if (ex instanceof IOException || ex instanceof IllegalArgumentException) {
-			message = ex.getMessage();
-		}
-		else {
-			message = "Cannot check this line: " + ex;
-		}
-		finding.put("message", message);
+		finding.put("message", cannotRunMessage(ex));
 		finding.put("warning", false);
 		return report;
+	}
+
+	private static String cityOf(String line) {
+		try {
+			return MAPPER.readTree(line).path("city").asString("");
+		}
+		catch (JacksonException ignored) {
+			// the line is not JSON: the message says so
+			return "";
+		}
+	}
+
+	private static String cannotRunMessage(Exception ex) {
+		if (ex instanceof JacksonException json) {
+			return "Cannot parse the line: " + json.getOriginalMessage();
+		}
+		if (ex instanceof IOException || ex instanceof IllegalArgumentException) {
+			return ex.getMessage();
+		}
+		return "Cannot check this line: " + ex;
+	}
+
+	private static List<String> llm(String file, SequenceResult result, Options options) {
+		CheckReportLlm.Labels labels = GeometryChecks.labels().or(TesseraChecks.labels());
+		return CheckReportLlm.lines(file, result, labels, options.llm.limits());
 	}
 
 	private static SequenceResult validate(Model model, Options options, Map<Path, TesseraValidator> validators)
@@ -321,6 +346,10 @@ public final class ValidateCommand {
 			out.println(CheckReportJson.text(name(options.model.city), result));
 			return;
 		}
+		if (options.llm.llm()) {
+			llm(name(options.model.city), result, options).forEach(out::println);
+			return;
+		}
 		out.println(CheckReportText.status(result));
 		if (!options.summary) {
 			for (String line : CheckReportText.lines(result)) {
@@ -361,6 +390,7 @@ public final class ValidateCommand {
 				Usage: tessera-tools CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
 				                     [--only NAMES] [--no-cjval] [--no-geometry] [--no-format]
 				                     [-e|--extensionfiles EXT]... [--profile NAMES] [-r|--report] [-s|--summary]
+				                     [--format text|llm] [--max-ids N] [--max-lines N]
 				       tessera-tools --batch [options] < manifest.jsonl
 				       tessera-tools --version
 
@@ -396,6 +426,13 @@ public final class ValidateCommand {
 				                 a line's "only" replaces --only.
 				  --report       print the JSON report
 				  --summary      print one status line
+				  --format llm   print plain lines a model reads as they are: a verdict, counts
+				                 per rule, then each rule's findings, repeated ones grouped;
+				                 the same findings as --report; with --batch, one block per
+				                 line in place of the JSON lines (text, the default, keeps them)
+				  --max-ids N    with --format llm: object ids shown per grouped line (10)
+				  --max-lines N  with --format llm: lines per file (200); finding lines past
+				                 it are cut, every rule's header line is kept
 				  --version      print the tools version and the format it pins
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run. In batch mode:
@@ -468,6 +505,8 @@ public final class ValidateCommand {
 
 		private boolean batch;
 
+		private final LlmOptions llm = new LlmOptions();
+
 		private boolean noCjval;
 
 		private boolean noGeometry;
@@ -487,6 +526,11 @@ public final class ValidateCommand {
 		private static Options parse(String[] args) {
 			Options options = new Options();
 			for (int i = 0; i < args.length && options.error == null; i++) {
+				int taken = options.llm.take(args, i);
+				if (taken >= 0) {
+					i = taken;
+					continue;
+				}
 				String arg = args[i];
 				switch (arg) {
 					case "--help", "-h" -> {
@@ -540,7 +584,10 @@ public final class ValidateCommand {
 				this.error = "--batch takes its files from the manifest on stdin, not from the command line.";
 			}
 			else if (this.batch && (this.report || this.summary)) {
-				this.error = "--batch always prints one JSON report per line; drop --report and --summary.";
+				this.error = "--batch prints one JSON report per line, or --format llm; drop --report and --summary.";
+			}
+			else {
+				this.error = this.llm.error(this.report, this.summary);
 			}
 		}
 

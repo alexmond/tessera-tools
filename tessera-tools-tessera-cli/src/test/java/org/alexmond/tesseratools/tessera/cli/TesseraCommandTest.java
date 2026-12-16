@@ -70,6 +70,18 @@ class TesseraCommandTest {
 	}
 
 	@Test
+	void theLlmFormatGivesTheVerdictAndTheStampInWords() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) doc.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		Files.writeString(this.city, doc.toString());
+		Result result = run(this.city.toString(), "--format", "llm");
+		assertThat(result.code).isEqualTo(1);
+		assertThat(result.out).startsWith("seed.city.json: INVALID, 1 error, 0 warnings")
+			.contains("error tessera stamp (the format stamp): 1");
+		assertThat(run(this.city.toString(), "--format", "llm", "-s").err).contains("drop --report and --summary");
+	}
+
+	@Test
 	void aDanglingTwinIsInvalidAndNamesTheTwin() throws IOException {
 		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.geo.toFile());
 		for (JsonNode feature : doc.path("features")) {

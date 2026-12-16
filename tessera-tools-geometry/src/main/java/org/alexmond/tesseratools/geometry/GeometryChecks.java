@@ -1,13 +1,17 @@
 package org.alexmond.tesseratools.geometry;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import org.alexmond.tesseratools.common.Check;
+import org.alexmond.tesseratools.common.CheckReportLlm;
 import org.alexmond.tesseratools.common.CheckResult;
 import org.alexmond.tesseratools.common.Finding;
 
@@ -40,6 +44,19 @@ public final class GeometryChecks {
 	 * Checks surfaces and solids with the default tolerances.
 	 * @return the check
 	 */
+	/**
+	 * Plain names for the geometry codes, from the val3dity catalogue names: {@code 405}
+	 * is {@code wrong orientation shell}.
+	 * @return the labels for the {@code geometry} validator
+	 */
+	public static CheckReportLlm.Labels labels() {
+		Map<String, String> names = new LinkedHashMap<>();
+		for (GeometryCode code : GeometryCode.values()) {
+			names.put(Integer.toString(code.getNumber()), code.name().toLowerCase(Locale.ROOT).replace('_', ' '));
+		}
+		return CheckReportLlm.Labels.of("geometry", names);
+	}
+
 	public static Check file() {
 		return new GeometryFile();
 	}

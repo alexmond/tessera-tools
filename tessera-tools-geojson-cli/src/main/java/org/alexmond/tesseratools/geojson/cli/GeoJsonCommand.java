@@ -6,7 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.alexmond.tesseratools.common.CheckReportJson;
+import org.alexmond.tesseratools.common.CheckReportLlm;
 import org.alexmond.tesseratools.common.CheckReportText;
+import org.alexmond.tesseratools.common.LlmOptions;
 import org.alexmond.tesseratools.common.CheckSequence;
 import org.alexmond.tesseratools.common.SequenceResult;
 import org.alexmond.tesseratools.geojson.GeoJsonChecks;
@@ -66,6 +68,12 @@ public final class GeoJsonCommand {
 			out.println(CheckReportJson.text(options.file.getFileName().toString(), result));
 			return;
 		}
+		if (options.llm.llm()) {
+			CheckReportLlm
+				.lines(options.file.getFileName().toString(), result, CheckReportLlm.Labels.NONE, options.llm.limits())
+				.forEach(out::println);
+			return;
+		}
 		out.println(CheckReportText.status(result));
 		if (!options.summary) {
 			for (String line : CheckReportText.lines(result)) {
@@ -76,10 +84,16 @@ public final class GeoJsonCommand {
 
 	static String usage() {
 		return """
-				Usage: geojson FILE [-r|--report] [-s|--summary]
+				Usage: geojson FILE [-r|--report] [-s|--summary] [--format text|llm] [--max-ids N] [--max-lines N]
 
-				  --report    print the JSON report
-				  --summary   print one status line
+				  --report       print the JSON report
+				  --summary      print one status line
+				  --format llm   print plain lines a model reads as they are: a verdict, counts
+				                 per rule, then each rule's findings, repeated ones grouped;
+				                 the same findings as --report
+				  --max-ids N    with --format llm: object ids shown per grouped line (10)
+				  --max-lines N  with --format llm: lines per file (200); finding lines past
+				                 it are cut, every rule's header line is kept
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
 				Warnings do not make the file invalid.
@@ -94,13 +108,21 @@ public final class GeoJsonCommand {
 
 		private boolean summary;
 
+		private final LlmOptions llm = new LlmOptions();
+
 		private Path file;
 
 		private String error;
 
 		private static Options parse(String[] args) {
 			Options options = new Options();
-			for (String arg : args) {
+			for (int i = 0; i < args.length; i++) {
+				int taken = options.llm.take(args, i);
+				if (taken >= 0) {
+					i = taken;
+					continue;
+				}
+				String arg = args[i];
 				if ("--help".equals(arg) || "-h".equals(arg)) {
 					options.help = true;
 				}
@@ -119,6 +141,9 @@ public final class GeoJsonCommand {
 				else {
 					options.file = Path.of(arg);
 				}
+			}
+			if (options.error == null) {
+				options.error = options.llm.error(options.report, options.summary);
 			}
 			return options;
 		}
