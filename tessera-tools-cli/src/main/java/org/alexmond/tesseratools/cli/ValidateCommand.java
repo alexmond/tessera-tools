@@ -120,6 +120,7 @@ public final class ValidateCommand {
 		boolean invalid = false;
 		boolean failed = false;
 		int number = 0;
+		int blocks = 0;
 		try (BufferedReader reader = new BufferedReader(new InputStreamReader(this.in, StandardCharsets.UTF_8))) {
 			String line = reader.readLine();
 			while (line != null) {
@@ -141,9 +142,10 @@ public final class ValidateCommand {
 					}
 					report.put("line", number);
 					if (options.llm.llm()) {
-						if (number > 1) {
+						if (blocks > 0) {
 							out.println();
 						}
+						blocks++;
 						out.println("line " + number + ": " + llm.get(0));
 						llm.subList(1, llm.size()).forEach(out::println);
 					}
@@ -425,7 +427,8 @@ public final class ValidateCommand {
 				  --summary      print one status line
 				  --format llm   print plain lines a model reads as they are: a verdict, counts
 				                 per rule, then each rule's findings, repeated ones grouped;
-				                 the same findings as --report (also with --batch)
+				                 the same findings as --report; with --batch, one block per
+				                 line in place of the JSON lines (text, the default, keeps them)
 				  --max-ids N    with --format llm: object ids shown per grouped line (10)
 				  --max-lines N  with --format llm: lines per file (200); finding lines past
 				                 it are cut, every rule's header line is kept

@@ -69,6 +69,44 @@ class CheckReportLlmTest {
 	}
 
 	@Test
+	void longMessagesThatDifferPastTheCutAreNotMerged() {
+		String start = "x".repeat(CheckReportLlm.MESSAGE_CHARS + 10);
+		List<String> lines = CheckReportLlm.lines("c.json", result(CheckResult.of("x",
+				List.of(Finding.error("c", "a", start + " one"), Finding.error("c", "b", start + " two")), List.of())),
+				CheckReportLlm.Labels.NONE, CheckReportLlm.Limits.DEFAULT);
+		assertThat(lines).filteredOn((line) -> line.startsWith("  ")).hasSize(2);
+	}
+
+	@Test
+	void anObjectWithTheSameMessageTwiceIsCountedAsFindings() {
+		List<String> lines = CheckReportLlm.lines("c.json",
+				result(CheckResult.of("x",
+						List.of(Finding.error("c", "a", "m"), Finding.error("c", "a", "m"),
+								Finding.error("c", "b", "m")),
+						List.of())),
+				CheckReportLlm.Labels.NONE, CheckReportLlm.Limits.DEFAULT);
+		assertThat(lines).contains("error x c: 3", "  m: 2 objects (3 findings): a, b");
+	}
+
+	@Test
+	void theOptionsTakeASpaceOrAnEqualsSign() {
+		LlmOptions options = new LlmOptions();
+		String[] args = { "--format=llm", "--max-ids", "4", "--max-lines=9", "file" };
+		assertThat(options.take(args, 0)).isZero();
+		assertThat(options.take(args, 1)).isEqualTo(2);
+		assertThat(options.take(args, 3)).isEqualTo(3);
+		assertThat(options.take(args, 4)).isEqualTo(-1);
+		assertThat(options.llm()).isTrue();
+		assertThat(options.limits()).isEqualTo(new CheckReportLlm.Limits(4, 9));
+		assertThat(options.error(false, false)).isNull();
+		assertThat(options.error(true, false)).contains("drop --report");
+		LlmOptions text = new LlmOptions();
+		text.take(new String[] { "--format=text" }, 0);
+		assertThat(text.llm()).isFalse();
+		assertThat(text.error(true, true)).isNull();
+	}
+
+	@Test
 	void aCutKeepsEveryHeaderAndSaysSo() {
 		List<Finding> findings = new ArrayList<>();
 		for (int i = 0; i < 20; i++) {

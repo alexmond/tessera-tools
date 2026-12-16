@@ -92,6 +92,7 @@ Warnings do not change the status.
 `--format llm` prints the findings as plain lines that a model (or a person) reads as they are: no JSON, no nesting, no code that needs a lookup.
 It works with the cjval, tessera and combined executables, and with `--batch`.
 It prints the same findings as `--report`; it only lays them out differently, and the exit status does not change.
+Options take a space or an equals sign: `--format llm` or `--format=llm`.
 
 * A verdict line, then the count per validator and code, then what was not run or not checked.
 * One section per validator and code: errors first, then warnings. A geometry code carries its val3dity name, for example `405 (wrong orientation shell)`.
@@ -100,20 +101,35 @@ It prints the same findings as `--report`; it only lays them out differently, an
 * Order: validators as they ran; codes by number, then by name; findings by object id. Two runs on the same files print the same lines.
 * A number with a long float tail is shown to three decimals, unless that would make it equal to another number in the same message (for example a limit): then the whole value is kept.
 
+The core's synthetic test file `g02-geometry-reds.city.json` prints, in full:
+
 [source,text]
 ----
 g02-geometry-reds.city.json: INVALID, 13 errors, 4 warnings
 counts: geometry 102 4, geometry 405 1, tessera rests-on-support 3, tessera stamp 1, tessera within-support 4, cjval duplicate_vertices (warning) 4
+not checked: geometry (205, 404, 501, 503, 601); tessera (profile tessera-quality: no-float, no-buried-top, water-below-rim, road-above-ground, road-ceiling, ground-depth-limit, excavated-coverage, cavea-record-evidence)
+error geometry 102 (consecutive points same): 4
+  w-flat: geometry 0 shell 0 face 0 ring 0 repeats a point
+  w-flat: geometry 0 shell 0 face 1 ring 0 repeats a point
+  w-flat: geometry 0 shell 0 face 2 ring 0 repeats a point
+  w-flat: geometry 0 shell 0 face 3 ring 0 repeats a point
 error geometry 405 (wrong orientation shell): 1
   w-flat: geometry 0 shell 0 points the wrong way
 error tessera rests-on-support: 3
   r-bare: rests_on names bare, which is no object with geometry
   r-none: rests_on names nope, which is no object with geometry
   r-over: the lowest point is 0.050000000000000044 m from the highest point of pad, more than 0.05 m either way
+error tessera stamp (the format stamp): 1
+  CityJSON has no stamp (neither root '+tessera_format' nor metadata 'tessera_format'), the format stamps {"name":"tessera","version":"0.3.0"}
 error tessera within-support: 4
   0.0 of the plan lies inside the plan of podium, less than 0.999: 2 objects: w-flat, w-out
   w-half: 0.5 of the plan lies inside the plan of podium, less than 0.999
   w-high: the base is 0.100 m above the top of podium, more than 0.05 m
+warning cjval duplicate_vertices: 4
+  Vertex (23000, 1000, 500) duplicated
+  Vertex (23000, 2000, 500) duplicated
+  Vertex (23000, 1000, 1500) duplicated
+  Vertex (23000, 2000, 1500) duplicated
 ----
 
 With `--batch --format llm`, each manifest line is one block, starting `line N: FILE:`, with a blank line between blocks; a line that cannot run is `line N: FILE: CANNOT RUN: why`.

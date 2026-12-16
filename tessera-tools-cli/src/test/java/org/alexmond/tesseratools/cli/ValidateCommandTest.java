@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -277,24 +278,52 @@ class ValidateCommandTest {
 		assertThat(lines.get(0)).startsWith("bad.city.json: INVALID, ");
 		assertThat(lines.get(1)).startsWith("counts: ");
 		assertThat(lines).contains("error tessera stamp (the format stamp): 1");
-		JsonNode report = MAPPER.readTree(run(invalid.toString(), "-r").out);
-		int findings = 0;
-		for (JsonNode validator : report.get("validators")) {
-			for (JsonNode finding : validator.get("findings")) {
-				findings++;
-				String header = (finding.get("warning").asBoolean() ? "warning " : "error ")
-						+ validator.get("name").asString() + " " + finding.get("code").asString();
-				assertThat(lines).anyMatch((line) -> line.startsWith(header));
-				assertThat(llm.out).contains(finding.get("path").asString());
-			}
-		}
-		assertThat(findings).isPositive();
-		assertThat(lines.get(0)).contains(findings + " error");
+		assertThat(counts(lines)).isEqualTo(counts(MAPPER.readTree(run(invalid.toString(), "-r").out)));
 		Result valid = run(this.city.toString(), "-g", this.geo.toString(), "--format", "llm");
 		assertThat(valid.code).isZero();
 		assertThat(valid.out).startsWith("seed.city.json: VALID, 0 errors, 0 warnings");
 		Result capped = run(invalid.toString(), "--format", "llm", "--max-lines", "1", "--max-ids", "2");
 		assertThat(capped.out).contains("[lines cut]", "every rule's header is kept");
+	}
+
+	@Test
+	void theLlmFormatOfTheCoresGeometryRedsIsExactly() throws IOException {
+		Path file = this.directory.resolve("g02-geometry-reds.city.json");
+		Files.writeString(file, resource("g02-geometry-reds.city.json"));
+		Result llm = run(file.toString(), "--format=llm");
+		assertThat(llm.code).isEqualTo(1);
+		assertThat(llm.out).isEqualTo(resource("g02-geometry-reds.llm.txt"));
+		assertThat(counts(List.of(llm.out.split("\n"))))
+			.isEqualTo(counts(MAPPER.readTree(run(file.toString(), "-r").out)));
+	}
+
+	/**
+	 * The count per section from the llm counts line: {@code error geometry 405 -> 1}.
+	 */
+	private static Map<String, Integer> counts(List<String> lines) {
+		Map<String, Integer> counts = new TreeMap<>();
+		for (String entry : lines.get(1).substring("counts: ".length()).split(", ")) {
+			boolean warning = entry.contains(" (warning) ");
+			String plain = entry.replace(" (warning)", "");
+			int space = plain.lastIndexOf(' ');
+			counts.put((warning ? "warning " : "error ") + plain.substring(0, space),
+					Integer.parseInt(plain.substring(space + 1)));
+		}
+		return counts;
+	}
+
+	/**
+	 * The same count from the JSON report.
+	 */
+	private static Map<String, Integer> counts(JsonNode report) {
+		Map<String, Integer> counts = new TreeMap<>();
+		for (JsonNode validator : report.get("validators")) {
+			for (JsonNode finding : validator.get("findings")) {
+				counts.merge((finding.get("warning").asBoolean() ? "warning " : "error ")
+						+ validator.get("name").asString() + " " + finding.get("code").asString(), 1, Integer::sum);
+			}
+		}
+		return counts;
 	}
 
 	@Test

@@ -37,7 +37,7 @@ public final class TesseraChecks {
 	private static final Map<String, String> NAMES = Map.of("schema-cityjson",
 			"the CityJSON file against the format's JSON Schema", "schema-geojson",
 			"the GeoJSON file against the format's JSON Schema", "copy",
-			"a publication copy says what its main file says", "twin", "each GeoJSON feature has its CityJSON twin",
+			"a publication copy says what its main file says", "twin", "a plan twin agrees with the feature it names",
 			"tree", "the parent and type rule", "stamp", "the format stamp", "cjval",
 			"cjval on the + copy with the format's extensions", "json_syntax", "the file is JSON");
 

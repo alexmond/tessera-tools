@@ -311,10 +311,10 @@ public final class CheckReportLlm {
 			byPath.sort(Comparator.comparing(Finding::getPath));
 			Map<String, List<String>> groups = new LinkedHashMap<>();
 			for (Finding finding : byPath) {
-				groups.computeIfAbsent(display(finding.getMessage()), (k) -> new ArrayList<>()).add(finding.getPath());
+				groups.computeIfAbsent(finding.getMessage(), (k) -> new ArrayList<>()).add(finding.getPath());
 			}
 			for (Map.Entry<String, List<String>> group : groups.entrySet()) {
-				this.items.add("  " + item(group.getKey(), group.getValue(), limits));
+				this.items.add("  " + item(display(group.getKey()), group.getValue(), limits));
 			}
 			this.header = (warning ? "warning " : "error ") + check + " " + code
 					+ ((label != null) ? " (" + label + ")" : "") + ": " + this.count;
@@ -340,7 +340,8 @@ public final class CheckReportLlm {
 			String more = (named.size() > shown) ? ", ... +" + (named.size() - shown) + " more" : "";
 			int unnamed = paths.size() - countNamed(paths);
 			String files = (unnamed > 0) ? " and " + unnamed + " for the whole file" : "";
-			return message + ": " + named.size() + " objects" + files + ": "
+			String times = (paths.size() > named.size() + unnamed) ? " (" + paths.size() + " findings)" : "";
+			return message + ": " + named.size() + " objects" + files + times + ": "
 					+ String.join(", ", named.subList(0, shown)) + more;
 		}
 

@@ -2,20 +2,11 @@ package org.alexmond.tesseratools.common;
 
 /**
  * The command-line options of {@link CheckReportLlm}: {@code --format text|llm},
- * {@code --max-ids N} and {@code --max-lines N}. A command hands each argument to
- * {@link #take(String[], int)} before its own options. No Spring.
+ * {@code --max-ids N} and {@code --max-lines N}, each also as {@code --name=value}. A
+ * command hands each argument to {@link #take(String[], int)} before its own options. No
+ * Spring.
  */
 public final class LlmOptions {
-
-	/** The usage lines for the three options, indented as the commands print them. */
-	public static final String USAGE = """
-			  --format llm   print plain lines a model reads as they are: a verdict, counts
-			                 per rule, then each rule's findings, repeated ones grouped;
-			                 the same findings as --report
-			  --max-ids N    with --format llm: object ids shown per grouped line (10)
-			  --max-lines N  with --format llm: lines per file (200); finding lines past
-			                 it are cut, every rule's header line is kept
-			""";
 
 	private boolean llm;
 
@@ -36,14 +27,24 @@ public final class LlmOptions {
 	 */
 	public int take(String[] args, int index) {
 		String arg = args[index];
-		if (!"--format".equals(arg) && !"--max-ids".equals(arg) && !"--max-lines".equals(arg)) {
+		int equals = arg.indexOf('=');
+		String name = (equals > 0) ? arg.substring(0, equals) : arg;
+		if (!"--format".equals(name) && !"--max-ids".equals(name) && !"--max-lines".equals(name)) {
 			return -1;
+		}
+		if (equals > 0) {
+			read(name, arg.substring(equals + 1));
+			return index;
 		}
 		if (index + 1 >= args.length) {
 			this.error = arg + " needs a value";
 			return index;
 		}
-		String value = args[index + 1];
+		read(arg, args[index + 1]);
+		return index + 1;
+	}
+
+	private void read(String arg, String value) {
 		switch (arg) {
 			case "--format" -> {
 				if ("llm".equals(value) || "text".equals(value)) {
@@ -60,7 +61,6 @@ public final class LlmOptions {
 				this.lines = count(arg, value);
 			}
 		}
-		return index + 1;
 	}
 
 	/**
