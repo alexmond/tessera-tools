@@ -2,6 +2,7 @@ package org.alexmond.tesseratools.geometry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -54,6 +55,30 @@ public final class GeometryValidator {
 		CityGeometry.check(city, tolerances, issues);
 		return new GeometryReport(issues);
 	}
+
+	/**
+	 * The closure profile: only Solid, MultiSolid and CompositeSolid shells, and only
+	 * whether each shell has at least four faces (301), is closed (302), 2-manifold (303)
+	 * and one piece (305), with every face wound one way (307), and pointing outward
+	 * (405). Faces are not checked first, so a solid with a ring or planarity fault is
+	 * still judged on closure. Unreadable input (901) and an empty solid or shell (902)
+	 * are kept: neither may pass.
+	 * @param city the CityJSON document
+	 * @return the report
+	 */
+	public static GeometryReport closure(JsonNode city) {
+		List<GeometryIssue> issues = new ArrayList<>();
+		CityGeometry.check(city, GeometryTolerances.defaults(), issues, true);
+		issues.removeIf((issue) -> !CLOSURE.contains(issue.getCode()));
+		return new GeometryReport(issues);
+	}
+
+	/**
+	 * The codes the closure profile reports.
+	 */
+	public static final Set<GeometryCode> CLOSURE = Set.of(GeometryCode.TOO_FEW_POLYGONS, GeometryCode.SHELL_NOT_CLOSED,
+			GeometryCode.NON_MANIFOLD, GeometryCode.MULTIPLE_COMPONENTS, GeometryCode.POLYGON_WRONG_ORIENTATION,
+			GeometryCode.WRONG_ORIENTATION_SHELL, GeometryCode.INVALID_INPUT, GeometryCode.EMPTY_PRIMITIVE);
 
 	private static GeometryReport report(GeometryIssue issue) {
 		List<GeometryIssue> issues = new ArrayList<>();

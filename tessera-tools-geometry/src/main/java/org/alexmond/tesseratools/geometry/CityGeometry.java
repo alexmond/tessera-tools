@@ -19,6 +19,14 @@ final class CityGeometry {
 	}
 
 	static void check(JsonNode city, GeometryTolerances tolerances, List<GeometryIssue> issues) {
+		check(city, tolerances, issues, false);
+	}
+
+	/**
+	 * With {@code closure}, only solids are read, and each shell is checked for closure
+	 * alone: no ring, planarity, self-intersection or interior-shell checks.
+	 */
+	static void check(JsonNode city, GeometryTolerances tolerances, List<GeometryIssue> issues, boolean closure) {
 		if (city == null || !city.isObject() || !"CityJSON".equals(text(city.get("type")))) {
 			issues.add(GeometryIssue.of(GeometryCode.INVALID_INPUT, "", "Not a CityJSON object"));
 			return;
@@ -34,11 +42,11 @@ final class CityGeometry {
 		}
 		double eps = Math3.eps(xyz);
 		cityObjects.properties()
-			.forEach((entry) -> object(entry.getKey(), entry.getValue(), xyz, eps, tolerances, issues));
+			.forEach((entry) -> object(entry.getKey(), entry.getValue(), xyz, eps, tolerances, issues, closure));
 	}
 
 	private static void object(String id, JsonNode object, double[][] xyz, double eps, GeometryTolerances tolerances,
-			List<GeometryIssue> issues) {
+			List<GeometryIssue> issues, boolean closure) {
 		JsonNode geometries = object.get("geometry");
 		if (geometries == null) {
 			return;
@@ -48,18 +56,18 @@ final class CityGeometry {
 			return;
 		}
 		for (int i = 0; i < geometries.size(); i++) {
-			geometry(id, geometries.get(i), xyz, eps, tolerances, issues, i);
+			geometry(id, geometries.get(i), xyz, eps, tolerances, issues, i, closure);
 		}
 	}
 
 	private static void geometry(String id, JsonNode geometry, double[][] xyz, double eps,
-			GeometryTolerances tolerances, List<GeometryIssue> issues, int index) {
+			GeometryTolerances tolerances, List<GeometryIssue> issues, int index, boolean closure) {
 		if (geometry == null || !geometry.isObject()) {
 			issues.add(GeometryIssue.of(GeometryCode.INVALID_INPUT, id, "geometry is not an object"));
 			return;
 		}
 		String type = text(geometry.get("type"));
-		if (SKIPPED.contains(type)) {
+		if (SKIPPED.contains(type) || (closure && type.endsWith("Surface"))) {
 			return;
 		}
 		JsonNode boundaries = geometry.get("boundaries");
@@ -72,9 +80,9 @@ final class CityGeometry {
 			case "MultiSurface" -> surface(id, boundaries, xyz, eps, tolerances, issues, where, false);
 			case "CompositeSurface" -> surface(id, boundaries, xyz, eps, tolerances, issues, where, true);
 			case "Solid" ->
-				solid(id, readShells(boundaries, xyz.length, issues, id), xyz, eps, tolerances, issues, where);
-			case "MultiSolid" -> multi(id, boundaries, xyz, eps, tolerances, issues, where, false);
-			case "CompositeSolid" -> multi(id, boundaries, xyz, eps, tolerances, issues, where, true);
+				solid(id, readShells(boundaries, xyz.length, issues, id), xyz, eps, tolerances, issues, where, closure);
+			case "MultiSolid" -> multi(id, boundaries, xyz, eps, tolerances, issues, where, false, closure);
+			case "CompositeSolid" -> multi(id, boundaries, xyz, eps, tolerances, issues, where, true, closure);
 			default -> issues.add(GeometryIssue.of(GeometryCode.INVALID_INPUT, id, "unsupported geometry " + type));
 		}
 	}
@@ -87,12 +95,12 @@ final class CityGeometry {
 		}
 		Faces.check(faces, xyz, tolerances, eps, issues, id, where);
 		if (composite) {
-			Shells.check(faces, xyz, eps, false, 0, issues, id, where);
+			Shells.check(faces, xyz, eps, false, 0, issues, id, where, true);
 		}
 	}
 
 	private static void solid(String id, List<Face[]> shells, double[][] xyz, double eps, GeometryTolerances tolerances,
-			List<GeometryIssue> issues, String where) {
+			List<GeometryIssue> issues, String where, boolean closure) {
 		if (shells == null) {
 			return;
 		}
@@ -103,14 +111,18 @@ final class CityGeometry {
 		boolean[] manifold = new boolean[shells.size()];
 		for (int i = 0; i < shells.size(); i++) {
 			String shellWhere = where + " shell " + i;
-			Faces.check(shells.get(i), xyz, tolerances, eps, issues, id, shellWhere);
-			manifold[i] = Shells.check(shells.get(i), xyz, eps, true, i, issues, id, shellWhere);
+			if (!closure) {
+				Faces.check(shells.get(i), xyz, tolerances, eps, issues, id, shellWhere);
+			}
+			manifold[i] = Shells.check(shells.get(i), xyz, eps, true, i, issues, id, shellWhere, !closure);
 		}
-		Shells.relate(shells, manifold, xyz, eps, issues, id);
+		if (!closure) {
+			Shells.relate(shells, manifold, xyz, eps, issues, id);
+		}
 	}
 
 	private static void multi(String id, JsonNode boundaries, double[][] xyz, double eps, GeometryTolerances tolerances,
-			List<GeometryIssue> issues, String where, boolean composite) {
+			List<GeometryIssue> issues, String where, boolean composite, boolean closure) {
 		List<List<Face[]>> solids = readSolids(boundaries, xyz.length, issues, id);
 		if (solids == null) {
 			return;
@@ -120,9 +132,9 @@ final class CityGeometry {
 			return;
 		}
 		for (int i = 0; i < solids.size(); i++) {
-			solid(id, solids.get(i), xyz, eps, tolerances, issues, where + " solid " + i);
+			solid(id, solids.get(i), xyz, eps, tolerances, issues, where + " solid " + i, closure);
 		}
-		if (composite) {
+		if (composite && !closure) {
 			Shells.duplicateSolids(solids, issues, id);
 		}
 	}
