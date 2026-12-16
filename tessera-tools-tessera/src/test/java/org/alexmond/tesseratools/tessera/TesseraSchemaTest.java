@@ -21,18 +21,18 @@ class TesseraSchemaTest {
 	}
 
 	/**
-	 * The pin the Tessera core sent for format 0.3.0 (core commit 1627f89c). A new pin
-	 * changes these values and nothing else.
+	 * The pin the Tessera core sent for format 0.3.0 (core commit 585f5f96, interim). A
+	 * new pin changes these values and nothing else.
 	 */
 	@Test
 	void theFilesAreThePinnedFiles() throws NoSuchAlgorithmException {
 		TesseraSchema schema = new TesseraSchema();
 		assertThat(sha256(schema.extension()))
-			.isEqualTo("0a7eb92b5d14a054be67fb4bee71f53d64d4cd575604794d5637774857eb5ebe");
+			.isEqualTo("29a52019cf8465086a1f9fcae0a49cadce89dc6d16dd564efb1f6bc117b3a1ee");
 		assertThat(sha256(schema.cityJsonSchema()))
-			.isEqualTo("d3afa6dbc6034917383b538a847a4eaa699a089f578a7510de3f8d227fc41576");
+			.isEqualTo("c1c984088dac009af95806d49ee59c20c3c2bfa1ede4fea2ce8608c2b412c194");
 		assertThat(sha256(schema.geoJsonSchema()))
-			.isEqualTo("b47b0c7104677c98005db4b32bb61250b2e7b55e68f2ce58225e14601e1f710e");
+			.isEqualTo("d53965d3885db178bc579e82744f6bb754fee94d391c60f78185225271d18652");
 	}
 
 	/**

@@ -33,6 +33,8 @@ public final class FormatRules {
 
 	private static final String ROOT = "(root)";
 
+	private static final String FALSE = "false";
+
 	/**
 	 * Numbers compare by value, so {@code 1} equals {@code 1.0} as in the core.
 	 */
@@ -72,6 +74,12 @@ public final class FormatRules {
 			String key = combinatorKey(error);
 			// A branch error is reported where its anyOf or oneOf is, as the core does.
 			NodePath path = (key != null) ? combinatorLocation(error) : error.getInstanceLocation();
+			if (key == null && FALSE.equals(error.getKeyword()) && path != null && path.getNameCount() > 0) {
+				// A false schema refuses the member itself: the core's jsonschema reports
+				// it
+				// at the object that holds it (a plain root sources at (root)).
+				path = path.getParent();
+			}
 			int n = (path != null) ? path.getNameCount() : 0;
 			Object first = (n > 0) ? path.getElement(0) : null;
 			String where;
@@ -295,21 +303,19 @@ public final class FormatRules {
 
 	/**
 	 * F7: the {@code +} form of a main CityJSON file. Every attribute but CityJSON's own
-	 * is prefixed, so are the root members an extension declares, and {@code extensions}
-	 * names the extensions given.
+	 * is prefixed, the root members are kept as they are (the register is
+	 * {@code +sources} in the main file already), and {@code extensions} names the
+	 * extensions given.
 	 * @param city the main CityJSON document
-	 * @param rootNames root members to prefix, without {@code +}
 	 * @param cityJsonOwn attribute names CityJSON itself defines
 	 * @param extensions extension name to its {@code {url, version}}
 	 * @return the copy
 	 */
-	public static ObjectNode plusCopy(JsonNode city, Collection<String> rootNames, Set<String> cityJsonOwn,
-			Map<String, JsonNode> extensions) {
+	public static ObjectNode plusCopy(JsonNode city, Set<String> cityJsonOwn, Map<String, JsonNode> extensions) {
 		ObjectNode out = Jsons.mapper().createObjectNode();
 		for (Map.Entry<String, JsonNode> member : city.properties()) {
 			if (!"CityObjects".equals(member.getKey())) {
-				String name = rootNames.contains(member.getKey()) ? "+" + member.getKey() : member.getKey();
-				out.set(name, member.getValue().deepCopy());
+				out.set(member.getKey(), member.getValue().deepCopy());
 			}
 		}
 		ObjectNode named = out.putObject("extensions");
@@ -357,11 +363,11 @@ public final class FormatRules {
 
 	/**
 	 * F3: a {@code +} copy says what the main file says. Each object's attributes, with
-	 * {@code +} removed, equal the main file's; so do the root members an extension
-	 * declares.
+	 * {@code +} removed, equal the main file's; the root members an extension declares
+	 * (the register {@code +sources}) are the main file's, unchanged.
 	 * @param main the main CityJSON document
 	 * @param copy the publication copy
-	 * @param rootNames the declared root members, without {@code +}
+	 * @param rootNames the declared root members, as the extension names them
 	 * @param cityJsonOwn attribute names CityJSON itself defines
 	 * @return problems per object id, {@code (root)} for root members
 	 */
@@ -385,10 +391,8 @@ public final class FormatRules {
 			}
 		}
 		for (String name : rootNames) {
-			JsonNode got = copy.get("+" + name);
-			JsonNode want = main.get(name);
-			if (!same(got, want) || copy.has(name)) {
-				add(out, ROOT, "+" + name + ": the copy's root member differs from the main file's " + name);
+			if (!same(copy.get(name), main.get(name))) {
+				add(out, ROOT, name + ": the copy's root member differs from the main file's");
 			}
 		}
 		return out;

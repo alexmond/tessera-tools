@@ -85,8 +85,7 @@ class TesseraCommandTest {
 	void aPublicationCopyIsCheckedAgainstItsMainFile() throws IOException {
 		JsonNode main = MAPPER.readTree(this.city.toFile());
 		ObjectNode ref = MAPPER.createObjectNode().put("url", "x").put("version", "0.3.0");
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), Set.of("measuredHeight", "roofType"),
-				Map.of("tessera", ref));
+		ObjectNode copy = FormatRules.plusCopy(main, Set.of("measuredHeight", "roofType"), Map.of("tessera", ref));
 		Path good = this.directory.resolve("seed.pub.city.json");
 		Files.writeString(good, copy.toString());
 		Result result = run(this.city.toString(), "--copy", good.toString(), "-s");

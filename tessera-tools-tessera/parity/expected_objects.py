@@ -6,8 +6,8 @@ Run from a checkout of the Tessera core at the pinned commit (with its `src` on 
 
     python3 expected_objects.py <format030 folder> > expected-objects.json
 
-Each CityJSON file is read in its plain form (no '+' on attributes or root members, no `extensions`), the form the
-schema checks. The pairs are read as they are. It also writes broken copies of the GeoJSON pair (geo-broken/), so that
+Each CityJSON file is read in its plain form (no '+' on attributes; root members, the register `+sources` among them,
+and `extensions` as they are), the form the schema checks. The pairs are read as they are. It also writes broken copies of the GeoJSON pair (geo-broken/), so that
 the GeoJSON schema and the plan-twin rule each have failing cases. The Java test compares its own object ids with these.
 format.json is not written here: it is the core's own write_format_json output, pinned by sha256.
 """
@@ -22,7 +22,7 @@ from tessera.format.validator import schema_errors, twin_errors
 
 
 def plain(doc: dict) -> dict:
-    out = {(k[1:] if k.startswith("+") else k): v for k, v in doc.items() if k != "extensions"}
+    out = dict(doc)
     for o in out.get("CityObjects", {}).values():
         if "attributes" in o:
             o["attributes"] = {(k[1:] if k.startswith("+") else k): v for k, v in o["attributes"].items()}
@@ -83,6 +83,13 @@ def broken_city(city: dict) -> dict:
     case("extra-several-nested", lambda d: attrs(d)["dating"].update(extra_one=1, extra_two=2))
     case("required-several", lambda d: (attrs(d).pop("name"), attrs(d).pop("kind")))
     case("property-names-several", lambda d: attrs(d)["assessment"].update(bogus_one={}, bogus_two={}))
+    # Root members: the core keys a finding outside the objects by its path, or (root).
+    case("root-plain-sources", lambda d: d.update(sources={"S1": {"cite": "A book."}}))
+    case("root-register-bad-id", lambda d: d.update({"+sources": {"X1": {"cite": "A book."}}}))
+    case("root-register-no-cite", lambda d: d.update({"+sources": {"S1": {"title": "A book"}}}))
+    case("root-extension-version", lambda d: d.update(extensions={"tessera": {"url": "u", "version": "0.2.0"}}))
+    case("root-metadata-not-object", lambda d: d.update(metadata=[]))
+    case("root-unknown-member", lambda d: d.update(bogus=1))
     return cases
 
 

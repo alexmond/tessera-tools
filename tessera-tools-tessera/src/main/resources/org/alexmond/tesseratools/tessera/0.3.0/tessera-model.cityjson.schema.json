@@ -4523,12 +4523,49 @@
     "metadata": {
      "type": "object"
     },
+    "extensions": {
+     "type": "object",
+     "properties": {
+      "tessera": {
+       "type": "object",
+       "required": [
+        "url",
+        "version"
+       ],
+       "properties": {
+        "url": {
+         "type": "string",
+         "minLength": 1
+        },
+        "version": {
+         "const": "0.3.0"
+        }
+       }
+      },
+      "tessera_temporal": {
+       "type": "object",
+       "required": [
+        "url",
+        "version"
+       ],
+       "properties": {
+        "url": {
+         "type": "string",
+         "minLength": 1
+        },
+        "version": {
+         "const": "0.3.0"
+        }
+       }
+      }
+     }
+    },
     "CityObjects": {
      "additionalProperties": {
       "$ref": "#/$defs/cityobject"
      }
     },
-    "sources": {
+    "+sources": {
      "type": "object",
      "propertyNames": {
       "pattern": "^(S\\d+[a-z]?|P\\d+|ai)$"
@@ -4597,8 +4634,9 @@
        "minProperties": 1
       }
      },
-     "description": "The sources register, keyed by id (closed entry fields): sources S-numbers (author, title, year, cite; url and read_on for a web source; only cite required), people P-numbers (name, role), AIs one entry ai (model, date). Plain sources in the main file, +sources in publication copies."
-    }
+     "description": "The sources register, keyed by id (closed entry fields): sources S-numbers (author, title, year, cite; url and read_on for a web source; only cite required), people P-numbers (name, role), AIs one entry ai (model, date). In a CityJSON file the root `+sources`, declared by the tessera Extension (the file names the Extension in `extensions`); in a GeoJSON file the plain root `sources`."
+    },
+    "sources": false
    }
   }
  ]

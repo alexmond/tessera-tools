@@ -75,7 +75,7 @@
      "minProperties": 1
     }
    },
-   "description": "The sources register, keyed by id (closed entry fields): sources S-numbers (author, title, year, cite; url and read_on for a web source; only cite required), people P-numbers (name, role), AIs one entry ai (model, date). Plain sources in the main file, +sources in publication copies."
+   "description": "The sources register, keyed by id (closed entry fields): sources S-numbers (author, title, year, cite; url and read_on for a web source; only cite required), people P-numbers (name, role), AIs one entry ai (model, date). In a CityJSON file the root `+sources`, declared by the tessera Extension (the file names the Extension in `extensions`); in a GeoJSON file the plain root `sources`."
   }
  },
  "extraAttributes": {

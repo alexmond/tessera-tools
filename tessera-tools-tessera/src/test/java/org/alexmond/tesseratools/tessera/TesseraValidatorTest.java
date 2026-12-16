@@ -54,19 +54,9 @@ class TesseraValidatorTest {
 
 	@Test
 	void theCityJsonPairsPassCjvalOnTheirPlusCopy() {
-		for (String name : List.of("seed", "kinds", "exedra")) {
+		for (String name : List.of("seed", "kinds", "exedra", "doorground")) {
 			assertThat(VALIDATOR.validate(pair(name), null).cjval()).as(name).isEmpty();
 		}
-	}
-
-	/**
-	 * The doorground pair is a fragment: it has no {@code transform}, which CityJSON 2.0
-	 * requires, so cjval refuses it. The core's own test runs the pairs without cjval.
-	 */
-	@Test
-	void theDoorgroundPairHasNoTransform() {
-		assertThat(VALIDATOR.validate(pair("doorground"), null).cjval())
-			.containsExactly("schema: required property 'transform' not found [path:]");
 	}
 
 	@Test
@@ -120,10 +110,10 @@ class TesseraValidatorTest {
 	@Test
 	void aPlusCopyEqualsItsMainFile() {
 		ObjectNode main = seedWithRegister();
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), OWN, Map.of());
-		assertThat(copy.has("+sources")).isTrue();
+		ObjectNode copy = FormatRules.plusCopy(main, OWN, Map.of());
+		assertThat(copy.get("+sources")).isEqualTo(main.get("+sources"));
 		assertThat(copy.has("sources")).isFalse();
-		assertThat(FormatRules.copyProblems(main, copy, List.of("sources"), OWN)).isEmpty();
+		assertThat(FormatRules.copyProblems(main, copy, List.of("+sources"), OWN)).isEmpty();
 	}
 
 	static Stream<Arguments> copyChanges() {
@@ -137,6 +127,8 @@ class TesseraValidatorTest {
 				Arguments.of((Consumer<ObjectNode>) (c) -> ((ObjectNode) c.path("CityObjects")).remove("terrain"),
 						"in the main file only"),
 				Arguments.of((Consumer<ObjectNode>) (c) -> c.putObject("+sources"),
+						"+sources: the copy's root member differs"),
+				Arguments.of((Consumer<ObjectNode>) (c) -> c.remove("+sources"),
 						"+sources: the copy's root member differs"));
 	}
 
@@ -144,15 +136,15 @@ class TesseraValidatorTest {
 	@MethodSource("copyChanges")
 	void redControlACopyThatSaysMoreOrOtherFails(Consumer<ObjectNode> change, String want) {
 		ObjectNode main = seedWithRegister();
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), OWN, Map.of());
+		ObjectNode copy = FormatRules.plusCopy(main, OWN, Map.of());
 		change.accept(copy);
-		assertThat(FormatRules.copyProblems(main, copy, List.of("sources"), OWN).toString()).contains(want);
+		assertThat(FormatRules.copyProblems(main, copy, List.of("+sources"), OWN).toString()).contains(want);
 	}
 
 	@Test
 	void aPublicationCopyPassesAndOneNamingNoExtensionFails() {
 		ObjectNode main = pair("seed");
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), OWN, Map.of("tessera", ref("tessera")));
+		ObjectNode copy = FormatRules.plusCopy(main, OWN, Map.of("tessera", ref("tessera")));
 		assertThat(VALIDATOR.validateCopy(copy, main).ok()).isTrue();
 		copy.putObject("extensions");
 		assertThat(VALIDATOR.validateCopy(copy, main).cjval().get(0)).contains("names none of the extensions");
@@ -260,16 +252,30 @@ class TesseraValidatorTest {
 				}
 			});
 		}
-		assertThat(expected.size()).isEqualTo(113);
+		assertThat(expected.size()).isEqualTo(119);
 		assertThat(differ).isEmpty();
 		// Ship counts messages per object, so the counts match the core's
 		// (expected-counts.json) on every object: a failed anyOf or oneOf is one message.
 		assertThat(countDiffer).isEmpty();
 	}
 
-	private static ObjectNode seedWithRegister() {
+	/**
+	 * A main file's register is {@code +sources}; a plain root {@code sources} is
+	 * refused, and the finding is keyed {@code (root)}, as the core keys it.
+	 */
+	@Test
+	void aPlainRootSourcesIsRefusedAtTheRoot() {
 		ObjectNode main = pair("seed");
 		main.putObject("sources").putObject("S0").put("cite", "DEMO register");
+		Map<String, List<String>> found = VALIDATOR.validate(main, null).cityjson();
+		assertThat(found).containsOnlyKeys("(root)");
+		assertThat(found.get("(root)")).singleElement().asString().contains("sources");
+		assertThat(VALIDATOR.validate(seedWithRegister(), null).cityjson()).isEmpty();
+	}
+
+	private static ObjectNode seedWithRegister() {
+		ObjectNode main = pair("seed");
+		main.putObject("+sources").putObject("S0").put("cite", "DEMO register");
 		return main;
 	}
 
@@ -294,17 +300,12 @@ class TesseraValidatorTest {
 	}
 
 	/**
-	 * The plain form of a {@code +} file: no {@code +} on attributes or root members, no
-	 * {@code extensions}.
+	 * The plain form of a {@code +} file: no {@code +} on attributes; root members (the
+	 * register {@code +sources}) and {@code extensions} as they are.
 	 */
 	static ObjectNode plain(ObjectNode plus) {
 		ObjectNode out = Jsons.mapper().createObjectNode();
-		plus.properties().forEach((member) -> {
-			if (!"extensions".equals(member.getKey())) {
-				String name = member.getKey().startsWith("+") ? member.getKey().substring(1) : member.getKey();
-				out.set(name, member.getValue());
-			}
-		});
+		plus.properties().forEach((member) -> out.set(member.getKey(), member.getValue()));
 		for (JsonNode object : out.path("CityObjects")) {
 			JsonNode attributes = object.get("attributes");
 			if (attributes != null && attributes.isObject()) {

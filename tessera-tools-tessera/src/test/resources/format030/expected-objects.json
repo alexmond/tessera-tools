@@ -18,6 +18,22 @@
  "city-broken/required-several.city.json": [
   "demo-house"
  ],
+ "city-broken/root-extension-version.city.json": [
+  "extensions/tessera/version"
+ ],
+ "city-broken/root-metadata-not-object.city.json": [
+  "metadata"
+ ],
+ "city-broken/root-plain-sources.city.json": [
+  "(root)"
+ ],
+ "city-broken/root-register-bad-id.city.json": [
+  "+sources"
+ ],
+ "city-broken/root-register-no-cite.city.json": [
+  "+sources/S1"
+ ],
+ "city-broken/root-unknown-member.city.json": [],
  "geo-broken/anyof-dating-and-source.geojson": [
   "demo-house"
  ],
@@ -114,7 +130,7 @@
   "door1"
  ],
  "i14-register-bad-id.city.json": [
-  "sources"
+  "+sources"
  ],
  "i15-old-flat-name.city.json": [
   "house1"
@@ -171,10 +187,10 @@
   "wall1"
  ],
  "i35-register-source-without-cite.city.json": [
-  "sources/S1"
+  "+sources/S1"
  ],
  "i36-register-person-unknown-field.city.json": [
-  "sources/P1"
+  "+sources/P1"
  ],
  "i37-floor-measured-word.city.json": [
   "house1-r1"

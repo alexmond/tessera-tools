@@ -62,8 +62,7 @@ class ValidateCommandTest {
 	void aPublicationCopyIsOneMoreValidatorNamedByItsFile() throws IOException {
 		JsonNode main = MAPPER.readTree(this.city.toFile());
 		ObjectNode ref = MAPPER.createObjectNode().put("url", "x").put("version", "0.3.0");
-		ObjectNode copy = FormatRules.plusCopy(main, List.of("sources"), Set.of("measuredHeight", "roofType"),
-				Map.of("tessera", ref));
+		ObjectNode copy = FormatRules.plusCopy(main, Set.of("measuredHeight", "roofType"), Map.of("tessera", ref));
 		((ObjectNode) copy.path("CityObjects").path("demo-house").path("attributes")).put("+name", "Other");
 		Path file = this.directory.resolve("seed.pub.city.json");
 		Files.writeString(file, copy.toString());
@@ -176,7 +175,7 @@ class ValidateCommandTest {
 	@Test
 	void extensionFilesGoToRawCjval() throws IOException {
 		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
-		ObjectNode plus = FormatRules.plusCopy(doc, List.of("sources"), Set.of("measuredHeight", "roofType"),
+		ObjectNode plus = FormatRules.plusCopy(doc, Set.of("measuredHeight", "roofType"),
 				Map.of("tessera", MAPPER.createObjectNode().put("url", "x").put("version", "0.3.0")));
 		Path file = this.directory.resolve("plus.city.json");
 		Files.writeString(file, plus.toString());

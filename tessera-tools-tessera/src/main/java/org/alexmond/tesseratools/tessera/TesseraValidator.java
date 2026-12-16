@@ -235,7 +235,7 @@ public final class TesseraValidator {
 		List<String> used = FormatRules.extensionsUsed(city, this.extensionFields);
 		Map<String, JsonNode> named = new LinkedHashMap<>();
 		used.forEach((name) -> named.put(name, this.extensionRef.get(name)));
-		ObjectNode plus = FormatRules.plusCopy(city, this.rootNames, this.cityJsonOwn, named);
+		ObjectNode plus = FormatRules.plusCopy(city, this.cityJsonOwn, named);
 		List<String> treeProblems = (this.tree != null) ? this.tree.problems(city) : List.of();
 		return new FormatReport(geojson, cityjson, twinErrors, stampProblems, Map.of(), cjval(plus, used),
 				treeProblems);
@@ -310,7 +310,7 @@ public final class TesseraValidator {
 			attributes.propertyNames().forEach((attribute) -> fields.add(bare(attribute)));
 		}
 		this.extensionFields.put(name, fields);
-		extension.path("extraRootProperties").propertyNames().forEach((root) -> this.rootNames.add(bare(root)));
+		extension.path("extraRootProperties").propertyNames().forEach(this.rootNames::add);
 	}
 
 	private static String bare(String name) {
