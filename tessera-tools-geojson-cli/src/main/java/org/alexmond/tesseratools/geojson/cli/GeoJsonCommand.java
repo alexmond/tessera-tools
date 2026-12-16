@@ -11,6 +11,7 @@ import org.alexmond.tesseratools.common.CheckReportText;
 import org.alexmond.tesseratools.common.LlmOptions;
 import org.alexmond.tesseratools.common.CheckSequence;
 import org.alexmond.tesseratools.common.SequenceResult;
+import org.alexmond.tesseratools.common.WaiverOptions;
 import org.alexmond.tesseratools.geojson.GeoJsonChecks;
 
 /**
@@ -46,7 +47,9 @@ public final class GeoJsonCommand {
 		}
 		try {
 			String json = read(options.file);
-			SequenceResult result = CheckSequence.of(GeoJsonChecks.file()).run(json);
+			SequenceResult result = CheckSequence.of(GeoJsonChecks.file())
+				.withWaivers(options.waivers.waivers())
+				.run(json);
 			print(options, result, out);
 			return result.isValid() ? 0 : 1;
 		}
@@ -85,6 +88,7 @@ public final class GeoJsonCommand {
 	static String usage() {
 		return """
 				Usage: geojson FILE [-r|--report] [-s|--summary] [--format text|llm] [--max-ids N] [--max-lines N]
+				                    [--waivers FILE]
 
 				  --report       print the JSON report
 				  --summary      print one status line
@@ -94,6 +98,11 @@ public final class GeoJsonCommand {
 				  --max-ids N    with --format llm: object ids shown per grouped line (10)
 				  --max-lines N  with --format llm: lines per file (200); finding lines past
 				                 it are cut, every rule's header line is kept
+				  --waivers FILE the owner's accepted findings and skipped rules, as JSON:
+				                 {"waive": [{check, code, path, who, date, reason}], "skip":
+				                 [{check, code, who, date, reason}]}. A waived finding is still
+				                 reported with its reason and does not make the file invalid; a
+				                 waiver that matches nothing is a warning
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
 				Warnings do not make the file invalid.
@@ -110,6 +119,8 @@ public final class GeoJsonCommand {
 
 		private final LlmOptions llm = new LlmOptions();
 
+		private final WaiverOptions waivers = new WaiverOptions();
+
 		private Path file;
 
 		private String error;
@@ -117,6 +128,11 @@ public final class GeoJsonCommand {
 		private static Options parse(String[] args) {
 			Options options = new Options();
 			for (int i = 0; i < args.length; i++) {
+				int waiver = options.waivers.take(args, i);
+				if (waiver >= 0) {
+					i = waiver;
+					continue;
+				}
 				int taken = options.llm.take(args, i);
 				if (taken >= 0) {
 					i = taken;
@@ -141,6 +157,9 @@ public final class GeoJsonCommand {
 				else {
 					options.file = Path.of(arg);
 				}
+			}
+			if (options.error == null) {
+				options.error = options.waivers.error();
 			}
 			if (options.error == null) {
 				options.error = options.llm.error(options.report, options.summary);

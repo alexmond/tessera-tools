@@ -15,7 +15,7 @@ public final class CheckReportText {
 	 * One line for the whole file. Warnings do not make it invalid.
 	 * @param result the sequence result
 	 * @return {@code File is valid}, {@code File is valid but has warnings}, or
-	 * {@code File is invalid}
+	 * {@code File is invalid}; a valid file with waived findings says so
 	 */
 	public static String status(SequenceResult result) {
 		if (result == null) {
@@ -24,7 +24,8 @@ public final class CheckReportText {
 		if (!result.isValid()) {
 			return "File is invalid";
 		}
-		return result.hasWarnings() ? "File is valid but has warnings" : "File is valid";
+		String status = result.hasWarnings() ? "File is valid but has warnings" : "File is valid";
+		return result.hasWaived() ? status + ", with waived findings" : status;
 	}
 
 	/**
@@ -47,7 +48,8 @@ public final class CheckReportText {
 
 	private static String line(String name, Finding finding) {
 		String where = finding.getPath().isEmpty() ? "" : " " + finding.getPath();
-		return name + ": " + finding.getCode() + where + ": " + finding.getMessage();
+		String waived = finding.isWaived() ? " [waived: " + finding.getWaiver().text() + "]" : "";
+		return name + ": " + finding.getCode() + where + ": " + finding.getMessage() + waived;
 	}
 
 }

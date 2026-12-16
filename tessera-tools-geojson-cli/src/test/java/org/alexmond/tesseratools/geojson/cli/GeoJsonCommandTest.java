@@ -53,6 +53,24 @@ class GeoJsonCommandTest {
 	}
 
 	@Test
+	void aWaivedFindingKeepsTheFileValid() throws Exception {
+		Path file = directory.resolve("bad.geojson");
+		Files.writeString(file, "{\"type\":\"Point\",\"coordinates\":[0,91]}");
+		Path waivers = directory.resolve("waivers.json");
+		Files.writeString(waivers, "{\"waive\": [{\"check\": \"geojson\", \"code\": \"position\", "
+				+ "\"who\": \"alex\", \"date\": \"2026-12-16\", \"reason\": \"a test point\"}]}");
+		Result result = run(file.toString(), "--format", "llm", "--waivers", waivers.toString());
+		assertThat(result.code).isZero();
+		assertThat(result.out).startsWith("bad.geojson: VALID, 0 errors, 0 warnings, 1 waived")
+			.contains("waived geojson position: 1\n  waived: a test point (alex, 2026-12-16)");
+		Files.writeString(waivers, "{\"waive\": [{}]}");
+		Result broken = run(file.toString(), "--waivers=" + waivers);
+		assertThat(broken.code).isEqualTo(2);
+		assertThat(broken.err).contains("Cannot use " + waivers);
+		assertThat(run(file.toString(), "--waivers").err).contains("--waivers needs a file");
+	}
+
+	@Test
 	void theLlmFormatGivesTheVerdictAndTheFinding() throws Exception {
 		Path file = directory.resolve("bad.geojson");
 		Files.writeString(file, "{\"type\":\"Point\",\"coordinates\":[0,91]}");

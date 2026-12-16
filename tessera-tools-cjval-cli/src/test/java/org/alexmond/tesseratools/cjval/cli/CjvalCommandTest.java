@@ -124,6 +124,18 @@ class CjvalCommandTest {
 	}
 
 	@Test
+	void aSkippedGeometryRuleIsListedAsNotChecked() throws Exception {
+		Path file = directory.resolve("open.json");
+		Files.writeString(file, OPEN_CUBE);
+		Path waivers = directory.resolve("waivers.json");
+		Files.writeString(waivers, "{\"skip\": [{\"check\": \"geometry\", \"code\": \"302\", "
+				+ "\"who\": \"alex\", \"date\": \"2026-12-16\", \"reason\": \"an open test cube\"}]}");
+		Result result = run(file.toString(), "--format", "llm", "--waivers", waivers.toString());
+		assertThat(result.out).doesNotContain("error geometry 302")
+			.contains("302: skipped, an open test cube (alex, 2026-12-16)");
+	}
+
+	@Test
 	void scaleZeroIsValidForCjvalAndInvalidForGeometry() throws Exception {
 		Path file = directory.resolve("scale.json");
 		Files.writeString(file, SCALE_ZERO);

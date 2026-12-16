@@ -37,6 +37,19 @@ public final class SequenceResult {
 	}
 
 	/**
+	 * Whether any finding was waived.
+	 * @return true when there is one
+	 */
+	public boolean hasWaived() {
+		for (CheckResult result : this.results) {
+			if (result.hasWaived()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Check results in the order the sequence ran them.
 	 * @return the results
 	 */

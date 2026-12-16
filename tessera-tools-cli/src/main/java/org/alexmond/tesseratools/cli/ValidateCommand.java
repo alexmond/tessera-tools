@@ -25,8 +25,11 @@ import org.alexmond.tesseratools.common.CheckReportText;
 import org.alexmond.tesseratools.common.LlmOptions;
 import org.alexmond.tesseratools.common.CheckSequence;
 import org.alexmond.tesseratools.common.SequenceResult;
+import org.alexmond.tesseratools.common.WaiverOptions;
+import org.alexmond.tesseratools.common.Waivers;
 import org.alexmond.tesseratools.geojson.GeoJsonChecks;
 import org.alexmond.tesseratools.geometry.GeometryChecks;
+import org.alexmond.tesseratools.tessera.RulesText;
 import org.alexmond.tesseratools.tessera.TesseraChecks;
 import org.alexmond.tesseratools.tessera.TesseraSchema;
 import org.alexmond.tesseratools.tessera.TesseraValidator;
@@ -100,8 +103,9 @@ public final class ValidateCommand {
 			return 2;
 		}
 		try {
+			CheckReportLlm.Labels labels = options.llm.llm() ? labels(options.model, new HashMap<>()) : null;
 			SequenceResult result = validate(options.model, options, new HashMap<>());
-			print(options, result, out);
+			print(options, result, labels, out);
 			return result.isValid() ? 0 : 1;
 		}
 		catch (IOException ex) {
@@ -117,6 +121,7 @@ public final class ValidateCommand {
 	 */
 	private int batch(Options options, PrintStream out, PrintStream err) {
 		Map<Path, TesseraValidator> validators = new HashMap<>();
+		Map<String, RulesText> rules = new HashMap<>();
 		boolean invalid = false;
 		boolean failed = false;
 		int number = 0;
@@ -130,9 +135,10 @@ public final class ValidateCommand {
 					List<String> llm;
 					try {
 						Model model = Model.of(MAPPER.readTree(line));
+						CheckReportLlm.Labels labels = options.llm.llm() ? labels(model, rules) : null;
 						SequenceResult result = validate(model, options, validators);
 						report = CheckReportJson.node(model.name, result);
-						llm = options.llm.llm() ? llm(model.name, result, options) : null;
+						llm = (labels != null) ? llm(model.name, result, labels, options) : null;
 						invalid |= !result.isValid();
 					}
 					catch (IOException | RuntimeException ex) {
@@ -207,9 +213,24 @@ public final class ValidateCommand {
 		return "Cannot check this line: " + ex;
 	}
 
-	private static List<String> llm(String file, SequenceResult result, Options options) {
-		CheckReportLlm.Labels labels = GeometryChecks.labels().or(TesseraChecks.labels());
+	private static List<String> llm(String file, SequenceResult result, CheckReportLlm.Labels labels, Options options) {
 		return CheckReportLlm.lines(file, result, labels, options.llm.limits());
+	}
+
+	/**
+	 * The names and fix lines for one model: the format rules' words come from its
+	 * {@code rules} file, else its schema folder's {@code rules.json} (none there: rule
+	 * ids only), else the copy in the jar. Read once per file or folder.
+	 */
+	private static CheckReportLlm.Labels labels(Model model, Map<String, RulesText> rules) throws IOException {
+		String key = (model.rules != null) ? "file:" + model.rules.toAbsolutePath().normalize()
+				: (model.schemaDir != null) ? "dir:" + model.schemaDir.toAbsolutePath().normalize() : "jar";
+		RulesText text = rules.get(key);
+		if (text == null) {
+			text = RulesText.choose(model.rules, model.schemaDir);
+			rules.put(key, text);
+		}
+		return GeometryChecks.labels().or(TesseraChecks.labels(text));
 	}
 
 	private static SequenceResult validate(Model model, Options options, Map<Path, TesseraValidator> validators)
@@ -243,7 +264,32 @@ public final class ValidateCommand {
 		if (checks.isEmpty()) {
 			throw new IOException("Nothing to run: the selection " + run + " has no check for these files");
 		}
-		return CheckSequence.of(checks.toArray(Check[]::new)).run(city);
+		return CheckSequence.of(checks.toArray(Check[]::new)).withWaivers(waivers(model, options)).run(city);
+	}
+
+	/**
+	 * The model's waivers: its own file, else the one given with {@code --waivers}. Each
+	 * file is read once, and an entry naming a validator this command does not have is
+	 * refused, so a mistyped name is not silently ignored.
+	 */
+	private static Waivers waivers(Model model, Options options) throws IOException {
+		Path file = (model.waivers != null) ? model.waivers : options.waivers.file();
+		if (file == null) {
+			return Waivers.NONE;
+		}
+		Path key = file.toAbsolutePath().normalize();
+		Waivers waivers = options.waiverFiles.get(key);
+		if (waivers == null) {
+			waivers = Waivers.read(file);
+			for (String check : waivers.checks()) {
+				if (!VALIDATORS.contains(check)) {
+					throw new IOException("Cannot use " + file + ": unknown validator " + check + "; known: "
+							+ String.join(", ", VALIDATORS));
+				}
+			}
+			options.waiverFiles.put(key, waivers);
+		}
+		return waivers;
 	}
 
 	/**
@@ -341,13 +387,13 @@ public final class ValidateCommand {
 		return path.getFileName().toString();
 	}
 
-	private static void print(Options options, SequenceResult result, PrintStream out) {
+	private static void print(Options options, SequenceResult result, CheckReportLlm.Labels labels, PrintStream out) {
 		if (options.report) {
 			out.println(CheckReportJson.text(name(options.model.city), result));
 			return;
 		}
 		if (options.llm.llm()) {
-			llm(name(options.model.city), result, options).forEach(out::println);
+			llm(name(options.model.city), result, labels, options).forEach(out::println);
 			return;
 		}
 		out.println(CheckReportText.status(result));
@@ -390,7 +436,8 @@ public final class ValidateCommand {
 				Usage: tessera-tools CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
 				                     [--only NAMES] [--no-cjval] [--no-geometry] [--no-format]
 				                     [-e|--extensionfiles EXT]... [--profile NAMES] [-r|--report] [-s|--summary]
-				                     [--format text|llm] [--max-ids N] [--max-lines N]
+				                     [--format text|llm] [--max-ids N] [--max-lines N] [--rules FILE]
+				                     [--waivers FILE]
 				       tessera-tools --batch [options] < manifest.jsonl
 				       tessera-tools --version
 
@@ -420,7 +467,8 @@ public final class ValidateCommand {
 				  --profile NAMES  closure: the geometry check runs on solids only, and reports
 				                 only 301, 302, 303, 305, 307 and 405 (is each shell closed)
 				  --batch        read a manifest on stdin, one JSON object per line:
-				                 {"city": F, "geojson": F, "copies": [F], "schema_dir": D, "only": [N]}
+				                 {"city": F, "geojson": F, "copies": [F], "schema_dir": D, "only": [N],
+				                  "rules": F, "waivers": F}
 				                 (only "city" is required); print one check_report per line, in
 				                 order, with "line": N. The options above apply to every line;
 				                 a line's "only" replaces --only.
@@ -432,7 +480,16 @@ public final class ValidateCommand {
 				                 line in place of the JSON lines (text, the default, keeps them)
 				  --max-ids N    with --format llm: object ids shown per grouped line (10)
 				  --max-lines N  with --format llm: lines per file (200); finding lines past
-				                 it are cut, every rule's header line is kept
+				                 it are cut, every rule's header and fix line are kept
+				  --waivers FILE the owner's accepted findings and skipped rules, as JSON:
+				                 {"waive": [{check, code, path, who, date, reason}], "skip":
+				                 [{check, code, who, date, reason}]}. A waived finding is still
+				                 reported with its reason and does not make the file invalid; a
+				                 waiver that matches nothing is a warning
+				  --rules FILE   with --format llm: the rules.json that names each format rule
+				                 and says how to fix a finding. Default: the schema folder's
+				                 rules.json when --schema-dir is given (none there: rule ids
+				                 only), else the copy in the jar. The checks never read it.
 				  --version      print the tools version and the format it pins
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run. In batch mode:
@@ -458,6 +515,10 @@ public final class ValidateCommand {
 
 		private Path schemaDir;
 
+		private Path rules;
+
+		private Path waivers;
+
 		private final List<Path> copies = new ArrayList<>();
 
 		private List<String> only;
@@ -475,6 +536,8 @@ public final class ValidateCommand {
 			model.city = Path.of(city);
 			model.geojson = path(line.get("geojson"));
 			model.schemaDir = path(line.get("schema_dir"));
+			model.rules = path(line.get("rules"));
+			model.waivers = path(line.get("waivers"));
 			for (JsonNode copy : line.path("copies")) {
 				model.copies.add(Path.of(copy.asString()));
 			}
@@ -507,6 +570,10 @@ public final class ValidateCommand {
 
 		private final LlmOptions llm = new LlmOptions();
 
+		private final WaiverOptions waivers = new WaiverOptions();
+
+		private final Map<Path, Waivers> waiverFiles = new HashMap<>();
+
 		private boolean noCjval;
 
 		private boolean noGeometry;
@@ -526,12 +593,21 @@ public final class ValidateCommand {
 		private static Options parse(String[] args) {
 			Options options = new Options();
 			for (int i = 0; i < args.length && options.error == null; i++) {
+				int waiver = options.waivers.take(args, i);
+				if (waiver >= 0) {
+					i = waiver;
+					continue;
+				}
 				int taken = options.llm.take(args, i);
 				if (taken >= 0) {
 					i = taken;
 					continue;
 				}
 				String arg = args[i];
+				if (arg.startsWith("--rules=")) {
+					options.value("--rules", arg.substring("--rules=".length()));
+					continue;
+				}
 				switch (arg) {
 					case "--help", "-h" -> {
 						options.help = true;
@@ -558,7 +634,7 @@ public final class ValidateCommand {
 						options.noFormat = true;
 					}
 					case "--geojson", "-g", "--copy", "-c", "--schema-dir", "-d", "-e", "--extensionfiles", "--only",
-							"--profile" -> {
+							"--profile", "--rules" -> {
 						if (i + 1 >= args.length) {
 							options.error = arg + " needs a value";
 							return options;
@@ -576,18 +652,25 @@ public final class ValidateCommand {
 			if (this.error != null) {
 				return;
 			}
-			if (this.noFormat && (!this.model.copies.isEmpty() || this.model.schemaDir != null)) {
-				this.error = "--copy and --schema-dir are part of the format check; drop --no-format.";
+			if (this.noFormat
+					&& (!this.model.copies.isEmpty() || this.model.schemaDir != null || this.model.rules != null)) {
+				this.error = "--copy, --schema-dir and --rules are part of the format check; drop --no-format.";
 			}
 			else if (this.batch && (this.model.city != null || this.model.geojson != null
-					|| !this.model.copies.isEmpty() || this.model.schemaDir != null)) {
+					|| !this.model.copies.isEmpty() || this.model.schemaDir != null || this.model.rules != null)) {
 				this.error = "--batch takes its files from the manifest on stdin, not from the command line.";
 			}
 			else if (this.batch && (this.report || this.summary)) {
 				this.error = "--batch prints one JSON report per line, or --format llm; drop --report and --summary.";
 			}
+			else if (this.waivers.error() != null) {
+				this.error = this.waivers.error();
+			}
 			else {
 				this.error = this.llm.error(this.report, this.summary);
+			}
+			if (this.error == null && this.model.rules != null && !this.llm.llm()) {
+				this.error = "--rules needs --format llm.";
 			}
 		}
 
@@ -598,6 +681,9 @@ public final class ValidateCommand {
 				}
 				case "--schema-dir", "-d" -> {
 					this.model.schemaDir = Path.of(value);
+				}
+				case "--rules" -> {
+					this.model.rules = Path.of(value);
 				}
 				case "-e", "--extensionfiles" -> {
 					this.extensions.add(Path.of(value));

@@ -14,6 +14,8 @@ import org.alexmond.tesseratools.common.CheckReportText;
 import org.alexmond.tesseratools.common.LlmOptions;
 import org.alexmond.tesseratools.common.CheckSequence;
 import org.alexmond.tesseratools.common.SequenceResult;
+import org.alexmond.tesseratools.common.WaiverOptions;
+import org.alexmond.tesseratools.tessera.RulesText;
 import org.alexmond.tesseratools.tessera.TesseraChecks;
 import org.alexmond.tesseratools.tessera.TesseraValidator;
 
@@ -65,8 +67,11 @@ public final class TesseraCommand {
 			for (Path copy : options.copies) {
 				checks.add(TesseraChecks.copy(validator, parse(copy)));
 			}
-			SequenceResult result = CheckSequence.of(checks.toArray(Check[]::new)).run(city);
-			print(options, result, out);
+			RulesText rules = options.llm.llm() ? RulesText.choose(options.rules, options.schemaDir) : RulesText.NONE;
+			SequenceResult result = CheckSequence.of(checks.toArray(Check[]::new))
+				.withWaivers(options.waivers.waivers())
+				.run(city);
+			print(options, result, rules, out);
 			return result.isValid() ? 0 : 1;
 		}
 		catch (IOException ex) {
@@ -91,14 +96,14 @@ public final class TesseraCommand {
 		return Files.readString(path);
 	}
 
-	private static void print(Options options, SequenceResult result, PrintStream out) {
+	private static void print(Options options, SequenceResult result, RulesText rules, PrintStream out) {
 		if (options.report) {
 			out.println(CheckReportJson.text(options.file.getFileName().toString(), result));
 			return;
 		}
 		if (options.llm.llm()) {
 			CheckReportLlm
-				.lines(options.file.getFileName().toString(), result, TesseraChecks.labels(), options.llm.limits())
+				.lines(options.file.getFileName().toString(), result, TesseraChecks.labels(rules), options.llm.limits())
 				.forEach(out::println);
 			return;
 		}
@@ -114,6 +119,7 @@ public final class TesseraCommand {
 		return """
 				Usage: tessera CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
 				               [-r|--report] [-s|--summary] [--format text|llm] [--max-ids N] [--max-lines N]
+				               [--rules FILE] [--waivers FILE]
 
 				Checks a Tessera model file against format 0.3.0: the JSON Schema, the format
 				stamp, and cjval on the + copy with the tessera extensions. With --geojson, the
@@ -134,7 +140,17 @@ public final class TesseraCommand {
 				                the same findings as --report
 				  --max-ids N   with --format llm: object ids shown per grouped line (10)
 				  --max-lines N with --format llm: lines per file (200); finding lines past it
-				                are cut, every rule's header line is kept
+				                are cut, every rule's header and fix line are kept
+				  --waivers FILE
+				                the owner's accepted findings and skipped rules, as JSON:
+				                {"waive": [{check, code, path, who, date, reason}], "skip":
+				                [{check, code, who, date, reason}]}. A waived finding is still
+				                reported with its reason and does not make the file invalid; a
+				                waiver that matches nothing is a warning
+				  --rules FILE  with --format llm: the rules.json that names each format rule
+				                and says how to fix a finding. Default: the schema folder's
+				                rules.json when --schema-dir is given (none there: rule ids
+				                only), else the copy in this jar. The checks never read it.
 
 				Exit status: 0 valid, 1 invalid, 2 the command could not be run.
 				""";
@@ -150,11 +166,15 @@ public final class TesseraCommand {
 
 		private final LlmOptions llm = new LlmOptions();
 
+		private final WaiverOptions waivers = new WaiverOptions();
+
 		private Path file;
 
 		private Path geojson;
 
 		private Path schemaDir;
+
+		private Path rules;
 
 		private final List<Path> copies = new ArrayList<>();
 
@@ -163,13 +183,21 @@ public final class TesseraCommand {
 		private static Options parse(String[] args) {
 			Options options = new Options();
 			for (int i = 0; i < args.length; i++) {
+				int waiver = options.waivers.take(args, i);
+				if (waiver >= 0) {
+					i = waiver;
+					continue;
+				}
 				int taken = options.llm.take(args, i);
 				if (taken >= 0) {
 					i = taken;
 					continue;
 				}
 				String arg = args[i];
-				if ("--help".equals(arg) || "-h".equals(arg)) {
+				if (arg.startsWith("--rules=")) {
+					options.rules = Path.of(arg.substring("--rules=".length()));
+				}
+				else if ("--help".equals(arg) || "-h".equals(arg)) {
 					options.help = true;
 				}
 				else if ("--report".equals(arg) || "-r".equals(arg)) {
@@ -190,6 +218,9 @@ public final class TesseraCommand {
 					else if ("--schema-dir".equals(arg) || "-d".equals(arg)) {
 						options.schemaDir = value;
 					}
+					else if ("--rules".equals(arg)) {
+						options.rules = value;
+					}
 					else {
 						options.copies.add(value);
 					}
@@ -205,14 +236,20 @@ public final class TesseraCommand {
 				}
 			}
 			if (options.error == null) {
+				options.error = options.waivers.error();
+			}
+			if (options.error == null) {
 				options.error = options.llm.error(options.report, options.summary);
+			}
+			if (options.error == null && options.rules != null && !options.llm.llm()) {
+				options.error = "--rules needs --format llm.";
 			}
 			return options;
 		}
 
 		private static boolean takesValue(String arg) {
 			return switch (arg) {
-				case "--geojson", "-g", "--copy", "-c", "--schema-dir", "-d" -> true;
+				case "--geojson", "-g", "--copy", "-c", "--schema-dir", "-d", "--rules" -> true;
 				default -> false;
 			};
 		}

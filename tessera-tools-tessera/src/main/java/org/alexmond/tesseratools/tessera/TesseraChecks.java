@@ -46,12 +46,25 @@ public final class TesseraChecks {
 
 	/**
 	 * Plain names for this check's own codes, for the {@code tessera} and
-	 * {@code tessera-copy} validators. A format rule prints under its rule id, which is
-	 * already words.
+	 * {@code tessera-copy} validators, with the format rules' names and fix lines from
+	 * the copy of {@code rules.json} in this jar.
 	 * @return the labels
 	 */
 	public static CheckReportLlm.Labels labels() {
-		return CheckReportLlm.Labels.of("tessera", NAMES).or(CheckReportLlm.Labels.of("tessera-copy", NAMES));
+		return labels(RulesText.bundled());
+	}
+
+	/**
+	 * Plain names for this check's own codes, with the format rules' names and fix lines
+	 * from the given rules text.
+	 * @param rules the rules text; {@link RulesText#NONE} prints each rule under its id
+	 * alone
+	 * @return the labels
+	 */
+	public static CheckReportLlm.Labels labels(RulesText rules) {
+		return CheckReportLlm.Labels.of("tessera", NAMES)
+			.or(CheckReportLlm.Labels.of("tessera-copy", NAMES))
+			.or(rules.labels());
 	}
 
 	/**

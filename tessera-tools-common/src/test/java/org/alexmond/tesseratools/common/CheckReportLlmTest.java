@@ -119,7 +119,7 @@ class CheckReportLlmTest {
 			.contains("error x a: 20 [lines cut]", "error x b: 1 [lines cut]")
 			.last()
 			.isEqualTo(
-					"cut: 19 finding lines over the limit of 6 lines; every rule's header is kept; --report lists every finding");
+					"cut: 19 finding lines over the limit of 6 lines; every rule's header and fix line are kept; --report lists every finding");
 	}
 
 	@Test
@@ -182,6 +182,45 @@ class CheckReportLlmTest {
 		assertThatThrownBy(() -> new CheckReportLlm.Limits(0, 1)).isInstanceOf(IllegalArgumentException.class);
 		assertThatThrownBy(() -> CheckReportLlm.lines("f", null, null, CheckReportLlm.Limits.DEFAULT))
 			.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void aFixLineFollowsItsHeaderAndIsKeptByACut() {
+		CheckReportLlm.Labels labels = CheckReportLlm.Labels.of("x", Map.of("a", "rule a"),
+				Map.of("a", "fix: do this\nthen that"));
+		List<Finding> findings = new ArrayList<>();
+		for (int i = 0; i < 5; i++) {
+			findings.add(Finding.error("a", "o" + i, "message " + i));
+		}
+		findings.add(Finding.error("b", "p", "other"));
+		SequenceResult result = result(CheckResult.of("x", findings, List.of()));
+		assertThat(CheckReportLlm.lines("c.json", result, labels, CheckReportLlm.Limits.DEFAULT)).containsExactly(
+				"c.json: INVALID, 6 errors, 0 warnings", "counts: x a 5, x b 1", "error x a (rule a): 5",
+				"  fix: do this / then that", "  o0: message 0", "  o1: message 1", "  o2: message 2",
+				"  o3: message 3", "  o4: message 4", "error x b: 1", "  p: other");
+		List<String> cut = CheckReportLlm.lines("c.json", result, labels, new CheckReportLlm.Limits(10, 7));
+		assertThat(cut).containsExactly("c.json: INVALID, 6 errors, 0 warnings", "counts: x a 5, x b 1",
+				"error x a (rule a): 5 [lines cut]", "  fix: do this / then that", "  o0: message 0", "  o1: message 1",
+				"error x b: 1 [lines cut]",
+				"cut: 4 finding lines over the limit of 7 lines; every rule's header and fix line are kept; --report lists every finding");
+	}
+
+	@Test
+	void fixLinesCombineLikeNames() {
+		CheckReportLlm.Labels labels = CheckReportLlm.Labels.of("a", Map.of("1", "one"))
+			.or(CheckReportLlm.Labels.of("b", Map.of(), Map.of("1", "fix: b1")))
+			.or((check, code) -> "c".equals(check) ? "named only" : null);
+		assertThat(labels.fix("a", "1")).isNull();
+		assertThat(labels.fix("b", "1")).isEqualTo("fix: b1");
+		assertThat(labels.label("c", "1")).isEqualTo("named only");
+		assertThat(labels.fix("c", "1")).isNull();
+		assertThat(CheckReportLlm.Labels.NONE.fix("a", "1")).isNull();
+		String longFix = "fix: " + "x".repeat(600);
+		CheckReportLlm.Labels longLabels = CheckReportLlm.Labels.of("x", Map.of(), Map.of("a", longFix));
+		assertThat(CheckReportLlm.lines("c.json",
+				result(CheckResult.of("x", List.of(Finding.error("a", "o", "m")), List.of())), longLabels,
+				CheckReportLlm.Limits.DEFAULT))
+			.contains("  " + longFix);
 	}
 
 	private static SequenceResult result(CheckResult... results) {

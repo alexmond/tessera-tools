@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -23,9 +24,11 @@ import java.util.regex.Pattern;
  * <li>A verdict line: {@code FILE: VALID|INVALID, N errors, M warnings}.</li>
  * <li>A counts line, one entry per validator and code.</li>
  * <li>{@code not run:} and {@code not checked:} lines, when there are any.</li>
- * <li>One section per validator and code: errors first, then warnings. A section is a
- * header line, then one line per finding. Findings with the same message are one line
- * that lists their objects.</li>
+ * <li>One section per validator and code: errors first, then warnings, then findings the
+ * owner waived. A section is a header line, the code's fix line when the labels give one
+ * (a waived section gives each waiver's reason instead), then one line per finding.
+ * Findings with the same message are one line that lists their objects. The line limit
+ * cuts finding lines only.</li>
  * </ol>
  *
  * <p>
@@ -73,7 +76,10 @@ public final class CheckReportLlm {
 		}
 		List<Section> sections = sections(result, labels, limits);
 		List<String> head = head(file, result, sections);
-		int room = limits.lines() - head.size() - sections.size();
+		int room = limits.lines() - head.size();
+		for (Section section : sections) {
+			room -= 1 + section.notes.size();
+		}
 		int cut = 0;
 		List<String> out = new ArrayList<>(head);
 		for (Section section : sections) {
@@ -81,11 +87,12 @@ public final class CheckReportLlm {
 			room -= shown;
 			cut += section.items.size() - shown;
 			out.add(section.header + ((shown < section.items.size()) ? " [lines cut]" : ""));
+			section.notes.forEach((note) -> out.add("  " + note));
 			out.addAll(section.items.subList(0, shown));
 		}
 		if (cut > 0) {
 			out.add("cut: " + cut + " finding lines over the limit of " + limits.lines()
-					+ " lines; every rule's header is kept; --report lists every finding");
+					+ " lines; every rule's header and fix line are kept; --report lists every finding");
 		}
 		return List.copyOf(out);
 	}
@@ -145,21 +152,25 @@ public final class CheckReportLlm {
 	private static List<String> head(String file, SequenceResult result, List<Section> sections) {
 		int errors = 0;
 		int warnings = 0;
+		int waived = 0;
 		List<String> counts = new ArrayList<>();
 		for (Section section : sections) {
-			if (section.warning) {
-				warnings += section.count;
+			switch (section.kind) {
+				case WARNING -> warnings += section.count;
+				case WAIVED -> waived += section.count;
+				default -> errors += section.count;
 			}
-			else {
-				errors += section.count;
-			}
-			counts
-				.add(section.check + " " + section.code + (section.warning ? " (warning)" : "") + " " + section.count);
+			String tag = switch (section.kind) {
+				case WARNING -> " (warning)";
+				case WAIVED -> " (waived)";
+				default -> "";
+			};
+			counts.add(section.check + " " + section.code + tag + " " + section.count);
 		}
 		List<String> head = new ArrayList<>();
 		String name = (file == null || file.isEmpty()) ? "file" : file;
 		head.add(name + ": " + (result.isValid() ? "VALID" : "INVALID") + ", " + plural(errors, "error") + ", "
-				+ plural(warnings, "warning"));
+				+ plural(warnings, "warning") + ((waived > 0) ? ", " + waived + " waived" : ""));
 		if (!counts.isEmpty()) {
 			head.add("counts: " + String.join(", ", counts));
 		}
@@ -183,34 +194,42 @@ public final class CheckReportLlm {
 	}
 
 	private static List<Section> sections(SequenceResult result, Labels labels, Limits limits) {
-		List<Section> errors = new ArrayList<>();
-		List<Section> warnings = new ArrayList<>();
+		Map<Kind, List<Section>> byKind = new LinkedHashMap<>();
+		for (Kind kind : Kind.values()) {
+			byKind.put(kind, new ArrayList<>());
+		}
 		for (CheckResult check : result.getResults()) {
-			Map<String, List<Finding>> errorCodes = new LinkedHashMap<>();
-			Map<String, List<Finding>> warningCodes = new LinkedHashMap<>();
+			Map<Kind, Map<String, List<Finding>>> codes = new LinkedHashMap<>();
 			for (Finding finding : check.getFindings()) {
-				(finding.isWarning() ? warningCodes : errorCodes)
+				Kind kind = finding.isWaived() ? Kind.WAIVED : finding.isWarning() ? Kind.WARNING : Kind.ERROR;
+				codes.computeIfAbsent(kind, (k) -> new LinkedHashMap<>())
 					.computeIfAbsent(finding.getCode(), (k) -> new ArrayList<>())
 					.add(finding);
 			}
 			String base = base(check.getName());
-			for (String code : sorted(errorCodes.keySet())) {
-				errors.add(new Section(check.getName(), code, label(labels, base, code), false, errorCodes.get(code),
-						limits));
-			}
-			for (String code : sorted(warningCodes.keySet())) {
-				warnings.add(new Section(check.getName(), code, label(labels, base, code), true, warningCodes.get(code),
-						limits));
-			}
+			codes.forEach((kind, found) -> {
+				for (String code : sorted(found.keySet())) {
+					byKind.get(kind)
+						.add(new Section(check.getName(), code, label(labels, base, code), fix(labels, base, code),
+								kind, found.get(code), limits));
+				}
+			});
 		}
-		List<Section> all = new ArrayList<>(errors);
-		all.addAll(warnings);
+		List<Section> all = new ArrayList<>();
+		byKind.values().forEach(all::addAll);
 		return all;
 	}
 
 	private static String label(Labels labels, String check, String code) {
 		String label = (labels != null) ? labels.label(check, code) : null;
 		return (label == null || label.isBlank() || label.equals(code)) ? null : label;
+	}
+
+	private static String fix(Labels labels, String check, String code) {
+		String fix = (labels != null) ? labels.fix(check, code) : null;
+		// One line, never cut: the fix comes from the labels, not from a finding, so
+		// --report does not carry it.
+		return (fix == null || fix.isBlank()) ? null : LINE_BREAKS.matcher(fix.strip()).replaceAll(" / ");
 	}
 
 	private static List<String> sorted(Set<String> codes) {
@@ -226,7 +245,8 @@ public final class CheckReportLlm {
 	}
 
 	/**
-	 * Labels for codes: a plain name shown beside the code.
+	 * Labels for codes: a plain name shown beside the code, and a line under its header
+	 * that says how to fix a finding.
 	 */
 	@FunctionalInterface
 	public interface Labels {
@@ -244,14 +264,38 @@ public final class CheckReportLlm {
 		String label(String check, String code);
 
 		/**
-		 * These labels, then the other's for a code these do not name.
+		 * The line printed under a code's header, which says how to fix a finding: for
+		 * example {@code fix: ...} or {@code no fix: ...}.
+		 * @param check the validator name, without its file
+		 * @param code the finding code
+		 * @return the line, or null when there is none
+		 */
+		default String fix(String check, String code) {
+			return null;
+		}
+
+		/**
+		 * These labels, then the other's for a code these do not name. Names and fix
+		 * lines are asked for separately.
 		 * @param other the labels to ask next
 		 * @return the combined labels
 		 */
 		default Labels or(Labels other) {
-			return (check, code) -> {
-				String label = label(check, code);
-				return (label != null) ? label : other.label(check, code);
+			Labels first = this;
+			return new Labels() {
+
+				@Override
+				public String label(String check, String code) {
+					String label = first.label(check, code);
+					return (label != null) ? label : other.label(check, code);
+				}
+
+				@Override
+				public String fix(String check, String code) {
+					String fix = first.fix(check, code);
+					return (fix != null) ? fix : other.fix(check, code);
+				}
+
 			};
 		}
 
@@ -262,8 +306,32 @@ public final class CheckReportLlm {
 		 * @return the labels
 		 */
 		static Labels of(String check, Map<String, String> names) {
-			Map<String, String> copy = Map.copyOf(names);
-			return (name, code) -> check.equals(name) ? copy.get(code) : null;
+			return of(check, names, Map.of());
+		}
+
+		/**
+		 * Labels and fix lines from tables, for one validator name.
+		 * @param check the validator name
+		 * @param names code to name
+		 * @param fixes code to the line printed under its header
+		 * @return the labels
+		 */
+		static Labels of(String check, Map<String, String> names, Map<String, String> fixes) {
+			Map<String, String> nameCopy = Map.copyOf(names);
+			Map<String, String> fixCopy = Map.copyOf(fixes);
+			return new Labels() {
+
+				@Override
+				public String label(String name, String code) {
+					return check.equals(name) ? nameCopy.get(code) : null;
+				}
+
+				@Override
+				public String fix(String name, String code) {
+					return check.equals(name) ? fixCopy.get(code) : null;
+				}
+
+			};
 		}
 
 	}
@@ -288,25 +356,41 @@ public final class CheckReportLlm {
 
 	}
 
+	private enum Kind {
+
+		ERROR, WARNING, WAIVED
+
+	}
+
 	private static final class Section {
 
 		private final String check;
 
 		private final String code;
 
-		private final boolean warning;
+		private final Kind kind;
 
 		private final int count;
 
 		private final String header;
 
+		private final List<String> notes = new ArrayList<>();
+
 		private final List<String> items = new ArrayList<>();
 
-		Section(String check, String code, String label, boolean warning, List<Finding> findings, Limits limits) {
+		Section(String check, String code, String label, String fix, Kind kind, List<Finding> findings, Limits limits) {
 			this.check = check;
 			this.code = code;
-			this.warning = warning;
+			this.kind = kind;
 			this.count = findings.size();
+			if (kind == Kind.WAIVED) {
+				Set<String> reasons = new LinkedHashSet<>();
+				findings.forEach((finding) -> reasons.add("waived: " + display(finding.getWaiver().text())));
+				this.notes.addAll(reasons);
+			}
+			else if (fix != null) {
+				this.notes.add(fix);
+			}
 			List<Finding> byPath = new ArrayList<>(findings);
 			byPath.sort(Comparator.comparing(Finding::getPath));
 			Map<String, List<String>> groups = new LinkedHashMap<>();
@@ -316,7 +400,7 @@ public final class CheckReportLlm {
 			for (Map.Entry<String, List<String>> group : groups.entrySet()) {
 				this.items.add("  " + item(display(group.getKey()), group.getValue(), limits));
 			}
-			this.header = (warning ? "warning " : "error ") + check + " " + code
+			this.header = kind.name().toLowerCase(Locale.ROOT) + " " + check + " " + code
 					+ ((label != null) ? " (" + label + ")" : "") + ": " + this.count;
 		}
 
