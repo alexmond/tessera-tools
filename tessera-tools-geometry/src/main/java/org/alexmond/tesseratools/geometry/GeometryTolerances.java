@@ -20,6 +20,7 @@ public final class GeometryTolerances {
 	}
 
 	/**
+	 * Tolerances with the given limits.
 	 * @param planarityDistance maximum distance from a vertex to the fitted plane, in the
 	 * file's units
 	 * @param normalDegrees maximum angle between a triangle normal and the fitted plane
