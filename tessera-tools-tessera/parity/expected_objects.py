@@ -58,6 +58,31 @@ def broken(geo: dict) -> dict:
     case("anyof-dating-and-source", lambda d: (at(d, 0)["dating"].pop("latest"),
                                                at(d, 0)["dating"].update(sources=["X1"])))
     case("not-anyof-corridor", lambda d: at(d, 3).update(approach_road="demo-street"))
+    # Keywords where jsonschema may give one message per keyword and NetworkNT one per
+    # name: several names wrong on one object.
+    case("extra-several", lambda d: at(d, 0).update(extra_one=1, extra_two="x", extra_three=[]))
+    case("extra-several-nested", lambda d: at(d, 0)["dating"].update(extra_one=1, extra_two=2))
+    case("required-several", lambda d: (at(d, 0).pop("name"), at(d, 0).pop("kind"), at(d, 0).pop("model")))
+    case("property-names-several", lambda d: at(d, 2)["assessment"].update(bogus_one={}, bogus_two={}))
+    case("dependent-required-both", lambda d: at(d, 2)["assessment"].update(
+        ground={"source_kind": "schematic"}))
+    return cases
+
+
+def broken_city(city: dict) -> dict:
+    """Broken copies of a plain CityJSON file, each wrong in one object."""
+    def attrs(doc):
+        return doc["CityObjects"]["demo-house"]["attributes"]
+    cases = {}
+
+    def case(name, change):
+        doc = json.loads(json.dumps(city))
+        change(doc)
+        cases[name] = doc
+    case("extra-several", lambda d: attrs(d).update(extra_one=1, extra_two="x", extra_three=[]))
+    case("extra-several-nested", lambda d: attrs(d)["dating"].update(extra_one=1, extra_two=2))
+    case("required-several", lambda d: (attrs(d).pop("name"), attrs(d).pop("kind")))
+    case("property-names-several", lambda d: attrs(d)["assessment"].update(bogus_one={}, bogus_two={}))
     return cases
 
 
@@ -78,6 +103,11 @@ def main(folder: str) -> None:
 
     for f in sorted(root.glob("*.city.json")):
         record(f.name, schema_errors(v["cityjson"], plain(json.loads(f.read_text()))))
+    (root / "city-broken").mkdir(exist_ok=True)
+    seed_city = plain(json.loads((root / "c2" / "demo.city.json").read_text()))
+    for name, doc in broken_city(seed_city).items():
+        (root / "city-broken" / f"{name}.city.json").write_text(json.dumps(doc, indent=1) + "\n")
+        record("city-broken/" + name + ".city.json", schema_errors(v["cityjson"], doc))
     for f in sorted((root / "pairs").glob("*.030.json")):
         doc = json.loads(f.read_text())["doc"]
         enc = "geojson" if doc.get("type") == "FeatureCollection" else "cityjson"

@@ -6,6 +6,18 @@
   "house1"
  ],
  "c03-bridge-with-building-parts.city.json": [],
+ "city-broken/extra-several-nested.city.json": [
+  "demo-house"
+ ],
+ "city-broken/extra-several.city.json": [
+  "demo-house"
+ ],
+ "city-broken/property-names-several.city.json": [
+  "demo-house"
+ ],
+ "city-broken/required-several.city.json": [
+  "demo-house"
+ ],
  "geo-broken/anyof-dating-and-source.geojson": [
   "demo-house"
  ],
@@ -30,6 +42,15 @@
  "geo-broken/anyof-source-two-items.geojson": [
   "demo-house"
  ],
+ "geo-broken/dependent-required-both.geojson": [
+  "demo-street-south"
+ ],
+ "geo-broken/extra-several-nested.geojson": [
+  "demo-house"
+ ],
+ "geo-broken/extra-several.geojson": [
+  "demo-house"
+ ],
  "geo-broken/height-negative.geojson": [
   "demo-house"
  ],
@@ -41,6 +62,12 @@
  ],
  "geo-broken/outline-bad-as-source.geojson": [
   "demo-house-outline"
+ ],
+ "geo-broken/property-names-several.geojson": [
+  "demo-street-south"
+ ],
+ "geo-broken/required-several.geojson": [
+  "demo-house"
  ],
  "geo-broken/twin-bad-as-source.geojson": [
   "demo-street-south-corridor"
@@ -238,6 +265,9 @@
  "twins:geo-broken/anyof-source-number.geojson": [],
  "twins:geo-broken/anyof-source-pattern.geojson": [],
  "twins:geo-broken/anyof-source-two-items.geojson": [],
+ "twins:geo-broken/dependent-required-both.geojson": [],
+ "twins:geo-broken/extra-several-nested.geojson": [],
+ "twins:geo-broken/extra-several.geojson": [],
  "twins:geo-broken/height-negative.geojson": [],
  "twins:geo-broken/no-id.geojson": [
   "demo-street-south-corridor"
@@ -246,6 +276,10 @@
   "demo-street-south-corridor"
  ],
  "twins:geo-broken/outline-bad-as-source.geojson": [
+  "demo-house-outline"
+ ],
+ "twins:geo-broken/property-names-several.geojson": [],
+ "twins:geo-broken/required-several.geojson": [
   "demo-house-outline"
  ],
  "twins:geo-broken/twin-bad-as-source.geojson": [

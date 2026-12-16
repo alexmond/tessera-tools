@@ -56,10 +56,14 @@ public final class FormatRules {
 	public static Map<String, List<String>> schemaErrors(Schema schema, JsonNode doc) {
 		List<Error> errors = schema.validate(doc);
 		Map<String, Set<String>> reasons = new LinkedHashMap<>();
+		Map<String, Set<String>> extras = new LinkedHashMap<>();
 		for (Error error : errors) {
 			String key = combinatorKey(error);
 			if (key != null) {
 				reasons.computeIfAbsent(key, (k) -> new LinkedHashSet<>()).add(error.getMessage());
+			}
+			else if (extraKey(error) != null) {
+				extras.computeIfAbsent(extraKey(error), (k) -> new LinkedHashSet<>()).add(extraName(error));
 			}
 		}
 		Map<String, List<String>> out = new LinkedHashMap<>();
@@ -83,8 +87,19 @@ public final class FormatRules {
 			}
 			Object last = (n > 0) ? path.getElement(n - 1) : null;
 			String prefix = (last instanceof String field) ? field + ": " : "";
+			String extra = (key != null) ? null : extraKey(error);
 			String message;
-			if (key == null) {
+			if (extra != null) {
+				if (!said.add(extra)) {
+					continue;
+				}
+				// One message per object for its extra names, as the core's jsonschema
+				// gives it; NetworkNT gives one per name.
+				message = prefix + "additional properties are not allowed ("
+						+ String.join(", ", extras.get(extra).stream().map((name) -> "'" + name + "'").toList())
+						+ ((extras.get(extra).size() == 1) ? " was" : " were") + " unexpected)";
+			}
+			else if (key == null) {
 				message = prefix + error.getMessage();
 			}
 			else if (said.add(key)) {
@@ -113,6 +128,24 @@ public final class FormatRules {
 			return null;
 		}
 		return combinatorLocation(error) + " " + evaluation.substring(0, matcher.end());
+	}
+
+	/**
+	 * For an {@code additionalProperties} or {@code unevaluatedProperties} error: its
+	 * instance location and schema path, the same for every extra name of one object at
+	 * one schema site. Null for any other keyword.
+	 */
+	private static String extraKey(Error error) {
+		String keyword = error.getKeyword();
+		if (!"additionalProperties".equals(keyword) && !"unevaluatedProperties".equals(keyword)) {
+			return null;
+		}
+		return "extra " + error.getInstanceLocation() + " " + error.getEvaluationPath();
+	}
+
+	private static String extraName(Error error) {
+		String name = error.getProperty();
+		return (name != null) ? name : error.getMessage();
 	}
 
 	/**

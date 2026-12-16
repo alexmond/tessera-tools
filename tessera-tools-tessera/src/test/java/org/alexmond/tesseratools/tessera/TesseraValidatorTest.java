@@ -217,6 +217,14 @@ class TesseraValidatorTest {
 	}
 
 	@Test
+	void severalExtraNamesOnOneObjectAreOneMessage() {
+		ObjectNode doc = json("format030/city-broken/extra-several.city.json");
+		List<String> messages = VALIDATOR.validate(doc, null).cityjson().get("demo-house");
+		assertThat(messages).containsExactly(
+				"attributes: additional properties are not allowed ('extra_one', 'extra_two', 'extra_three' were unexpected)");
+	}
+
+	@Test
 	void theSchemaNamesTheSameObjectsAsTheCore() {
 		List<String> differ = new ArrayList<>();
 		List<String> countDiffer = new ArrayList<>();
@@ -229,7 +237,7 @@ class TesseraValidatorTest {
 			if (file.startsWith("pairs/")) {
 				doc = (ObjectNode) json("format030/" + file).path("doc");
 			}
-			else if (file.startsWith("geo-broken/")) {
+			else if (file.startsWith("geo-broken/") || file.startsWith("city-broken/")) {
 				doc = json("format030/" + file);
 			}
 			else {
@@ -252,7 +260,7 @@ class TesseraValidatorTest {
 				}
 			});
 		}
-		assertThat(expected.size()).isEqualTo(99);
+		assertThat(expected.size()).isEqualTo(113);
 		assertThat(differ).isEmpty();
 		// Ship counts messages per object, so the counts match the core's
 		// (expected-counts.json) on every object: a failed anyOf or oneOf is one message.
