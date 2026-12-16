@@ -64,7 +64,8 @@ class FormatTreeTest {
 				ops("[[\"move\", \"demo-house-d01\", \"demo-street-south\"]]"));
 		assertThat(validator.validate(moved, null).tree()).isEmpty();
 		CheckResult result = TesseraChecks.file(validator, null).check(moved.toString());
-		assertThat(result.notChecked()).containsExactly(TesseraChecks.NO_TREE);
+		assertThat(result.notChecked()).containsExactly(TesseraChecks.NO_TREE, TesseraChecks.NOT_YET,
+				TesseraChecks.PROFILE);
 	}
 
 	@Test

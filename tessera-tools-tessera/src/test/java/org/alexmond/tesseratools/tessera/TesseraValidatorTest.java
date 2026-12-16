@@ -47,9 +47,18 @@ class TesseraValidatorTest {
 		}
 	}
 
+	/**
+	 * The seed pair passes every check but two published rules: it cites S0 with no
+	 * register (the core's builds write none yet) and its TINRelief states no ground.
+	 */
 	@Test
 	void theSeedPairPassesCjvalOnItsPlusCopy() {
-		assertThat(VALIDATOR.validate(pair("seed"), pair("twins")).ok()).isTrue();
+		FormatReport report = VALIDATOR.validate(pair("seed"), pair("twins"));
+		FormatReport checks = new FormatReport(report.geojson(), report.cityjson(), report.twins(), report.stamp(),
+				report.copy(), report.cjval(), report.tree());
+		assertThat(checks.ok()).isTrue();
+		assertThat(report.rules()).extracting(RuleFinding::rule)
+			.containsOnly("sources-resolve", "terrain-ground-evidence");
 	}
 
 	@Test

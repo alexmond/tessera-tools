@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -192,11 +193,7 @@ public final class ValidateCommand {
 		Set<String> run = selected(model, options);
 		List<Check> checks = new ArrayList<>();
 		if (run.contains("cjval")) {
-			List<String> extensions = new ArrayList<>();
-			for (Path extension : options.extensions) {
-				extensions.add(read(extension));
-			}
-			checks.add(CjChecks.file(name(model.city), extensions));
+			checks.add(CjChecks.file(name(model.city), cjvalExtensions(city, model, options, validators)));
 		}
 		if (run.contains("geometry")) {
 			checks.add(options.profiles.contains("closure") ? GeometryChecks.closure() : GeometryChecks.file());
@@ -247,6 +244,45 @@ public final class ValidateCommand {
 			run.remove("tessera-copy");
 		}
 		return run;
+	}
+
+	/**
+	 * The extensions raw cjval reads: each -e file, and the format's file of each other
+	 * Extension the city names in {@code extensions}, as cjval fetches it by its address.
+	 */
+	private static List<String> cjvalExtensions(String city, Model model, Options options,
+			Map<Path, TesseraValidator> validators) throws IOException {
+		Map<String, String> byName = new LinkedHashMap<>();
+		List<String> out = new ArrayList<>();
+		for (Path extension : options.extensions) {
+			String text = read(extension);
+			out.add(text);
+			byName.put(extensionName(text), text);
+		}
+		JsonNode doc;
+		try {
+			doc = MAPPER.readTree(city);
+		}
+		catch (JacksonException ex) {
+			return out;
+		}
+		if (doc.path("extensions").isObject() && !doc.path("extensions").isEmpty()) {
+			validator(model.schemaDir, validators).extensionsNamed(doc).forEach((name, text) -> {
+				if (!byName.containsKey(name)) {
+					out.add(text);
+				}
+			});
+		}
+		return out;
+	}
+
+	private static String extensionName(String text) {
+		try {
+			return MAPPER.readTree(text).path("name").asString("");
+		}
+		catch (JacksonException ex) {
+			return "";
+		}
 	}
 
 	private static TesseraValidator validator(Path schemaDir, Map<Path, TesseraValidator> validators)
@@ -329,7 +365,9 @@ public final class ValidateCommand {
 				       tessera-tools --version
 
 				Runs every check on a Tessera model, format 0.3.0, and prints one report:
-				  cjval              the CityJSON file: schema and structure (cjval 0.10.0)
+				  cjval              the CityJSON file: schema and structure (cjval 0.10.0), with
+				                     the Extensions it names in `extensions` (the format's files)
+				                     and any -e files
 				  geometry           its surfaces and solids
 				  geojson FILE       the GeoJSON file: RFC 7946
 				  tessera            the format 0.3.0 check: both JSON Schemas, plan twins, the

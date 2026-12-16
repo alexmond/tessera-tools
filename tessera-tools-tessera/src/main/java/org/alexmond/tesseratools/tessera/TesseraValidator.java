@@ -79,6 +79,8 @@ public final class TesseraValidator {
 
 	private final FormatTree tree;
 
+	private final ModelRules rules;
+
 	/**
 	 * Loads the 0.3.0 files from this jar and compiles the two schemas.
 	 */
@@ -196,6 +198,9 @@ public final class TesseraValidator {
 		}
 		JsonNode format = read(formatText);
 		this.tree = format.has("tree") ? FormatTree.of(format.path("tree")) : null;
+		Map<String, Integer> decimals = new LinkedHashMap<>();
+		format.path("decimals").properties().forEach((field) -> decimals.put(field.getKey(), field.getValue().asInt()));
+		this.rules = new ModelRules(decimals);
 		format.path("cityjson_own").forEach((name) -> this.cityJsonOwn.add(name.asText()));
 		for (Map.Entry<String, JsonNode> twin : format.path("twins").properties()) {
 			List<String> kinds = new ArrayList<>();
@@ -237,8 +242,8 @@ public final class TesseraValidator {
 		used.forEach((name) -> named.put(name, this.extensionRef.get(name)));
 		ObjectNode plus = FormatRules.plusCopy(city, this.cityJsonOwn, named);
 		List<String> treeProblems = (this.tree != null) ? this.tree.problems(city) : List.of();
-		return new FormatReport(geojson, cityjson, twinErrors, stampProblems, Map.of(), cjval(plus, used),
-				treeProblems);
+		return new FormatReport(geojson, cityjson, twinErrors, stampProblems, Map.of(), cjval(plus, used), treeProblems,
+				this.rules.check(city));
 	}
 
 	/**
@@ -265,6 +270,23 @@ public final class TesseraValidator {
 			cjval = cjval(copy, named);
 		}
 		return new FormatReport(Map.of(), Map.of(), Map.of(), List.of(), problems, cjval, List.of());
+	}
+
+	/**
+	 * The extension files of the Extensions a file names in its {@code extensions}
+	 * member, of those this format carries: what cjval checks a main file with.
+	 * @param doc a CityJSON document
+	 * @return extension name to its file text, in the order the file names them
+	 */
+	public Map<String, String> extensionsNamed(JsonNode doc) {
+		Map<String, String> out = new LinkedHashMap<>();
+		doc.path("extensions").propertyNames().forEach((name) -> {
+			String text = this.extensionText.get(name);
+			if (text != null) {
+				out.put(name, text);
+			}
+		});
+		return out;
 	}
 
 	/**

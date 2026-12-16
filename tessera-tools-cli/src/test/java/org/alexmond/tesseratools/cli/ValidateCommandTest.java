@@ -30,7 +30,9 @@ import org.alexmond.tesseratools.tessera.TesseraValidator;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The combined command on the core's synthetic seed pair (format 0.3.0).
+ * The combined command on the core's synthetic seed pair (format 0.3.0), with a register
+ * (+sources) declared by the tessera Extension it names and the terrain's ground stated,
+ * so that it keeps the published format rules.
  */
 class ValidateCommandTest {
 
@@ -173,14 +175,19 @@ class ValidateCommandTest {
 	}
 
 	@Test
-	void extensionFilesGoToRawCjval() throws IOException {
+	void rawCjvalReadsTheExtensionsAFileNamesAndExtensionFiles() throws IOException {
 		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
 		ObjectNode plus = FormatRules.plusCopy(doc, Set.of("measuredHeight", "roofType"),
 				Map.of("tessera", MAPPER.createObjectNode().put("url", "x").put("version", "0.3.0")));
 		Path file = this.directory.resolve("plus.city.json");
 		Files.writeString(file, plus.toString());
-		Result without = run(file.toString(), "--only", "cjval", "-r");
-		assertThat(without.code).isEqualTo(1);
+		Result named = run(file.toString(), "--only", "cjval", "-r");
+		assertThat(named.code).as("the format's file of the Extension it names").isZero();
+		ObjectNode unnamed = plus.deepCopy();
+		unnamed.remove("extensions");
+		Path bare = this.directory.resolve("unnamed.city.json");
+		Files.writeString(bare, unnamed.toString());
+		assertThat(run(bare.toString(), "--only", "cjval", "-r").code).isEqualTo(1);
 		Path extension = this.directory.resolve("tessera.ext.json");
 		Files.writeString(extension, new TesseraSchema().extension());
 		Result with = run(file.toString(), "--only", "cjval", "-e", extension.toString(), "-r");

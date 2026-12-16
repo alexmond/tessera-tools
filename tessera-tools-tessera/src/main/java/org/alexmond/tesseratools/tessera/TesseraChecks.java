@@ -28,6 +28,16 @@ public final class TesseraChecks {
 	 */
 	static final String NO_TREE = "tree: the parent and type rule (F4: K2, K7); the format files carry no kinds table";
 
+	/**
+	 * Listed as not checked: the format rules that need geometry, not ported yet.
+	 */
+	static final String NOT_YET = "rests-on-support, within-support: not ported yet";
+
+	/**
+	 * Listed as not checked: the optional profile rules.
+	 */
+	static final String PROFILE = "profile tessera-quality: " + String.join(", ", ModelRules.PROFILE);
+
 	private TesseraChecks() {
 	}
 
@@ -65,6 +75,7 @@ public final class TesseraChecks {
 			out.add((colon > 0) ? Finding.error("tree", message.substring(0, colon), message.substring(colon + 2))
 					: Finding.error("tree", "", message));
 		}
+		report.rules().forEach((found) -> out.add(Finding.error(found.rule(), found.id(), found.message())));
 		return out;
 	}
 
@@ -93,7 +104,12 @@ public final class TesseraChecks {
 
 		@Override
 		public CheckResult check(String text) {
-			List<String> notChecked = this.validator.checksTree() ? List.of() : List.of(NO_TREE);
+			List<String> notChecked = new ArrayList<>();
+			if (!this.validator.checksTree()) {
+				notChecked.add(NO_TREE);
+			}
+			notChecked.add(NOT_YET);
+			notChecked.add(PROFILE);
 			return run(name(), text, (city) -> this.validator.validate(city, this.geo), notChecked);
 		}
 
