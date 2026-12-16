@@ -140,10 +140,39 @@ class TesseraCommandTest {
 		assertThat(none.err).contains("Cannot read schema folder");
 	}
 
+	@Test
+	void theReleaseFolderGivesFormatJsonAndTheStamp() throws IOException {
+		Path release = layerRelease();
+		Path format = release.resolve(TesseraValidator.FORMAT);
+		ObjectNode facts = (ObjectNode) MAPPER.readTree(format.toFile());
+		facts.putObject("stamp").put("name", "tessera").put("version", "0.3.1");
+		Files.writeString(format, facts.toString());
+		Result stamp = run(this.city.toString(), "-d", release.toString());
+		assertThat(stamp.code).isEqualTo(1);
+		assertThat(stamp.out).contains("stamp").contains("0.3.1");
+		facts.remove("stamp");
+		Files.writeString(format, facts.toString());
+		Path extension = release.resolve(TesseraValidator.EXTENSION);
+		ObjectNode ext = (ObjectNode) MAPPER.readTree(extension.toFile());
+		ext.put("version", "0.3.2");
+		Files.writeString(extension, ext.toString());
+		Result fallback = run(this.city.toString(), "-d", release.toString());
+		assertThat(fallback.code).isEqualTo(1);
+		assertThat(fallback.out).contains("stamp").contains("0.3.2");
+		Files.writeString(format, "{}");
+		Result empty = run(this.city.toString(), "-d", release.toString());
+		assertThat(empty.code).isEqualTo(2);
+		assertThat(empty.err).contains("has no \"twins\"");
+		Files.delete(format);
+		Result missing = run(this.city.toString(), "-d", release.toString());
+		assertThat(missing.code).isEqualTo(2);
+		assertThat(missing.err).contains("Cannot read file").contains(TesseraValidator.FORMAT);
+	}
+
 	private Path layerRelease() throws IOException {
 		Path release = Files.createDirectories(this.directory.resolve("release"));
 		for (String name : List.of(TesseraValidator.CITYJSON_SCHEMA, TesseraValidator.GEOJSON_SCHEMA,
-				TesseraValidator.EXTENSION)) {
+				TesseraValidator.EXTENSION, TesseraValidator.FORMAT)) {
 			Files.writeString(release.resolve(name), resource("layer-release/" + name));
 		}
 		return release;

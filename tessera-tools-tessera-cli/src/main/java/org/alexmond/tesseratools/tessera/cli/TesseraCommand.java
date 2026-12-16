@@ -116,8 +116,9 @@ public final class TesseraCommand {
 				  --copy        a publication copy (repeat for more)
 				  --schema-dir  the city's release folder: use its built schemas and extension
 				                (tessera-model.cityjson.schema.json, tessera-model.geojson.schema.json,
-				                tessera.ext.json, and tessera-temporal.ext.json when present) in
-				                place of the format's own. Needed when the city adds words of its own.
+				                tessera.ext.json, format.json, and tessera-temporal.ext.json when
+				                present) in place of the format's own; nothing comes from this jar.
+				                Needed when the city adds words of its own.
 				  --report      print the JSON report
 				  --summary     print one status line
 

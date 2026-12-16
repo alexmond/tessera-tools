@@ -49,6 +49,12 @@ public final class TesseraValidator {
 	public static final String EXTENSION = "tessera.ext.json";
 
 	/**
+	 * The format facts' file name: twins, {@code cityjson_own}, the tree kinds and the
+	 * stamp.
+	 */
+	public static final String FORMAT = "format.json";
+
+	/**
 	 * The {@code tessera_temporal} extension's file name.
 	 */
 	public static final String TEMPORAL_EXTENSION = "tessera-temporal.ext.json";
@@ -93,9 +99,8 @@ public final class TesseraValidator {
 	}
 
 	/**
-	 * Uses a city's own built files in place of the ones in this jar: the core writes
-	 * them into a release folder when the city has a layer of its own words. Only these
-	 * files are used; nothing comes from the jar but the twin kinds.
+	 * A city's own schemas and extensions with the jar's {@code format.json}. Prefer
+	 * {@link #fromReleaseFolder}, which takes every file from the city's folder.
 	 * @param cityJsonSchema the CityJSON schema text
 	 * @param geoJsonSchema the GeoJSON schema text
 	 * @param extension the {@code tessera} extension text
@@ -105,15 +110,31 @@ public final class TesseraValidator {
 	 */
 	public static TesseraValidator of(String cityJsonSchema, String geoJsonSchema, String extension,
 			String temporalExtension) {
-		return new TesseraValidator(cityJsonSchema, geoJsonSchema, extension, temporalExtension,
+		return of(cityJsonSchema, geoJsonSchema, extension, temporalExtension,
 				TesseraSchema.read(TesseraSchema.FORMAT));
 	}
 
 	/**
+	 * A city's own built files, every one given: nothing comes from this jar.
+	 * @param cityJsonSchema the CityJSON schema text
+	 * @param geoJsonSchema the GeoJSON schema text
+	 * @param extension the {@code tessera} extension text
+	 * @param temporalExtension the {@code tessera_temporal} extension text, or null when
+	 * the release has none
+	 * @param format the {@code format.json} text: twins, {@code cityjson_own}, the tree
+	 * kinds and the stamp
+	 * @return the validator
+	 */
+	public static TesseraValidator of(String cityJsonSchema, String geoJsonSchema, String extension,
+			String temporalExtension, String format) {
+		return new TesseraValidator(cityJsonSchema, geoJsonSchema, extension, temporalExtension, format);
+	}
+
+	/**
 	 * A city's own built files, from the release folder the core writes:
-	 * {@value #CITYJSON_SCHEMA}, {@value #GEOJSON_SCHEMA} and {@value #EXTENSION} are
-	 * required, {@value #TEMPORAL_EXTENSION} is read when present. Only these files are
-	 * used.
+	 * {@value #CITYJSON_SCHEMA}, {@value #GEOJSON_SCHEMA}, {@value #EXTENSION} and
+	 * {@value #FORMAT} are required, {@value #TEMPORAL_EXTENSION} is read when present.
+	 * Only these files are used: nothing comes from this jar.
 	 * @param folder the release folder
 	 * @return the validator
 	 * @throws IOException when the folder or a required file cannot be read
@@ -127,8 +148,15 @@ public final class TesseraValidator {
 		String geoJson = readFile(folder.resolve(GEOJSON_SCHEMA));
 		String extension = readFile(folder.resolve(EXTENSION));
 		String temporalText = Files.isRegularFile(temporal) ? readFile(temporal) : null;
+		String format = readFile(folder.resolve(FORMAT));
+		JsonNode facts = read(format);
+		for (String key : List.of("twins", "cityjson_own", "tree")) {
+			if (!facts.has(key)) {
+				throw new IOException("Cannot use " + folder.resolve(FORMAT) + ": it has no \"" + key + "\"");
+			}
+		}
 		try {
-			return of(cityJson, geoJson, extension, temporalText);
+			return of(cityJson, geoJson, extension, temporalText, format);
 		}
 		catch (RuntimeException ex) {
 			throw new IOException("Cannot use schema folder " + folder + ": " + ex.getMessage(), ex);
@@ -159,7 +187,6 @@ public final class TesseraValidator {
 
 	private TesseraValidator(String cityJsonSchema, String geoJsonSchema, String extension, String temporalExtension,
 			String formatText) {
-		TesseraSchema files = new TesseraSchema();
 		SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
 		this.cityJsonSchema = compile(registry, cityJsonSchema);
 		this.geoJsonSchema = compile(registry, geoJsonSchema);
@@ -175,10 +202,18 @@ public final class TesseraValidator {
 			twin.getValue().path("kinds").forEach((kind) -> kinds.add(kind.asText()));
 			this.twins.put(twin.getKey(), new FormatRules.Twin(twin.getValue().path("field").asText(), kinds));
 		}
-		ObjectNode want = Jsons.mapper().createObjectNode();
-		want.put("name", files.extensionName());
-		want.put("version", files.release());
-		this.stamp = want;
+		if (format.path("stamp").isObject()) {
+			this.stamp = format.get("stamp").deepCopy();
+		}
+		else {
+			// No stamp key: the stamp is the tessera extension's own name and version,
+			// from the same files as everything else.
+			JsonNode ext = read(extension);
+			ObjectNode want = Jsons.mapper().createObjectNode();
+			want.put("name", ext.path("name").asString(""));
+			want.put("version", ext.path("version").asString(""));
+			this.stamp = want;
+		}
 	}
 
 	/**
