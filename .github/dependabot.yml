@@ -6,6 +6,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    ignore:
+      # spring-javaformat's checks (SpringChecks) are built on checkstyle 9.3 and use
+      # JavadocStyleCheck, which checkstyle 13 removed: 12.x is the newest line they run on.
+      - dependency-name: "com.puppycrawl.tools:checkstyle"
+        versions: [">= 13"]
     groups:
       # Batch routine version bumps into one PR to cut noise; security updates
       # still come through as their own PRs.
