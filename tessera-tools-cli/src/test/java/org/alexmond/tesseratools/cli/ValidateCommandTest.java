@@ -279,6 +279,70 @@ class ValidateCommandTest {
 		assertThat(vocabulary.path("not_checked")).hasSize(4);
 	}
 
+	@Test
+	void theEvidenceModeChecksAForeignGeoJsonFile() throws IOException {
+		Path schema = declare("f040/tessera-evidence.geojson.schema.json",
+				"{\"facets\": [\"object\", \"position\", \"shape\"]}");
+		Result valid = run(copy("f040/g1-valid.geojson").toString(), "--evidence", "--evidence-schema",
+				schema.toString(), "-r");
+		assertThat(valid.code).as(valid.out).isZero();
+		assertThat(validators(valid.out)).containsExactly("geojson", "evidence");
+		for (String bad : List.of("g2-bad-ptier.geojson", "g3-bad-sources.geojson")) {
+			Result result = run(copy("f040/" + bad).toString(), "--evidence", "--evidence-schema", schema.toString(),
+					"-r");
+			assertThat(result.code).as(bad + result.out).isEqualTo(1);
+			assertThat(codes(result.out)).as(bad).contains("evidence-schema");
+		}
+		Result facet = run(copy("f040/g4-unknown-facet.geojson").toString(), "--evidence", "--evidence-schema",
+				schema.toString(), "-r");
+		assertThat(facet.code).isEqualTo(1);
+		assertThat(finding(facet.out, "facet-undeclared").path("message").asString()).contains("'caryatids'");
+		Result noSchema = run(copy("f040/g1-valid.geojson").toString(), "--evidence");
+		assertThat(noSchema.code).isEqualTo(2);
+		assertThat(noSchema.err).contains("--evidence-schema");
+		ObjectNode outside = (ObjectNode) MAPPER.readTree(schema.toFile());
+		((ObjectNode) outside.at("/properties/features/items/properties/properties/properties/assessment")).put("$ref",
+				"https://formats.example.invalid/elsewhere.json#/x");
+		Path elsewhere = this.directory.resolve("elsewhere.geojson.schema.json");
+		Files.writeString(elsewhere, outside.toString());
+		Result external = run(copy("f040/g1-valid.geojson").toString(), "--evidence", "--evidence-schema",
+				elsewhere.toString(), "-r");
+		assertThat(external.code).as(external.out + external.err).isEqualTo(2);
+		assertThat(finding(external.out, "cannot_run").path("message").asString())
+			.contains("https://formats.example.invalid/elsewhere.json#/x");
+		Result mixed = run(copy("f040/g1-valid.geojson").toString(), "--evidence", "--only", "cjval");
+		assertThat(mixed.code).isEqualTo(2);
+		assertThat(mixed.err).contains("--evidence chooses its own checks");
+		Result alone = run(copy("f040/g1-valid.geojson").toString(), "--evidence-schema", schema.toString());
+		assertThat(alone.code).isEqualTo(2);
+		assertThat(alone.err).contains("--evidence-schema needs --evidence");
+	}
+
+	@Test
+	void theEvidenceModeChecksAForeignCityJsonFile() throws IOException {
+		Path evidence = declare("f040/tessera-evidence.ext.json",
+				"{\"facets\": [\"object\", \"position\", \"shape\"]}");
+		ObjectNode city = (ObjectNode) MAPPER.readTree(resource("f040/a1-valid.city.json"));
+		((ObjectNode) city.at("/CityObjects/b1/attributes/+assessment")).remove("height");
+		Path valid = this.directory.resolve("evidence-only.city.json");
+		Files.writeString(valid, city.toString());
+		Result ok = run(valid.toString(), "--evidence", "-e", evidence.toString(), "-r");
+		assertThat(ok.code).as(ok.out).isZero();
+		assertThat(validators(ok.out)).containsExactly("cjval", "vocabulary", "evidence");
+
+		Result height = run(copy("f040/a1-valid.city.json").toString(), "--evidence", "-e", evidence.toString(), "-r");
+		assertThat(height.code).isEqualTo(1);
+		assertThat(finding(height.out, "facet-undeclared").path("message").asString()).contains("'height'");
+
+		Result kind = run(copy("f040/a3-kind-no-tessera.city.json").toString(), "--evidence", "-e", evidence.toString(),
+				"-r");
+		assertThat(kind.code).isEqualTo(1);
+		JsonNode beyond = finding(kind.out, "beyond-evidence");
+		assertThat(beyond.path("warning").asBoolean()).as("another layer is allowed beside it").isTrue();
+		assertThat(beyond.path("path").asString()).isEqualTo("b1");
+		assertThat(beyond.path("message").asString()).contains("+kind");
+	}
+
 	private Path declare(String name, String member) throws IOException {
 		ObjectNode extension = (ObjectNode) MAPPER.readTree(resource(name));
 		extension.set("tesseraVocabulary", MAPPER.readTree(member));

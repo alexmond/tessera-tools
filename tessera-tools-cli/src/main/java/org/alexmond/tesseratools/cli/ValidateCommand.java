@@ -34,6 +34,7 @@ import org.alexmond.tesseratools.tessera.RulesText;
 import org.alexmond.tesseratools.tessera.TesseraChecks;
 import org.alexmond.tesseratools.tessera.TesseraSchema;
 import org.alexmond.tesseratools.tessera.TesseraValidator;
+import org.alexmond.tesseratools.tessera.vocabulary.EvidenceChecks;
 import org.alexmond.tesseratools.tessera.vocabulary.VocabularyChecks;
 
 import tools.jackson.core.JacksonException;
@@ -107,7 +108,8 @@ public final class ValidateCommand {
 		}
 		try {
 			CheckReportLlm.Labels labels = options.llm.llm() ? labels(options.model, new HashMap<>()) : null;
-			SequenceResult result = validate(options.model, options, new HashMap<>());
+			SequenceResult result = options.evidence ? evidence(options, new HashMap<>())
+					: validate(options.model, options, new HashMap<>());
 			print(options, result, labels, out);
 			return result.isValid() ? 0 : 1;
 		}
@@ -306,6 +308,54 @@ public final class ValidateCommand {
 	}
 
 	/**
+	 * The evidence-only mode: a foreign CityJSON file (cjval with the extensions it
+	 * declares, the vocabulary rules, and no {@code +} name beyond the evidence layer) or
+	 * a foreign GeoJSON file (RFC 7946 and the evidence layer's GeoJSON schema).
+	 */
+	private static SequenceResult evidence(Options options, Map<Path, TesseraValidator> validators) throws IOException {
+		Model model = options.model;
+		String text = read(model.city);
+		String type = typeOf(text);
+		List<Check> checks = new ArrayList<>();
+		if ("FeatureCollection".equals(type) || "Feature".equals(type)) {
+			if (options.evidenceSchema == null) {
+				throw new IOException("A GeoJSON file in --evidence mode needs --evidence-schema FILE"
+						+ " (the evidence layer's GeoJSON schema)");
+			}
+			checks.add(GeoJsonChecks.file());
+			try {
+				checks.add(EvidenceChecks.geoJson(read(options.evidenceSchema)));
+			}
+			catch (ExtensionRefException ex) {
+				throw ex;
+			}
+			catch (IllegalArgumentException ex) {
+				throw new IOException("Cannot use " + options.evidenceSchema + ": " + ex.getMessage(), ex);
+			}
+		}
+		else {
+			if (options.evidenceSchema != null) {
+				throw new IOException("--evidence-schema is for a GeoJSON file; for a CityJSON file give the"
+						+ " evidence extension with -e");
+			}
+			CjvalExtensions extensions = cjvalExtensions(text, model, options, validators);
+			checks.add(extensions.report(CjChecks.file(name(model.city), extensions.applied())));
+			checks.add(VocabularyChecks.of(extensions.applied()).cityJson());
+			checks.add(EvidenceChecks.cityJson());
+		}
+		return CheckSequence.of(checks.toArray(Check[]::new)).withWaivers(waivers(model, options)).run(text);
+	}
+
+	private static String typeOf(String text) {
+		try {
+			return MAPPER.readTree(text).path("type").asString("");
+		}
+		catch (JacksonException ex) {
+			return "";
+		}
+	}
+
+	/**
 	 * The model's waivers: its own file, else the one given with {@code --waivers}. Each
 	 * file is read once, and an entry naming a validator this command does not have is
 	 * refused, so a mistyped name is not silently ignored.
@@ -455,84 +505,20 @@ public final class ValidateCommand {
 		}
 	}
 
+	/**
+	 * The help text, from {@code usage.txt} beside this class.
+	 * @return the text
+	 */
 	static String usage() {
-		return """
-				Usage: tessera-tools CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
-				                     [--only NAMES] [--no-cjval] [--no-geometry] [--no-format]
-				                     [-e|--extensionfiles EXT]... [--profile NAMES] [-r|--report] [-s|--summary]
-				                     [--format text|llm] [--max-ids N] [--max-lines N] [--rules FILE]
-				                     [--waivers FILE]
-				       tessera-tools --batch [options] < manifest.jsonl
-				       tessera-tools --version
-
-				Runs every check on a Tessera model, format 0.3.0, and prints one report:
-				  cjval              the CityJSON file: schema and structure (cjval 0.10.0), with
-				                     the Extensions it names in `extensions` (the format's files)
-				                     and any -e files
-				  geometry           its surfaces and solids
-				  geojson FILE       the GeoJSON file: RFC 7946
-				  tessera            the format 0.3.0 check: both JSON Schemas, plan twins, the
-				                     parent and type rule, the format stamp, cjval on the + copy
-				                     with the tessera extensions
-				  tessera-copy FILE  a publication copy: it says what the main file says, and
-				                     passes cjval with the extensions it names
-				  vocabulary         the open lists of format 0.4.0: each +kind word and each
-				                     +assessment facet name is declared by one of the applied
-				                     extensions (their "tesseraVocabulary"), a kind object sits
-				                     only on its own kind, and at most one per object (K4).
-				                     Runs when an applied extension declares words, or when
-				                     named in --only
-
-				  --geojson      the model's GeoJSON file
-				  --copy         a publication copy (repeat for more)
-				  --schema-dir   the city's release folder: its built schemas, extensions and
-				                 format.json, in place of the format's own; a missing file is an error
-				  --only NAMES   run only these validators, comma-separated:
-				                 cjval, geometry, geojson, tessera, tessera-copy, vocabulary
-				  --no-cjval     skip raw cjval (the tessera check still runs cjval on the + copy)
-				  --no-geometry  skip the surface and solid check
-				  --no-format    skip the format check (tessera and tessera-copy), for a CityJSON
-				                 file that is not a Tessera model
-				  -e EXT         an extension file for raw cjval (repeat for more). It is applied
-				                 only when the file declares it in `extensions` (by name, else
-				                 by url); one the file does not declare is a warning, and a
-				                 declared extension with no schema is an error. A schema with
-				                 a $ref to another file cannot be checked (exit 2); nothing
-				                 is downloaded
-				  --profile NAMES  closure: the geometry check runs on solids only, and reports
-				                 only 301, 302, 303, 305, 307 and 405 (is each shell closed)
-				  --batch        read a manifest on stdin, one JSON object per line:
-				                 {"city": F, "geojson": F, "copies": [F], "schema_dir": D, "only": [N],
-				                  "rules": F, "waivers": F}
-				                 (only "city" is required); print one check_report per line, in
-				                 order, with "line": N. The options above apply to every line;
-				                 a line's "only" replaces --only.
-				  --report       print the JSON report
-				  --summary      print one status line
-				  --format llm   print plain lines a model reads as they are: a verdict, counts
-				                 per rule, then each rule's findings, repeated ones grouped;
-				                 the same findings as --report; with --batch, one block per
-				                 line in place of the JSON lines (text, the default, keeps them)
-				  --max-ids N    with --format llm: object ids shown per grouped line (10)
-				  --max-lines N  with --format llm: lines per file (200); finding lines past
-				                 it are cut, every rule's header and fix line are kept
-				  --waivers FILE the owner's accepted findings and skipped rules, as JSON or YAML
-				                 (.yaml/.yml):
-				                 {"waive": [{check, code, path, who, date, reason}], "skip":
-				                 [{check, code, who, date, reason}]}. A waived finding is still
-				                 reported with its reason and does not make the file invalid; a
-				                 waiver that matches nothing is a warning
-				  --rules FILE   with --format llm: the rules.json that names each format rule
-				                 and says how to fix a finding. Default: the schema folder's
-				                 rules.json when --schema-dir is given (none there: rule ids
-				                 only), else the copy in the jar. The checks never read it.
-				  --version      print the tools version and the format it pins
-
-				Exit status: 0 valid, 1 invalid, 2 the command could not be run. In batch mode:
-				2 when any line could not run (its report has a "run" validator with a
-				cannot_run finding), else 1 when any line is invalid, else 0.
-				Warnings do not make the file invalid.
-				""";
+		try (InputStream stream = ValidateCommand.class.getResourceAsStream("usage.txt")) {
+			if (stream == null) {
+				throw new IllegalStateException("usage.txt is missing from the jar");
+			}
+			return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+		}
+		catch (IOException ex) {
+			throw new IllegalStateException("Cannot read usage.txt", ex);
+		}
 	}
 
 	/**
@@ -616,6 +602,10 @@ public final class ValidateCommand {
 
 		private boolean noFormat;
 
+		private boolean evidence;
+
+		private Path evidenceSchema;
+
 		private List<String> only;
 
 		private final Set<String> profiles = new LinkedHashSet<>();
@@ -669,8 +659,11 @@ public final class ValidateCommand {
 					case "--no-format" -> {
 						options.noFormat = true;
 					}
+					case "--evidence" -> {
+						options.evidence = true;
+					}
 					case "--geojson", "-g", "--copy", "-c", "--schema-dir", "-d", "-e", "--extensionfiles", "--only",
-							"--profile", "--rules" -> {
+							"--profile", "--rules", "--evidence-schema" -> {
 						if (i + 1 >= args.length) {
 							options.error = arg + " needs a value";
 							return options;
@@ -699,6 +692,15 @@ public final class ValidateCommand {
 			else if (this.batch && (this.report || this.summary)) {
 				this.error = "--batch prints one JSON report per line, or --format llm; drop --report and --summary.";
 			}
+			else if (this.evidence && (this.batch || this.model.geojson != null || !this.model.copies.isEmpty()
+					|| this.model.schemaDir != null || this.only != null || !this.profiles.isEmpty() || this.noCjval
+					|| this.noGeometry || this.noFormat)) {
+				this.error = "--evidence chooses its own checks; it takes one file, -e, --evidence-schema,"
+						+ " --waivers and the output options.";
+			}
+			else if (this.evidenceSchema != null && !this.evidence) {
+				this.error = "--evidence-schema needs --evidence.";
+			}
 			else if (this.waivers.error() != null) {
 				this.error = this.waivers.error();
 			}
@@ -720,6 +722,9 @@ public final class ValidateCommand {
 				}
 				case "--rules" -> {
 					this.model.rules = Path.of(value);
+				}
+				case "--evidence-schema" -> {
+					this.evidenceSchema = Path.of(value);
 				}
 				case "-e", "--extensionfiles" -> {
 					this.extensions.add(Path.of(value));

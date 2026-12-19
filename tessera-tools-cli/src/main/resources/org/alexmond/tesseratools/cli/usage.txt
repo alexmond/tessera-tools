@@ -1,0 +1,84 @@
+Usage: tessera-tools CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
+                     [--only NAMES] [--no-cjval] [--no-geometry] [--no-format]
+                     [-e|--extensionfiles EXT]... [--profile NAMES] [-r|--report] [-s|--summary]
+                     [--format text|llm] [--max-ids N] [--max-lines N] [--rules FILE]
+                     [--waivers FILE]
+       tessera-tools FILE --evidence [-e EXT]... [--evidence-schema SCHEMA] [output options]
+       tessera-tools --batch [options] < manifest.jsonl
+       tessera-tools --version
+
+Runs every check on a Tessera model, format 0.3.0, and prints one report:
+  cjval              the CityJSON file: schema and structure (cjval 0.10.0), with
+                     the Extensions it names in `extensions` (the format's files)
+                     and any -e files
+  geometry           its surfaces and solids
+  geojson FILE       the GeoJSON file: RFC 7946
+  tessera            the format 0.3.0 check: both JSON Schemas, plan twins, the
+                     parent and type rule, the format stamp, cjval on the + copy
+                     with the tessera extensions
+  tessera-copy FILE  a publication copy: it says what the main file says, and
+                     passes cjval with the extensions it names
+  vocabulary         the open lists of format 0.4.0: each +kind word and each
+                     +assessment facet name is declared by one of the applied
+                     extensions (their "tesseraVocabulary"), a kind object sits
+                     only on its own kind, and at most one per object (K4).
+                     Runs when an applied extension declares words, or when
+                     named in --only
+
+  --geojson      the model's GeoJSON file
+  --copy         a publication copy (repeat for more)
+  --schema-dir   the city's release folder: its built schemas, extensions and
+                 format.json, in place of the format's own; a missing file is an error
+  --only NAMES   run only these validators, comma-separated:
+                 cjval, geometry, geojson, tessera, tessera-copy, vocabulary
+  --no-cjval     skip raw cjval (the tessera check still runs cjval on the + copy)
+  --no-geometry  skip the surface and solid check
+  --no-format    skip the format check (tessera and tessera-copy), for a CityJSON
+                 file that is not a Tessera model
+  -e EXT         an extension file for raw cjval (repeat for more). It is applied
+                 only when the file declares it in `extensions` (by name, else
+                 by url); one the file does not declare is a warning, and a
+                 declared extension with no schema is an error. A schema with
+                 a $ref to another file cannot be checked (exit 2); nothing
+                 is downloaded
+  --profile NAMES  closure: the geometry check runs on solids only, and reports
+                 only 301, 302, 303, 305, 307 and 405 (is each shell closed)
+  --evidence     check a foreign file that uses only the tessera evidence layer
+                 (assessment, dating, sources). A CityJSON file: cjval with
+                 the evidence extension (-e), the vocabulary rules, and no +
+                 name beyond +assessment, +dating and the root +sources. A
+                 GeoJSON file: RFC 7946 and --evidence-schema
+  --evidence-schema SCHEMA  with --evidence, for a GeoJSON file: the evidence
+                 layer's JSON Schema (properties.assessment, properties.dating,
+                 sources); its "tesseraVocabulary" names the facets
+  --batch        read a manifest on stdin, one JSON object per line:
+                 {"city": F, "geojson": F, "copies": [F], "schema_dir": D, "only": [N],
+                  "rules": F, "waivers": F}
+                 (only "city" is required); print one check_report per line, in
+                 order, with "line": N. The options above apply to every line;
+                 a line's "only" replaces --only.
+  --report       print the JSON report
+  --summary      print one status line
+  --format llm   print plain lines a model reads as they are: a verdict, counts
+                 per rule, then each rule's findings, repeated ones grouped;
+                 the same findings as --report; with --batch, one block per
+                 line in place of the JSON lines (text, the default, keeps them)
+  --max-ids N    with --format llm: object ids shown per grouped line (10)
+  --max-lines N  with --format llm: lines per file (200); finding lines past
+                 it are cut, every rule's header and fix line are kept
+  --waivers FILE the owner's accepted findings and skipped rules, as JSON or YAML
+                 (.yaml/.yml):
+                 {"waive": [{check, code, path, who, date, reason}], "skip":
+                 [{check, code, who, date, reason}]}. A waived finding is still
+                 reported with its reason and does not make the file invalid; a
+                 waiver that matches nothing is a warning
+  --rules FILE   with --format llm: the rules.json that names each format rule
+                 and says how to fix a finding. Default: the schema folder's
+                 rules.json when --schema-dir is given (none there: rule ids
+                 only), else the copy in the jar. The checks never read it.
+  --version      print the tools version and the format it pins
+
+Exit status: 0 valid, 1 invalid, 2 the command could not be run. In batch mode:
+2 when any line could not run (its report has a "run" validator with a
+cannot_run finding), else 1 when any line is invalid, else 0.
+Warnings do not make the file invalid.
