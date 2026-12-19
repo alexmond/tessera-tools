@@ -90,6 +90,68 @@ class VocabularyChecksTest {
 	}
 
 	@Test
+	void aPlanTwinCarriesOneKindObjectOfAKindItCopies() throws IOException {
+		ObjectNode city = city("b1-two-ext.city.json");
+		ObjectNode attributes = (ObjectNode) city.at("/CityObjects/b1/attributes");
+		attributes.remove("+theatre");
+		attributes.put("+kind", "corridor").put("+corridor_of", "s1");
+		attributes.putObject("+street").put("width_m", 6);
+		String streets = streets();
+		assertThat(run(city, evidence(), base(), theatre(), streets).getFindings()).as("a corridor with +street")
+			.isEmpty();
+		attributes.remove("+street");
+		assertThat(run(city, evidence(), base(), theatre(), streets).getFindings()).as("no kind object").isEmpty();
+		attributes.putObject("+square").put("paved", true);
+		attributes.putObject("+street").put("width_m", 6);
+		List<Finding> two = run(city, evidence(), base(), theatre(), streets).getFindings();
+		assertThat(two).extracting(Finding::getCode).containsExactly(VocabularyChecks.SEVERAL);
+		attributes.remove("+square");
+		attributes.remove("+street");
+		attributes.putObject("+theatre").put("rows", 3);
+		List<Finding> foreign = run(city, evidence(), base(), theatre(), streets).getFindings();
+		assertThat(foreign).extracting(Finding::getCode).containsExactly(VocabularyChecks.OWN_KIND);
+		assertThat(foreign.get(0).getMessage()).contains("+theatre").contains("plan twin of street, square");
+	}
+
+	@Test
+	void aMalformedTwinOfIsAFinding() {
+		ObjectNode bad = MAPPER.createObjectNode().put("type", "CityJSONExtension").put("name", "tessera-bad");
+		ObjectNode kinds = bad.putObject(ExtensionVocabulary.MEMBER).putObject("kinds");
+		kinds.putObject("corridor").putObject("twinOf").put("field", "corridor_of");
+		kinds.putObject("outline")
+			.put("kindObject", "+outline")
+			.putObject("twinOf")
+			.put("field", "outline_of")
+			.putArray("kinds")
+			.add("building");
+		ExtensionVocabulary vocabulary = ExtensionVocabulary.read(bad);
+		assertThat(vocabulary.twins()).isEmpty();
+		assertThat(vocabulary.problems()).hasSize(2)
+			.anySatisfy((problem) -> assertThat(problem).contains("corridor.twinOf is not"))
+			.anySatisfy((problem) -> assertThat(problem).contains("outline has both twinOf and kindObject"));
+	}
+
+	/**
+	 * An extension declaring two kinds with kind objects and a plan twin of both, as the
+	 * format 0.4.0 base does.
+	 */
+	private static String streets() {
+		ObjectNode extension = MAPPER.createObjectNode()
+			.put("type", "CityJSONExtension")
+			.put("name", "tessera-streets");
+		ObjectNode kinds = extension.putObject(ExtensionVocabulary.MEMBER).putObject("kinds");
+		kinds.putObject("street").put("kindObject", "+street");
+		kinds.putObject("square").put("kindObject", "+square");
+		kinds.putObject("corridor")
+			.putObject("twinOf")
+			.put("field", "corridor_of")
+			.putArray("kinds")
+			.add("street")
+			.add("square");
+		return extension.toString();
+	}
+
+	@Test
 	void withoutAnyDeclarationTheRulesAreNotChecked() throws IOException {
 		CheckResult result = run("b3-kinds.city.json", text("f040/tessera-evidence.ext.json"),
 				text("f040/tessera-theatre.ext.json"));

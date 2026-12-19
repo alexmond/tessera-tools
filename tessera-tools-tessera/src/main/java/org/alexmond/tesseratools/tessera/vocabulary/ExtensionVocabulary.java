@@ -28,13 +28,16 @@ import tools.jackson.databind.json.JsonMapper;
  *   "kinds": {
  *     "theatre": {"kindObject": "+theatre"},
  *     "odeion": {"kindObject": "+theatre"},
- *     "building": {}
+ *     "building": {},
+ *     "corridor": {"twinOf": {"field": "corridor_of", "kinds": ["street"]}}
  *   },
  *   "facets": ["object", "position", "shape"]
  * }
  * </pre>
  *
- * A kind with no {@code kindObject} has none. {@code kinds} and {@code facets} are each
+ * A kind with no {@code kindObject} has none. A kind with {@code twinOf} is a plan twin:
+ * it names its source in {@code field}, copies one of {@code kinds}, and may carry the
+ * kind object of that source kind (F20). {@code kinds} and {@code facets} are each
  * optional; an extension declares only what it brings. The same member may sit at the top
  * of a GeoJSON JSON Schema, where it is an unknown keyword that validators ignore.
  */
@@ -51,6 +54,8 @@ public final class ExtensionVocabulary {
 
 	private final Map<String, String> kinds;
 
+	private final Map<String, Twin> twins;
+
 	private final Set<String> facets;
 
 	private final boolean declaresKinds;
@@ -59,10 +64,11 @@ public final class ExtensionVocabulary {
 
 	private final List<String> problems;
 
-	private ExtensionVocabulary(String extension, Map<String, String> kinds, boolean declaresKinds, Set<String> facets,
-			boolean declaresFacets, List<String> problems) {
+	private ExtensionVocabulary(String extension, Map<String, String> kinds, Map<String, Twin> twins,
+			boolean declaresKinds, Set<String> facets, boolean declaresFacets, List<String> problems) {
 		this.extension = extension;
 		this.kinds = Collections.unmodifiableMap(kinds);
+		this.twins = Collections.unmodifiableMap(twins);
 		this.declaresKinds = declaresKinds;
 		this.facets = Collections.unmodifiableSet(facets);
 		this.declaresFacets = declaresFacets;
@@ -101,23 +107,25 @@ public final class ExtensionVocabulary {
 		}
 		List<String> problems = new ArrayList<>();
 		Map<String, String> kinds = new LinkedHashMap<>();
+		Map<String, Twin> twins = new LinkedHashMap<>();
 		Set<String> facets = new LinkedHashSet<>();
 		if (!member.isObject()) {
 			problems.add(MEMBER + " is not an object");
-			return new ExtensionVocabulary(name, kinds, false, facets, false, problems);
+			return new ExtensionVocabulary(name, kinds, twins, false, facets, false, problems);
 		}
 		JsonNode kindNode = member.get("kinds");
 		if (kindNode != null) {
-			readKinds(kindNode, kinds, problems);
+			readKinds(kindNode, kinds, twins, problems);
 		}
 		JsonNode facetNode = member.get("facets");
 		if (facetNode != null) {
 			readFacets(facetNode, facets, problems);
 		}
-		return new ExtensionVocabulary(name, kinds, kindNode != null, facets, facetNode != null, problems);
+		return new ExtensionVocabulary(name, kinds, twins, kindNode != null, facets, facetNode != null, problems);
 	}
 
-	private static void readKinds(JsonNode node, Map<String, String> kinds, List<String> problems) {
+	private static void readKinds(JsonNode node, Map<String, String> kinds, Map<String, Twin> twins,
+			List<String> problems) {
 		if (!node.isObject()) {
 			problems.add(MEMBER + ".kinds is not an object");
 			return;
@@ -131,7 +139,39 @@ public final class ExtensionVocabulary {
 				problems.add(MEMBER + ".kinds." + entry.getKey() + ".kindObject is not a \"+\" attribute name");
 			}
 			kinds.put(entry.getKey(), (kindObject != null && kindObject.isString()) ? kindObject.asString() : null);
+			JsonNode twinOf = entry.getValue().get("twinOf");
+			if (twinOf != null) {
+				Twin twin = twin(twinOf);
+				if (twin == null) {
+					problems.add(MEMBER + ".kinds." + entry.getKey()
+							+ ".twinOf is not {\"field\": a name, \"kinds\": a list of kind words}");
+				}
+				else if (kindObject != null) {
+					problems.add(MEMBER + ".kinds." + entry.getKey()
+							+ " has both twinOf and kindObject; a twin carries its source's kind object");
+				}
+				else {
+					twins.put(entry.getKey(), twin);
+				}
+			}
 		});
+	}
+
+	private static Twin twin(JsonNode node) {
+		JsonNode field = node.get("field");
+		JsonNode kinds = node.get("kinds");
+		if (!node.isObject() || field == null || !field.isString() || field.asString().isEmpty() || kinds == null
+				|| !kinds.isArray() || kinds.isEmpty()) {
+			return null;
+		}
+		List<String> words = new ArrayList<>();
+		for (JsonNode kind : kinds) {
+			if (!kind.isString()) {
+				return null;
+			}
+			words.add(kind.asString());
+		}
+		return new Twin(field.asString(), words);
 	}
 
 	private static void readFacets(JsonNode node, Set<String> facets, List<String> problems) {
@@ -166,6 +206,15 @@ public final class ExtensionVocabulary {
 	}
 
 	/**
+	 * The plan twin kinds ({@code twinOf}): each also appears in {@link #kinds()}, with
+	 * no kind object of its own.
+	 * @return twin kind to its link field and source kinds
+	 */
+	public Map<String, Twin> twins() {
+		return this.twins;
+	}
+
+	/**
 	 * Whether the extension declares a kind list (it may be empty).
 	 * @return true when {@code kinds} is present
 	 */
@@ -195,6 +244,20 @@ public final class ExtensionVocabulary {
 	 */
 	public List<String> problems() {
 		return this.problems;
+	}
+
+	/**
+	 * A plan twin kind: the field that names its source feature and the kinds it copies.
+	 *
+	 * @param field the link field, for example {@code corridor_of}
+	 * @param kinds the source kinds
+	 */
+	public record Twin(String field, List<String> kinds) {
+
+		public Twin {
+			kinds = List.copyOf(kinds);
+		}
+
 	}
 
 }

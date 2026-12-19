@@ -25,8 +25,10 @@ import org.alexmond.tesseratools.common.Finding;
  * <ul>
  * <li>{@value #KIND}: a {@code +kind} word no extension declares;</li>
  * <li>{@value #FACET}: a facet name in {@code +assessment} no extension declares;</li>
- * <li>{@value #OWN_KIND}: a kind object on an object of another kind;</li>
- * <li>{@value #SEVERAL}: more than one kind object on one object (K4);</li>
+ * <li>{@value #OWN_KIND}: a kind object on an object of another kind; a plan twin kind
+ * ({@code twinOf}, F20) may carry the kind object of a kind it copies;</li>
+ * <li>{@value #SEVERAL}: more than one kind object on one object (K4), a plan twin
+ * included;</li>
  * <li>{@value #DECLARATION}: an extension's declaration is malformed.</li>
  * </ul>
  * A rule runs only when at least one extension declares the list it needs; otherwise its
@@ -57,6 +59,8 @@ public final class VocabularyChecks {
 
 	private final Map<String, Set<String>> kindObjects = new LinkedHashMap<>();
 
+	private final Map<String, ExtensionVocabulary.Twin> twins = new LinkedHashMap<>();
+
 	private final Set<String> facets = new LinkedHashSet<>();
 
 	private final boolean kinds;
@@ -76,6 +80,7 @@ public final class VocabularyChecks {
 					this.kindObjects.computeIfAbsent(kindObject, (key) -> new TreeSet<>()).add(word);
 				}
 			});
+			this.twins.putAll(vocabulary.twins());
 			this.facets.addAll(vocabulary.facets());
 		}
 		this.kinds = anyKinds;
@@ -229,9 +234,18 @@ public final class VocabularyChecks {
 			findings.add(Finding.error(SEVERAL, id, "The object has " + present.size() + " kind objects ("
 					+ String.join(", ", present) + "); an object has at most one (K4)"));
 		}
+		ExtensionVocabulary.Twin twin = (kind != null) ? this.twins.get(kind) : null;
 		for (String kindObject : present) {
 			Set<String> owners = this.kindObjects.get(kindObject);
-			if (kind == null || !owners.contains(kind)) {
+			if (twin != null) {
+				if (owners.stream().noneMatch(twin.kinds()::contains)) {
+					findings.add(Finding.error(OWN_KIND, id,
+							"Kind object " + kindObject + " belongs to kind " + String.join(" or ", owners)
+									+ ", but the object's +kind '" + kind + "' is a plan twin of "
+									+ String.join(", ", twin.kinds()) + " and may carry only their kind object (F20)"));
+				}
+			}
+			else if (kind == null || !owners.contains(kind)) {
 				findings.add(Finding.error(OWN_KIND, id,
 						"Kind object " + kindObject + " belongs to kind " + String.join(" or ", owners)
 								+ ", but the object's +kind is " + ((kind != null) ? "'" + kind + "'" : "not given")));
