@@ -254,6 +254,39 @@ class ValidateCommandTest {
 		assertThat(byUrl.code).as("matched by its url: " + byUrl.out).isZero();
 	}
 
+	@Test
+	void theVocabularyRulesRunWhenAnAppliedExtensionDeclaresWords() throws IOException {
+		Path city = copy("f040/b3-kinds.city.json");
+		Path evidence = declare("f040/tessera-evidence.ext.json",
+				"{\"facets\": [\"object\", \"position\", \"shape\", \"height\"]}");
+		Path theatre = declare("f040/tessera-theatre.ext.json",
+				"{\"kinds\": {\"theatre\": {\"kindObject\": \"+theatre\"}, \"odeion\": {\"kindObject\": \"+theatre\"}}}");
+		Result result = run(city.toString(), "--no-geometry", "--no-format", "-e", evidence.toString(), "-e",
+				theatre.toString(), "-r");
+		assertThat(result.code).as(result.out).isEqualTo(1);
+		assertThat(validators(result.out)).containsExactly("cjval", "vocabulary");
+		assertThat(codes(result.out)).containsExactly("kind-undeclared", "kind-undeclared");
+
+		Path plain = copy("f040/tessera-theatre.ext.json");
+		Path plainEvidence = copy("f040/tessera-evidence.ext.json");
+		Result none = run(city.toString(), "--no-geometry", "--no-format", "-e", plainEvidence.toString(), "-e",
+				plain.toString(), "-r");
+		assertThat(validators(none.out)).as("no extension declares words").containsExactly("cjval");
+		Result asked = run(city.toString(), "--only", "cjval,vocabulary", "-e", plainEvidence.toString(), "-e",
+				plain.toString(), "-r");
+		JsonNode vocabulary = MAPPER.readTree(asked.out).at("/validators/1");
+		assertThat(vocabulary.path("name").asString()).isEqualTo("vocabulary");
+		assertThat(vocabulary.path("not_checked")).hasSize(4);
+	}
+
+	private Path declare(String name, String member) throws IOException {
+		ObjectNode extension = (ObjectNode) MAPPER.readTree(resource(name));
+		extension.set("tesseraVocabulary", MAPPER.readTree(member));
+		Path file = this.directory.resolve("declared-" + Path.of(name).getFileName());
+		Files.writeString(file, extension.toString());
+		return file;
+	}
+
 	private static List<String> codes(String report) {
 		List<String> codes = new ArrayList<>();
 		MAPPER.readTree(report)

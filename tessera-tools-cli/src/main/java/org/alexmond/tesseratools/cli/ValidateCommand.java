@@ -34,6 +34,7 @@ import org.alexmond.tesseratools.tessera.RulesText;
 import org.alexmond.tesseratools.tessera.TesseraChecks;
 import org.alexmond.tesseratools.tessera.TesseraSchema;
 import org.alexmond.tesseratools.tessera.TesseraValidator;
+import org.alexmond.tesseratools.tessera.vocabulary.VocabularyChecks;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -51,7 +52,8 @@ public final class ValidateCommand {
 	/**
 	 * The validator names {@code --only} accepts.
 	 */
-	static final List<String> VALIDATORS = List.of("cjval", "geometry", "geojson", "tessera", "tessera-copy");
+	static final List<String> VALIDATORS = List.of("cjval", "geometry", "geojson", "tessera", "tessera-copy",
+			"vocabulary");
 
 	/**
 	 * The profiles {@code --profile} accepts.
@@ -266,8 +268,9 @@ public final class ValidateCommand {
 		Set<String> run = selected(model, options);
 		List<Check> checks = new ArrayList<>();
 		CjvalOnce once = new CjvalOnce();
+		CjvalExtensions extensions = (run.contains("cjval") || run.contains("vocabulary"))
+				? cjvalExtensions(city, model, options, validators) : null;
 		if (run.contains("cjval")) {
-			CjvalExtensions extensions = cjvalExtensions(city, model, options, validators);
 			checks.add(once.remember(extensions.report(CjChecks.file(name(model.city), extensions.applied()))));
 		}
 		if (run.contains("geometry")) {
@@ -288,6 +291,12 @@ public final class ValidateCommand {
 					checks.add(new Bound("tessera-copy " + name(copy),
 							TesseraChecks.copy(validator, parse(copy, read(copy))), null));
 				}
+			}
+		}
+		if (run.contains("vocabulary")) {
+			VocabularyChecks vocabulary = VocabularyChecks.of(extensions.applied());
+			if (vocabulary.declared() || model.only != null || options.only != null) {
+				checks.add(vocabulary.cityJson());
 			}
 		}
 		if (checks.isEmpty()) {
@@ -467,13 +476,19 @@ public final class ValidateCommand {
 				                     with the tessera extensions
 				  tessera-copy FILE  a publication copy: it says what the main file says, and
 				                     passes cjval with the extensions it names
+				  vocabulary         the open lists of format 0.4.0: each +kind word and each
+				                     +assessment facet name is declared by one of the applied
+				                     extensions (their "tesseraVocabulary"), a kind object sits
+				                     only on its own kind, and at most one per object (K4).
+				                     Runs when an applied extension declares words, or when
+				                     named in --only
 
 				  --geojson      the model's GeoJSON file
 				  --copy         a publication copy (repeat for more)
 				  --schema-dir   the city's release folder: its built schemas, extensions and
 				                 format.json, in place of the format's own; a missing file is an error
 				  --only NAMES   run only these validators, comma-separated:
-				                 cjval, geometry, geojson, tessera, tessera-copy
+				                 cjval, geometry, geojson, tessera, tessera-copy, vocabulary
 				  --no-cjval     skip raw cjval (the tessera check still runs cjval on the + copy)
 				  --no-geometry  skip the surface and solid check
 				  --no-format    skip the format check (tessera and tessera-copy), for a CityJSON
