@@ -58,7 +58,20 @@ public final class ExtensionCheck {
 		return errors;
 	}
 
+	/**
+	 * Applies one extension. Each error it gives ends with {@code [extension:NAME]}, the
+	 * extension's {@code name}.
+	 */
 	private static void oneExtension(JsonNode city, int versionFile, JsonNode extension, List<String> errors) {
+		List<String> own = new ArrayList<>();
+		applyOne(city, versionFile, extension, own);
+		String suffix = " [extension:" + nameOf(extension) + "]";
+		for (String error : own) {
+			errors.add(error + suffix);
+		}
+	}
+
+	private static void applyOne(JsonNode city, int versionFile, JsonNode extension, List<String> errors) {
 		if (!extension.isObject()) {
 			errors.add("Extension is old (v1.0) or invalid.");
 			return;
