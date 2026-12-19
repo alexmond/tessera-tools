@@ -64,8 +64,18 @@ public final class TesseraCommand {
 					? TesseraValidator.fromReleaseFolder(options.schemaDir) : new TesseraValidator();
 			List<Check> checks = new ArrayList<>();
 			checks.add(TesseraChecks.file(validator, (options.geojson != null) ? parse(options.geojson) : null));
+			List<JsonNode> copies = new ArrayList<>();
 			for (Path copy : options.copies) {
-				checks.add(TesseraChecks.copy(validator, parse(copy)));
+				JsonNode doc = parse(copy);
+				copies.add(doc);
+				checks.add(TesseraChecks.copy(validator, doc));
+			}
+			// a 0.4.0 folder: a declared extension with no file there stops the run
+			validator.readDeclared(city);
+			if (validator.readsExtensionsByName()) {
+				for (JsonNode copy : copies) {
+					validator.declaredExtensions(copy);
+				}
 			}
 			RulesText rules = options.llm.llm() ? RulesText.choose(options.rules, options.schemaDir) : RulesText.NONE;
 			SequenceResult result = CheckSequence.of(checks.toArray(Check[]::new))
@@ -132,7 +142,9 @@ public final class TesseraCommand {
 				                (tessera-model.cityjson.schema.json, tessera-model.geojson.schema.json,
 				                tessera.ext.json, format.json, and tessera-temporal.ext.json when
 				                present) in place of the format's own; nothing comes from this jar.
-				                Needed when the city adds words of its own.
+				                Needed when the city adds words of its own. When its format.json
+				                stamps 0.4.0 or later, each extension the file declares is read as
+				                NAME.ext.json, and no other; a declared one with no file stops (exit 2).
 				  --report      print the JSON report
 				  --summary     print one status line
 				  --format llm  print plain lines a model reads as they are: a verdict, counts

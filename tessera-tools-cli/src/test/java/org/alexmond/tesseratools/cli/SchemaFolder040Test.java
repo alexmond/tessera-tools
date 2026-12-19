@@ -1,0 +1,179 @@
+package org.alexmond.tesseratools.cli;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * A format 0.4.0 schema folder: one {@code <name>.ext.json} per extension, the two
+ * profile schemas and {@code format.json} with the 0.4.0 stamp. The files in
+ * {@code f040-folder/} are the Tessera core's generic seed city
+ * ({@code tessera new-city}, no real place), built as format 0.4.0 with no type extension
+ * ({@code base}) and with {@code tessera-theatre} and one theatre ({@code theatre}), with
+ * the schema folder the core's schema check writes for each. The files both folders share
+ * are in {@code shared/}.
+ */
+class SchemaFolder040Test {
+
+	private static final JsonMapper MAPPER = JsonMapper.builder().build();
+
+	private static final List<String> SHARED = List.of("format.json", "tessera-evidence.ext.json", "tessera.ext.json");
+
+	private static final List<String> OWN = List.of("demo.city.json", "demo.geojson",
+			"tessera-model.cityjson.schema.json", "tessera-model.geojson.schema.json");
+
+	@TempDir
+	Path directory;
+
+	@ParameterizedTest
+	@ValueSource(strings = { "base", "theatre" })
+	void theCoresCallPassesWithEveryDeclaredExtension(String name) throws IOException {
+		Path folder = folder(name);
+		List<String> options = new ArrayList<>();
+		try (var files = Files.list(folder)) {
+			files.filter((file) -> file.getFileName().toString().endsWith(".ext.json"))
+				.sorted()
+				.forEach((file) -> options.addAll(List.of("-e", file.toString())));
+		}
+		ObjectNode line = line(folder);
+		line.putArray("only").add("tessera").add("cjval");
+		Result batch = batch(line.toString(), options.toArray(String[]::new));
+		assertThat(batch.code).as(batch.out).isZero();
+		JsonNode report = MAPPER.readTree(batch.out);
+		assertThat(report.get("valid").asBoolean()).isTrue();
+		Result single = run(folder.resolve("demo.city.json").toString(), "-g",
+				folder.resolve("demo.geojson").toString(), "-d", folder.toString(), "--only", "tessera,cjval", "-r");
+		assertThat(single.code).as(single.out).isZero();
+	}
+
+	@Test
+	void theTesseraBlockChecksTheTheatreWithItsExtension() throws IOException {
+		Path folder = folder("theatre");
+		Result result = run(folder.resolve("demo.city.json").toString(), "-d", folder.toString(), "--only", "tessera",
+				"-r");
+		assertThat(result.code).as(result.out).isZero();
+		Path plain = folder("base");
+		Files.copy(folder.resolve("demo.city.json"), plain.resolve("theatre.city.json"));
+		Files.copy(folder.resolve("tessera-theatre.ext.json"), plain.resolve("tessera-theatre.ext.json"));
+		Result other = run(plain.resolve("theatre.city.json").toString(), "-d", plain.toString(), "--only", "tessera",
+				"-r");
+		assertThat(other.code).as("the base profile schema has no theatre").isEqualTo(1);
+	}
+
+	@Test
+	void aDeclaredExtensionWithNoFileStopsTheRunAndIsNamed() throws IOException {
+		Path folder = folder("theatre");
+		Files.delete(folder.resolve("tessera-theatre.ext.json"));
+		String city = folder.resolve("demo.city.json").toString();
+		for (String only : List.of("tessera", "cjval", "vocabulary", "tessera,cjval")) {
+			Result result = run(city, "-d", folder.toString(), "--only", only);
+			assertThat(result.code).as(only).isEqualTo(2);
+			assertThat(result.err).as(only)
+				.contains("declares extension 'tessera-theatre'")
+				.contains("tessera-theatre.ext.json");
+		}
+		Result batch = batch(line(folder).toString());
+		assertThat(batch.code).isEqualTo(2);
+		JsonNode finding = MAPPER.readTree(batch.out).get("validators").get(0).get("findings").get(0);
+		assertThat(finding.get("code").asString()).isEqualTo("cannot_run");
+		assertThat(finding.get("message").asString()).contains("tessera-theatre.ext.json");
+	}
+
+	@Test
+	void anExtensionFileTheCityDoesNotDeclareIsNeverRead() throws IOException {
+		Path folder = folder("base");
+		Files.writeString(folder.resolve("tessera-theatre.ext.json"), "{");
+		Files.writeString(folder.resolve("tessera-temporal.ext.json"), "{");
+		String city = folder.resolve("demo.city.json").toString();
+		Result result = run(city, "-g", folder.resolve("demo.geojson").toString(), "-d", folder.toString(), "--only",
+				"tessera,cjval", "-r");
+		assertThat(result.code).as(result.out + result.err).isZero();
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(folder.resolve("demo.city.json").toFile());
+		((ObjectNode) doc.get("extensions")).putObject("tessera-theatre")
+			.put("url", "https://example.org/tessera-theatre.ext.json")
+			.put("version", "0.4.0");
+		Files.writeString(folder.resolve("demo.city.json"), doc.toString());
+		Result declared = run(city, "-d", folder.toString(), "--only", "tessera");
+		assertThat(declared.code).isEqualTo(2);
+		assertThat(declared.err).contains("Cannot parse").contains("tessera-theatre.ext.json");
+	}
+
+	@Test
+	void aBrokenCityIsLeftToTheChecks() throws IOException {
+		Path folder = folder("base");
+		Path broken = folder.resolve("broken.city.json");
+		Files.writeString(broken, "{");
+		Result result = run(broken.toString(), "-d", folder.toString(), "--only", "tessera", "-r");
+		assertThat(result.code).isEqualTo(1);
+	}
+
+	private Path folder(String name) throws IOException {
+		Path folder = Files.createDirectories(this.directory.resolve(name));
+		for (String file : SHARED) {
+			Files.writeString(folder.resolve(file), resource("f040-folder/shared/" + file));
+		}
+		List<String> own = new ArrayList<>(OWN);
+		if ("theatre".equals(name)) {
+			own.add("tessera-theatre.ext.json");
+		}
+		for (String file : own) {
+			Files.writeString(folder.resolve(file), resource("f040-folder/" + name + "/" + file));
+		}
+		return folder;
+	}
+
+	private static ObjectNode line(Path folder) {
+		return MAPPER.createObjectNode()
+			.put("city", folder.resolve("demo.city.json").toString())
+			.put("geojson", folder.resolve("demo.geojson").toString())
+			.put("schema_dir", folder.toString());
+	}
+
+	private static Result batch(String manifest, String... options) {
+		List<String> args = new ArrayList<>(List.of("--batch"));
+		args.addAll(List.of(options));
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		ByteArrayOutputStream err = new ByteArrayOutputStream();
+		int code = new ValidateCommand(new ByteArrayInputStream(manifest.getBytes(StandardCharsets.UTF_8)))
+			.run(args.toArray(String[]::new), new PrintStream(out), new PrintStream(err));
+		return new Result(code, out.toString(StandardCharsets.UTF_8), err.toString(StandardCharsets.UTF_8));
+	}
+
+	private static Result run(String... args) {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		ByteArrayOutputStream err = new ByteArrayOutputStream();
+		int code = new ValidateCommand().run(args, new PrintStream(out), new PrintStream(err));
+		return new Result(code, out.toString(StandardCharsets.UTF_8), err.toString(StandardCharsets.UTF_8));
+	}
+
+	private static String resource(String name) throws IOException {
+		try (InputStream in = SchemaFolder040Test.class.getResourceAsStream("/" + name)) {
+			if (in == null) {
+				throw new IOException("Missing test resource " + name);
+			}
+			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+		}
+	}
+
+	private record Result(int code, String out, String err) {
+	}
+
+}

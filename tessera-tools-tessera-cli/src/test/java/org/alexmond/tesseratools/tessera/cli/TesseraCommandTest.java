@@ -153,6 +153,28 @@ class TesseraCommandTest {
 		assertThat(none.err).contains("Cannot read schema folder");
 	}
 
+	/**
+	 * A folder stamped 0.4.0 reads each extension the city declares as
+	 * {@code <name>.ext.json}; one with no file there stops the run, named.
+	 */
+	@Test
+	void aZeroFourFolderStopsOnADeclaredExtensionWithNoFile() throws IOException {
+		Path release = layerRelease();
+		Path format = release.resolve(TesseraValidator.FORMAT);
+		ObjectNode facts = (ObjectNode) MAPPER.readTree(format.toFile());
+		facts.putObject("stamp").put("name", "tessera").put("version", "0.4.0");
+		Files.writeString(format, facts.toString());
+		Files.writeString(release.resolve("tessera-theatre.ext.json"), "{");
+		Result read = run(this.city.toString(), "-d", release.toString());
+		assertThat(read.code).as("an undeclared file is never read; the stamp differs").isEqualTo(1);
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) doc.get("extensions")).putObject("tessera-stoa").put("url", "x").put("version", "0.4.0");
+		Files.writeString(this.city, doc.toString());
+		Result missing = run(this.city.toString(), "-d", release.toString());
+		assertThat(missing.code).isEqualTo(2);
+		assertThat(missing.err).contains("declares extension 'tessera-stoa'").contains("tessera-stoa.ext.json");
+	}
+
 	@Test
 	void theReleaseFolderGivesFormatJsonAndTheStamp() throws IOException {
 		Path release = layerRelease();

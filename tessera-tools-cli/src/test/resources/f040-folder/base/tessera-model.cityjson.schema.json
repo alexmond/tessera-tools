@@ -1,0 +1,3866 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:tessera:schema:tessera-model:0.4.0:cityjson:profile:base",
+ "title": "Tessera model file schema 0.4.0, CityJSON encoding",
+ "description": "Checks a CityJSON file of the Tessera model 0.4.0 (plain attribute names): every object's attributes and its assessment facets. An attribute or facet not listed here is refused. GENERATED from the module files; do not edit by hand.",
+ "type": "object",
+ "required": [
+  "type"
+ ],
+ "properties": {
+  "type": {
+   "const": "CityJSON"
+  }
+ },
+ "$defs": {
+  "dating": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "evidence",
+    "sources"
+   ],
+   "properties": {
+    "earliest": {
+     "type": "integer",
+     "minimum": -20000,
+     "maximum": 20000,
+     "not": {
+      "const": 0
+     },
+     "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+    },
+    "latest": {
+     "type": "integer",
+     "minimum": -20000,
+     "maximum": 20000,
+     "not": {
+      "const": 0
+     },
+     "description": "The last year of the window (inclusive), not before earliest."
+    },
+    "evidence": {
+     "type": "string",
+     "enum": [
+      "measured",
+      "documented",
+      "plausible",
+      "hypothesis"
+     ],
+     "description": "The evidence word for the date."
+    },
+    "p": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "Probability that the date lies in the window."
+    },
+    "basis": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Why the date is what it is, with source and page."
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^S\\d+[a-z]?$"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "at"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^S\\d+[a-z]?$"
+         },
+         "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+         }
+        }
+       }
+      ]
+     },
+     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+     "minItems": 1
+    },
+    "period": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+    }
+   },
+   "description": "One shared dating type: a window of whole years, {earliest, latest} as in the timeline (BCE negative, no year 0, inclusive), with its judgement. Required: the window, the evidence word and at least one source; p, basis and period optional. The same on every object (+dating), inside a material's record, and on a version's start and end (+valid_from, +valid_to). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+   "anyOf": [
+    {
+     "required": [
+      "earliest",
+      "latest"
+     ]
+    },
+    {
+     "required": [
+      "earliest",
+      "basis"
+     ]
+    },
+    {
+     "required": [
+      "latest",
+      "basis"
+     ]
+    }
+   ]
+  },
+  "east_west": {
+   "type": "string",
+   "enum": [
+    "east",
+    "west"
+   ],
+   "description": "East or west."
+  },
+  "assessment_facet": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": false,
+   "properties": {
+    "evidence": {
+     "type": "string",
+     "enum": [
+      "measured",
+      "documented",
+      "plausible",
+      "hypothesis"
+     ],
+     "description": "The evidence word alone."
+    },
+    "note": {
+     "type": "string",
+     "description": "Free words about the assessment (the tail after the word in the old evidence text)."
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4,
+     "description": "The evidence level as a number: 1 measured, 2 documented, 3 plausible, 4 hypothesis (derived)."
+    },
+    "level_basis": {
+     "type": "string",
+     "description": "Which input gave the level, or that it is a rule default (derived)."
+    },
+    "basis": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Why the value is what it is, with source and page."
+    },
+    "method": {
+     "type": "string",
+     "description": "How the value was found (plan, fit, traced, +/- m)."
+    },
+    "source_kind": {
+     "type": "string",
+     "description": "Where the value comes from, as a controlled word (the facet sets the words)."
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^S\\d+[a-z]?$"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "at"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^S\\d+[a-z]?$"
+         },
+         "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+         }
+        }
+       }
+      ]
+     },
+     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id)."
+    },
+    "cite": {
+     "type": "string",
+     "minLength": 1,
+     "description": "One source id with its figure, plan, plate or page (S12 Fig. 4)."
+    },
+    "tolerance_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Horizontal distance within which p holds (m)."
+    },
+    "accuracy_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Stated vertical accuracy (m); absent means none stated."
+    },
+    "p": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "Probability of the facet."
+    },
+    "tier": {
+     "type": "string",
+     "enum": [
+      "very_likely",
+      "probable",
+      "possible",
+      "conjectural",
+      "excluded"
+     ],
+     "description": "The band of p (object facet; derived)."
+    },
+    "by": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^(P\\d+|ai)$"
+     },
+     "description": "Who made the judgement: ids into the sources register (P-numbers for people, ai for an AI). Optional."
+    },
+    "stated": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "value"
+     ],
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "pattern": "^S\\d+[a-z]?$"
+      },
+      "page": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "A value a source gives (a floor's level above sea level, a documented step): value, unit, source, page."
+    },
+    "measured": {
+     "type": "string",
+     "enum": [
+      "surface_as_found",
+      "bedding",
+      "restored_finished_floor",
+      "upper_bound",
+      "lower_bound",
+      "rule_derived",
+      "spot_unspecified"
+     ],
+     "description": "What was measured, for a floor's level (the floor facet): one of the seven words."
+    }
+   }
+  },
+  "assessment": {
+   "type": "object",
+   "minProperties": 1,
+   "propertyNames": {
+    "enum": [
+     "object",
+     "position",
+     "shape",
+     "footprint",
+     "height",
+     "roof",
+     "alignment",
+     "cross_section",
+     "paving",
+     "width",
+     "within",
+     "ground_setting",
+     "rule_level",
+     "section",
+     "step",
+     "interior",
+     "floor",
+     "excavated",
+     "drawn_open",
+     "material",
+     "material_origin",
+     "spolia",
+     "colonnade",
+     "ground",
+     "batter"
+    ]
+   },
+   "properties": {
+    "position": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/assessment_facet"
+      },
+      {
+       "properties": {
+        "source_kind": {
+         "enum": [
+          "schematic",
+          "modern_street_trace_osm"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "material": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/assessment_facet"
+      },
+      {
+       "properties": {
+        "evidence": {
+         "enum": [
+          "documented",
+          "plausible"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "material_origin": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/assessment_facet"
+      },
+      {
+       "properties": {
+        "evidence": {
+         "enum": [
+          "documented",
+          "plausible",
+          "hypothesis"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "ground": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/assessment_facet"
+      },
+      {
+       "properties": {
+        "source_kind": {
+         "enum": [
+          "measured_surface",
+          "excavation_floor",
+          "modelled",
+          "guessed",
+          "modern_surface"
+         ]
+        }
+       },
+       "dependentRequired": {
+        "source_kind": [
+         "evidence",
+         "basis"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/assessment_facet"
+   }
+  },
+  "object_rules": {
+   "required": [
+    "name",
+    "kind",
+    "model_date",
+    "assessment"
+   ],
+   "properties": {
+    "assessment": {
+     "required": [
+      "object",
+      "position",
+      "shape"
+     ],
+     "properties": {
+      "object": {
+       "required": [
+        "p",
+        "tier"
+       ],
+       "allOf": [
+        {
+         "if": {
+          "properties": {
+           "tier": {
+            "const": "very_likely"
+           }
+          },
+          "required": [
+           "tier"
+          ]
+         },
+         "then": {
+          "properties": {
+           "p": {
+            "minimum": 0.9,
+            "maximum": 1
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "tier": {
+            "const": "probable"
+           }
+          },
+          "required": [
+           "tier"
+          ]
+         },
+         "then": {
+          "properties": {
+           "p": {
+            "minimum": 0.7,
+            "maximum": 0.8999
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "tier": {
+            "const": "possible"
+           }
+          },
+          "required": [
+           "tier"
+          ]
+         },
+         "then": {
+          "properties": {
+           "p": {
+            "minimum": 0.4,
+            "maximum": 0.6999
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "tier": {
+            "const": "conjectural"
+           }
+          },
+          "required": [
+           "tier"
+          ]
+         },
+         "then": {
+          "properties": {
+           "p": {
+            "minimum": 0.1,
+            "maximum": 0.3999
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "tier": {
+            "const": "excluded"
+           }
+          },
+          "required": [
+           "tier"
+          ]
+         },
+         "then": {
+          "properties": {
+           "p": {
+            "minimum": 0,
+            "maximum": 0.0999
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "tier": {
+            "const": "excluded"
+           }
+          },
+          "required": [
+           "tier"
+          ]
+         },
+         "else": {
+          "properties": {
+           "sources": {
+            "minItems": 1
+           }
+          }
+         }
+        }
+       ]
+      },
+      "position": {
+       "required": [
+        "level",
+        "tolerance_m",
+        "p"
+       ]
+      },
+      "shape": {
+       "required": [
+        "level",
+        "p"
+       ]
+      }
+     }
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "not": {
+         "enum": [
+          "apse"
+         ]
+        }
+       }
+      },
+      "required": [
+       "kind"
+      ]
+     },
+     "then": {
+      "properties": {
+       "assessment": {
+        "properties": {
+         "object": {
+          "required": [
+           "basis",
+           "sources"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "kind_shared": {
+   "type": "object",
+   "properties": {
+    "variant": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Which variant of the kind's table rule the row takes."
+    },
+    "ground": {
+     "type": "string",
+     "description": "How the structure meets sloping ground (row key ground.mode); the kind object lists its words."
+    },
+    "ground_depth_m": {
+     "type": "number",
+     "description": "Ground modes bed, level and given: bed, how far the back rows are buried below today's ground; level, the graded depth under the plan; given, always 0, in metres.",
+     "minimum": 0
+    },
+    "fill_height_m": {
+     "type": "number",
+     "description": "Ground mode terrace: the fill height at the low side of the platform, in metres.",
+     "minimum": 0
+    },
+    "cut_depth_m": {
+     "type": "number",
+     "description": "Ground mode cut: how far the ground is dug in on the uphill side, in metres.",
+     "minimum": 0
+    },
+    "defaults": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The values that came from a default (a hypothesis): block.field names of the kind's table."
+    },
+    "unchecked": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The table values that were not checked (block.field)."
+    }
+   },
+   "description": "The fields several structure kinds share (variant, defaults, unchecked, ground, ground_depth_m, fill_height_m, cut_depth_m), written once; each kind object refers to the ones it has."
+  },
+  "attributes": {
+   "type": "object",
+   "properties": {
+    "along_from_start_m": {
+     "type": "number",
+     "description": "Distance along the object's line from its start (m). Where a street starts can be fixed by a data rule.",
+     "minimum": 0
+    },
+    "apse": {
+     "$ref": "#/$defs/east_west",
+     "description": "Which end the apse is at."
+    },
+    "base_height_m": {
+     "type": "number",
+     "description": "Bottom of the solid, above (+) or below (-) the object's reference level ref_asl_m (m); negative under ground."
+    },
+    "model_date": {
+     "type": "string",
+     "description": "The model date: the date label the model is drawn for, not the date of the object. The terrain says what date its surface is."
+    },
+    "eave_height_m": {
+     "type": "number",
+     "description": "Eave above the object's reference level ref_asl_m (m)."
+    },
+    "embed_depth_m": {
+     "type": "number",
+     "description": "How far the solid sinks below the lowest ground (m).",
+     "minimum": 0
+    },
+    "external_ref": {
+     "type": "object",
+     "required": [
+      "label",
+      "id"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1
+      },
+      "layer": {
+       "type": "string",
+       "minLength": 1
+      },
+      "id": {
+       "type": [
+        "string",
+        "integer"
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "description": "The object's record in an outside data set: label (the system, for example a cadastre), layer (optional) and id (a string or an integer). Optional; the viewer shows it as one line."
+    },
+    "footprint_across_m": {
+     "type": "number",
+     "description": "Footprint across its street (m).",
+     "exclusiveMinimum": 0
+    },
+    "footprint_along_m": {
+     "type": "number",
+     "description": "Footprint along its street (m).",
+     "exclusiveMinimum": 0
+    },
+    "footprint_ew_m": {
+     "type": "number",
+     "description": "Footprint east-west (m).",
+     "exclusiveMinimum": 0
+    },
+    "footprint_ns_m": {
+     "type": "number",
+     "description": "Footprint north-south (m).",
+     "exclusiveMinimum": 0
+    },
+    "ground_centre_asl_m": {
+     "type": "number",
+     "description": "Ground at the object's centre (m above sea level). Computed from the terrain. Left out when the drawn top is not the stage-1 top (build record: drawn_heights)."
+    },
+    "ground_max_asl_m": {
+     "type": "number",
+     "description": "Highest ground under the object (m above sea level). Computed from the terrain."
+    },
+    "ground_min_asl_m": {
+     "type": "number",
+     "description": "Lowest ground under the object (m above sea level). Computed from the terrain."
+    },
+    "height_m": {
+     "type": "number",
+     "description": "The object's own height (m): a mass's top above its reference level ref_asl_m. The CityJSON of the main build writes measuredHeight (from the ground, CityJSON's own) on the objects it builds (masses, walls, towers); an opening's height is height_m in its kind object (door.height_m, niche.height_m, window.height_m).",
+     "minimum": 0
+    },
+    "kind": {
+     "type": "string",
+     "description": "What the object is. The allowed words depend on the declared modules. The GeoJSON also holds excluded streets and an optional camera.",
+     "enum": [
+      "building",
+      "wall",
+      "tower",
+      "gate",
+      "street",
+      "square",
+      "approach_road",
+      "portico",
+      "apse",
+      "rubble",
+      "pool",
+      "monument",
+      "terrace",
+      "bridge",
+      "terrain",
+      "open_area",
+      "walls",
+      "door",
+      "window",
+      "niche",
+      "stair",
+      "pillar",
+      "passage",
+      "floors",
+      "basin",
+      "room",
+      "vault",
+      "storey",
+      "mosaic",
+      "stream",
+      "conduit",
+      "exedra",
+      "pavement",
+      "platform",
+      "platform_base",
+      "retaining_wall"
+     ]
+    },
+    "layer": {
+     "type": "string",
+     "description": "Set only for objects outside the walls.",
+     "enum": [
+      "extramural"
+     ]
+    },
+    "legacy_id": {
+     "type": "string",
+     "description": "Id in an older model or table, or empty."
+    },
+    "measuredHeight": {
+     "type": "number",
+     "description": "Height of the mass above its base ground (m). CityJSON's own name. On the masses, walls and towers the main build writes, it holds the value the GeoJSON gives as height_m; it is not an alias of height_m, which also holds a part's opening height.",
+     "minimum": 0
+    },
+    "moved_to_wall_m": {
+     "type": "number",
+     "description": "How far a tower or gate was moved to sit on the wall (m).",
+     "minimum": 0
+    },
+    "name": {
+     "type": "string",
+     "description": "Plain name of the object.",
+     "minLength": 1
+    },
+    "not_modelled": {
+     "type": "string",
+     "description": "Parts known from the sources but not drawn."
+    },
+    "notes": {
+     "type": "string",
+     "description": "Free notes."
+    },
+    "dating": {
+     "$ref": "#/$defs/dating",
+     "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+    },
+    "radius_m": {
+     "type": "number",
+     "description": "Radius of a round object (m).",
+     "exclusiveMinimum": 0
+    },
+    "rests_on": {
+     "type": "string",
+     "description": "Id of the object this one stands on."
+    },
+    "within": {
+     "type": "string",
+     "description": "Id of the object whose solid this one lies inside (a substructure in a built-up terrace or podium, e.g. a crypt below a church). Not tested for float: its plan lies inside the support's plan and its base not above the support's top. LoD 3 parts carry their building's."
+    },
+    "roof": {
+     "type": "string",
+     "description": "Roof form. For CityJSON see roofType.",
+     "enum": [
+      "none",
+      "flat",
+      "vault",
+      "open_platform",
+      "timber_gable",
+      "timber_cupola",
+      "timber_flat",
+      "unroofed_stump",
+      "rock_cone",
+      "rock_pyramid"
+     ]
+    },
+    "roofType": {
+     "type": "string",
+     "description": "CityJSON's roof type. Related to roof, which has more words.",
+     "enum": [
+      "flat",
+      "gabled_roof",
+      "dome",
+      "pyramid"
+     ]
+    },
+    "roof_aisle_eave_height_m": {
+     "type": "number",
+     "description": "Aisle eave above the object's reference level ref_asl_m (m)."
+    },
+    "roof_aisle_top_height_m": {
+     "type": "number",
+     "description": "Aisle roof top above the object's reference level ref_asl_m (m)."
+    },
+    "roof_apse_eave_height_m": {
+     "type": "number",
+     "description": "Apse eave above the object's reference level ref_asl_m (m)."
+    },
+    "roof_apse_top_height_m": {
+     "type": "number",
+     "description": "Apse roof top above the object's reference level ref_asl_m (m)."
+    },
+    "roof_eave_height_m": {
+     "type": "number",
+     "description": "Eave above the object's reference level ref_asl_m (m)."
+    },
+    "roof_profile": {
+     "type": "string",
+     "description": "Roof rule used at level of detail 2 (LoD2).",
+     "enum": [
+      "basilica",
+      "hall",
+      "gable",
+      "cupola"
+     ]
+    },
+    "roof_rules": {
+     "type": "string",
+     "description": "Roof rule parameters, as a JSON object written as a string."
+    },
+    "segment": {
+     "type": "integer",
+     "description": "Piece number within a wall stretch.",
+     "minimum": 0
+    },
+    "shape": {
+     "type": "string",
+     "description": "Solid used for the mass. cavea: raked seating, drawn as stepped rows. A city layer may add words.",
+     "enum": [
+      "box",
+      "pyramid",
+      "cylinder",
+      "cavea"
+     ]
+    },
+    "side": {
+     "$ref": "#/$defs/east_west",
+     "description": "Side of the street."
+    },
+    "slab_solids": {
+     "type": "integer",
+     "description": "Number of roof-slab solids before the column solids.",
+     "minimum": 0
+    },
+    "street_segment": {
+     "type": "string",
+     "description": "Id of the street a portico belongs to."
+    },
+    "street_side": {
+     "type": "integer",
+     "description": "Side of the street as a number: -1 west (left), 1 east (right).",
+     "enum": [
+      -1,
+      1
+     ]
+    },
+    "supports": {
+     "type": "string",
+     "description": "Id of the object standing on this one (inverse of rests_on)."
+    },
+    "surface_height_m": {
+     "type": "number",
+     "description": "A mosaic's or a stream's surface above the level it lies on (m). A mosaic: above the highest floor of the rooms it fills, or above the level its row states, or, draped, above the ground. A stream: above the ground it is draped on.",
+     "minimum": 0
+    },
+    "top_raised": {
+     "type": "boolean",
+     "description": "True if the top was raised to clear the ground (the object's reference level ref_asl_m is then the raised level). Left out with ground_centre_asl_m."
+    },
+    "top_height_m": {
+     "type": "number",
+     "description": "Top of the solid above the object's reference level ref_asl_m (m); on a massing object, its highest drawn point (with LoD 3 parts: theirs)."
+    },
+    "visible_in_panorama": {
+     "type": "string",
+     "description": "How prominent the object is in the panorama renders.",
+     "enum": [
+      "dominant",
+      "secondary",
+      "minor",
+      "foreground",
+      "off_frame_or_beside_camera"
+     ]
+    },
+    "wall_segment": {
+     "type": "string",
+     "description": "Id of the wall stretch in the wall table."
+    },
+    "water_height_m": {
+     "type": "number",
+     "description": "Water surface of a pool, from its rim (the pool's reference level ref_asl_m, m); negative below the rim."
+    },
+    "width_m": {
+     "type": "number",
+     "description": "Width of a street, square or wall (m); also the width of a doorway.",
+     "exclusiveMinimum": 0
+    },
+    "buried_by_design": {
+     "type": "boolean",
+     "description": "True for a part buried by design, left out of the burial test also in plain mode: a settled room's floor slab, a basin's pit and water, and a temple, treasury or stoa cut into the uphill ground (there the burial is held to the stated depth, temple.cut_depth_m or treasury.cut_depth_m)."
+    },
+    "ref_asl_m": {
+     "type": "number",
+     "description": "The object's reference level (its ±0.00) above sea level (m): the one absolute level of an object. Every _height_m value of the object counts from it. For a building the entrance floor its city names (input key entrance_floor_asl_m on the building row, with entrance_floor_measured and entrance_floor_sources; the mass then stands on it); otherwise the base the engine draws the mass from (its top less height_m: the ground at its centre, the raised level on a slope, or a terrace top), marked in the floor facet measured rule_derived, basis terrain. A building row that states base_asl_m and top_asl_m: its stated base, marked in the floor facet basis stated_base, with no measured word. The same base for a gate (no threshold is modelled), a tower, a rubble heap, a monument, and a theatre or bridge drawn from a site row (no orchestra or deck of its own); a retaining wall the lowest ground under it: the ground is sampled at each of its axis points (its trace points, with points added so that none is more than 2 m apart), on the axis, on both faces and halfway to the next point, and the lowest sample is taken; the ground a level top given by height_m counts from; on a wall that climbs, at or near its low end; a traced, varying top has no single top: height_m is then the drawn height above that point, per trace point, and top less height_m equals the ±0.00 only for a level top; a temple, stoa or treasury the top of its stylobate; a theatre its orchestra; a stadium its arena; an exedra its base level; a pool its rim; a platform, platform base or terrace its foot; a city wall the lowest ground along it; a conduit its bed; a mosaic drawn flat its stated floor. Streets, squares, the terrain, porticos, streams, pavements and draped mosaics have none."
+    },
+    "assessment": {
+     "$ref": "#/$defs/assessment",
+     "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+    },
+    "area_m2": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Plan area of a room (m2), as drawn."
+    },
+    "diameter_m": {
+     "type": "number",
+     "description": "A round column's drawn diameter (m): published, else the drawn width; the table's diameter_basis says which.",
+     "exclusiveMinimum": 0
+    },
+    "floor_height_m": {
+     "type": "number",
+     "description": "A room's floor above (+) or below (-) its building's reference level ref_asl_m (m). Each room keeps its own, so a stepped ground floor stays exact."
+    },
+    "front_wall": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The report's name for the wall a shop opens through, or 'not preserved'."
+    },
+    "inside_size_published": {
+     "type": "string",
+     "minLength": 1,
+     "description": "A room's inside size as the report gives it."
+    },
+    "interior_counts": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "walls",
+      "doors",
+      "rooms",
+      "pillars"
+     ],
+     "properties": {
+      "walls": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "doors": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "rooms": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "pillars": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "description": "Numbers of a building's LoD 3 parts: wall pieces, doorways, rooms, pillars."
+    },
+    "interior_lod": {
+     "type": "string",
+     "enum": [
+      "3"
+     ],
+     "description": "The building also has LoD 3 parts (its children); its own geometry stays the LoD 1.2 block."
+    },
+    "raised_by_design": {
+     "type": "boolean",
+     "description": "The object stands above the ground by design. It is exempt from the float check. Examples: a door lintel (on its walls), a room (its floor is a separate slab), a vault over a room (it stands on the walls), a bridge deck at its published level."
+    },
+    "section": {
+     "type": "string",
+     "description": "A pillar's cross-section: round (the default: a column, drawn as a 16-sided shaft), square (a pier, pilaster or square pillar) or octagonal. Square and octagonal only when the excavation or a measured plan confirms it (with a basis in the section facet).",
+     "enum": [
+      "round",
+      "square",
+      "octagonal"
+     ]
+    },
+    "level_height_m": {
+     "type": "number",
+     "description": "A storey's principal level above its building's reference level ref_asl_m (m): on the ground storey the entrance room's floor. In CityJSON on the BuildingStorey; in GeoJSON (no storey object) on each room."
+    },
+    "below_ground": {
+     "type": "boolean",
+     "description": "The object is below today's ground by its published levels (base_height_m and top_height_m from the report, not from the ground). It is exempt from the burial check."
+    },
+    "drawn_open": {
+     "type": "boolean",
+     "description": "Drawn open: an excavated or partly_excavated building with rooms (LoD 3) or a mosaic floor recorded inside, drawn without roof or solid block so its inside can be seen. With LoD 3 parts it keeps a LoD 0 footprint; otherwise it is an open ring wall one storey high. The roof form stays in roof."
+    },
+    "drawn_open_top_height_m": {
+     "type": "number",
+     "description": "Top of the open ring wall above the object's reference level ref_asl_m (m): one storey (parameters.interior_storey_m) above the highest ground under the footprint plus 0.05 m. A rule value; its level is hypothesis."
+    },
+    "drawn_open_wall_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Thickness of the open ring wall (m): parameters.open_wall_m, thinned to keep a mosaic of the building clear. A rule value; its level is hypothesis."
+    },
+    "excavated": {
+     "type": "string",
+     "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis).",
+     "enum": [
+      "excavated",
+      "partly_excavated",
+      "not_excavated"
+     ]
+    },
+    "colour_note": {
+     "type": "string",
+     "description": "What a source says of the colour: a colour it gives, or its words about the colour."
+    },
+    "material": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9-]*$",
+     "description": "What the object is made of: an id in the materials library. Only where a source names it (documented, or plausible from the same building); absent = none known, drawn neutral grey."
+    },
+    "material_dating": {
+     "$ref": "#/$defs/dating",
+     "description": "When the object's material (the plain field material) is dated: the shared dating type, with its open-end rule. Beside the object's own dating (when the object stood), never merged with it. A material record keeps its own dating inside the record."
+    },
+    "material_mix": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "material",
+       "assessment"
+      ],
+      "properties": {
+       "material": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+       },
+       "share": {
+        "anyOf": [
+         {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "assessment": {
+        "allOf": [
+         {
+          "$ref": "#/$defs/assessment_facet"
+         },
+         {
+          "required": [
+           "basis"
+          ],
+          "properties": {
+           "evidence": {
+            "enum": [
+             "documented",
+             "plausible"
+            ]
+           }
+          }
+         }
+        ],
+        "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+       },
+       "dating": {
+        "$ref": "#/$defs/dating"
+       }
+      }
+     },
+     "description": "A surface of mixed materials: each material with its share (0-1, or null when not given) and basis; the first is the object's material."
+    },
+    "material_parts": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "pedestal": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "base": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "shaft": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "capital": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "column": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "roof": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "stylobate": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "floor": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "step": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "architrave": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      },
+      "beam": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "A library id, or null: none known, drawn grey."
+        },
+        "colour_note": {
+         "type": "string"
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      }
+     },
+     "description": "A portico's materials by the role of its solids (base, shaft, capital, roof, architrave, beam, stylobate, floor ...); a role not listed, or null, is drawn grey. Read with solid_roles."
+    },
+    "material_surfaces": {
+     "type": "object",
+     "additionalProperties": false,
+     "description": "Materials of the object's faces where they differ from material (walls, floor, roof, paving, facing).",
+     "patternProperties": {
+      "^(walls|floor|roof|paving|facing)$": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "material",
+        "assessment"
+       ],
+       "properties": {
+        "material": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9-]*$",
+         "description": "A library id."
+        },
+        "assessment": {
+         "allOf": [
+          {
+           "$ref": "#/$defs/assessment_facet"
+          },
+          {
+           "required": [
+            "basis"
+           ],
+           "properties": {
+            "evidence": {
+             "enum": [
+              "documented",
+              "plausible"
+             ]
+            }
+           }
+          }
+         ],
+         "description": "The record's own assessment: the shared type (evidence, p, basis, sources); basis required; the material evidence words."
+        },
+        "dating": {
+         "$ref": "#/$defs/dating"
+        }
+       }
+      }
+     }
+    },
+    "material_origin": {
+     "type": "string",
+     "description": "Where the stone or other material came from (its source): local, imported, or a named quarry."
+    },
+    "solid_roles": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "pedestal",
+       "base",
+       "shaft",
+       "capital",
+       "column",
+       "roof",
+       "architrave",
+       "beam",
+       "stylobate",
+       "floor",
+       "step"
+      ]
+     },
+     "description": "The role of each solid of a portico's MultiSolid, in order (CityJSON only; written with the materials)."
+    },
+    "spolia": {
+     "type": "boolean",
+     "description": "Members reused from an earlier building (reused older stone, spolia)."
+    },
+    "colonnade": {
+     "type": "string",
+     "description": "Colonnades along a street."
+    },
+    "portico_rules": {
+     "type": "string",
+     "description": "Portico rule parameters, as a JSON object written as a string."
+    },
+    "street": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "along_from_start_m": {
+       "type": "number",
+       "description": "Distance along the object's line from its start (m). Where a street starts can be fixed by a data rule.",
+       "minimum": 0
+      },
+      "cross_section": {
+       "type": "string",
+       "description": "A street's published cross-section."
+      },
+      "paving": {
+       "type": "string",
+       "description": "Street surface."
+      },
+      "processional_routes": {
+       "type": "string",
+       "description": "Processions or routes that used this street."
+      },
+      "segment": {
+       "type": "integer",
+       "description": "Piece number within a wall stretch.",
+       "minimum": 0
+      },
+      "side": {
+       "$ref": "#/$defs/east_west",
+       "description": "Side of the street."
+      },
+      "street_id": {
+       "type": "string",
+       "description": "Id of the street in the street table."
+      },
+      "street_kind": {
+       "type": "string",
+       "description": "Kind in the street table.",
+       "enum": [
+        "street",
+        "spur",
+        "square",
+        "court"
+       ]
+      },
+      "street_segment": {
+       "type": "string",
+       "description": "Id of the street a portico belongs to."
+      },
+      "street_side": {
+       "type": "integer",
+       "description": "Side of the street as a number: -1 west (left), 1 east (right).",
+       "enum": [
+        -1,
+        1
+       ]
+      },
+      "surface_height_m": {
+       "type": "number",
+       "description": "Road or square surface above the ground (m).",
+       "minimum": 0
+      },
+      "colonnade": {
+       "type": "string",
+       "description": "Colonnades along a street."
+      },
+      "paved_width_m": {
+       "type": "number",
+       "description": "Width of a street's paved surface when less than its width (for example a ramp's core between porticoes).",
+       "minimum": 0
+      }
+     },
+     "description": "The street's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is street."
+    },
+    "square": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "paving": {
+       "type": "string",
+       "description": "Street surface."
+      },
+      "street_id": {
+       "type": "string",
+       "description": "Id of the street in the street table."
+      },
+      "street_kind": {
+       "type": "string",
+       "description": "Kind in the street table.",
+       "enum": [
+        "street",
+        "spur",
+        "square",
+        "court"
+       ]
+      },
+      "surface_height_m": {
+       "type": "number",
+       "description": "Road or square surface above the ground (m).",
+       "minimum": 0
+      },
+      "colonnade": {
+       "type": "string",
+       "description": "Colonnades along a street."
+      }
+     },
+     "description": "The square's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is square."
+    },
+    "approach_road": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "along_from_start_m": {
+       "type": "number",
+       "description": "Distance along the object's line from its start (m). Where a street starts can be fixed by a data rule.",
+       "minimum": 0
+      },
+      "cross_section": {
+       "type": "string",
+       "description": "A street's published cross-section."
+      },
+      "paving": {
+       "type": "string",
+       "description": "Street surface."
+      },
+      "processional_routes": {
+       "type": "string",
+       "description": "Processions or routes that used this street."
+      },
+      "segment": {
+       "type": "integer",
+       "description": "Piece number within a wall stretch.",
+       "minimum": 0
+      },
+      "side": {
+       "$ref": "#/$defs/east_west",
+       "description": "Side of the street."
+      },
+      "street_id": {
+       "type": "string",
+       "description": "Id of the street in the street table."
+      },
+      "street_kind": {
+       "type": "string",
+       "description": "Kind in the street table.",
+       "enum": [
+        "street",
+        "spur",
+        "square",
+        "court"
+       ]
+      },
+      "street_segment": {
+       "type": "string",
+       "description": "Id of the street a portico belongs to."
+      },
+      "street_side": {
+       "type": "integer",
+       "description": "Side of the street as a number: -1 west (left), 1 east (right).",
+       "enum": [
+        -1,
+        1
+       ]
+      },
+      "surface_height_m": {
+       "type": "number",
+       "description": "Road or square surface above the ground (m).",
+       "minimum": 0
+      },
+      "paved_width_m": {
+       "type": "number",
+       "description": "Width of a street's paved surface when less than its width (for example a ramp's core between porticoes).",
+       "minimum": 0
+      }
+     },
+     "description": "The approach_road's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is approach_road."
+    },
+    "door": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "height_m": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A door's opening height above the door's own floor, door.floor_height_m (m). The head is ref_asl_m + floor_height_m + height_m; no head field is written."
+      },
+      "floor_height_m": {
+       "type": "number",
+       "description": "The floor the door stands on, above its building's reference level ref_asl_m (m), like a room's floor_height_m. The engine's door floor: the higher of the ground-storey room floors beside the door and the highest ground under it; in a building whose floors are published, the room floors only. It moves with the building's ±0.00 (re-levelling)."
+      },
+      "opens_from": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Optional. The other building (or place) this doorway opens from, when no room of its own building lies beside it (an entrance from another building onto ground the plans leave undrawn). The core's interior-wall check then notes the doorway instead of failing it."
+      }
+     },
+     "description": "The door's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is door."
+    },
+    "window": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "height_m": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A window's opening height above its sill (m)."
+      },
+      "sill_height_m": {
+       "type": "number",
+       "description": "A window's sill (the bottom of a round window's circle) above the floor the part stands on (m): its own floor_height_m, the engine's floor for the part, the higher of the room floors beside it and the ground under it."
+      },
+      "shape": {
+       "type": "string",
+       "enum": [
+        "rectangle",
+        "round",
+        "arch"
+       ],
+       "description": "The opening's outline across the wall."
+      }
+     },
+     "description": "The window's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is window."
+    },
+    "niche": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "height_m": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A niche's opening height above its sill (m)."
+      },
+      "recess_m": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "description": "How far a niche is cut into its wall, from the wall face (m). A horizontal size."
+      },
+      "sill_height_m": {
+       "type": "number",
+       "description": "A niche's sill above the floor the part stands on (m): its own floor_height_m, the engine's floor for the part, the higher of the room floors beside it and the ground under it."
+      }
+     },
+     "description": "The niche's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is niche."
+    },
+    "stair": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "steps": {
+       "type": "integer",
+       "description": "How many steps a stair has up to the upper floor (the landing counts as the last).",
+       "minimum": 2
+      },
+      "rise_m": {
+       "type": "number",
+       "description": "The height a stair climbs, ground floor to upper floor (m)."
+      },
+      "run_m": {
+       "type": "number",
+       "description": "The length of the strip a stair runs along (m)."
+      },
+      "rise_direction": {
+       "type": "string",
+       "enum": [
+        "up",
+        "down",
+        "unknown"
+       ],
+       "description": "Which way a house stair rises, where the table gives only its outline and steps (`house_stairs`): up, down or unknown. No rise is claimed with it."
+      },
+      "storey": {
+       "type": "integer",
+       "minimum": 0,
+       "description": "The storey the part belongs to, 0 = the ground storey (a stair: the storey it climbs from; a slab: the storey it is the floor of). The part stays under its building; this number ties it to its BuildingStorey."
+      }
+     },
+     "description": "The stair's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is stair."
+    },
+    "pillar": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "plan_only": {
+       "type": "boolean",
+       "description": "True for a column or pier known only as a point and a diameter (`plan_columns`): its height is not known, so it is drawn as a short stub of a default height (a hypothesis, said in its evidence)."
+      }
+     },
+     "description": "The pillar's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is pillar."
+    },
+    "passage": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "passage_of": {
+       "type": "string",
+       "description": "For a cavea passage part (kind passage, written only when the city's configuration asks for passages in the CityJSON): id of the cavea object whose passage it is.",
+       "minLength": 1
+      }
+     },
+     "description": "The passage's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is passage."
+    },
+    "floors": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "gallery": {
+       "type": "boolean",
+       "description": "True for a floor slab that is a gallery on pillars (a gallery over a pastas): it rests on its pillars, which end under it."
+      },
+      "storey": {
+       "type": "integer",
+       "minimum": 0,
+       "description": "The storey the part belongs to, 0 = the ground storey (a stair: the storey it climbs from; a slab: the storey it is the floor of). The part stays under its building; this number ties it to its BuildingStorey."
+      }
+     },
+     "description": "The floors's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is floors."
+    },
+    "room": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "open_space": {
+       "type": "boolean",
+       "description": "True for a room that is open to the sky (a court, light well or pastas): a storeys list never puts an upper room over it."
+      },
+      "under_room": {
+       "type": "string",
+       "minLength": 1,
+       "description": "The id of the room that lies over this one at the same plan (an under-stair store, a passage under a loggia): the two may overlap in plan, and this room's ceiling is at or below the other's floor. Written only for a room with `under` in the interiors table."
+      },
+      "floor_outline": {
+       "type": "boolean",
+       "description": "True for an upper-floor room drawn from an outline and a floor number alone (`floor_outlines`), with no ground room of its own. It belongs to the storey of that floor number (CityJSON: its BuildingStorey; GeoJSON: storey)."
+      },
+      "subfloor_height_m": {
+       "type": "number",
+       "description": "A hypocaust room's lower floor, at the foot of the pilae, above (+) or below (-) its building's reference level ref_asl_m (m); usually negative. floor_height_m stays the floor you walk on."
+      }
+     },
+     "description": "The room's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is room."
+    },
+    "mosaic": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "in_object": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Id of the model object (a building or street) a mosaic floor lies in or belongs to."
+      }
+     },
+     "description": "The mosaic's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is mosaic."
+    },
+    "conduit": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "volume_m3": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "description": "Volume of the space the conduit encloses (m3), computed. Not water."
+      },
+      "cover_depth_m": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The most ground over the conduit (m), rounded up; it may be buried this deep and no deeper."
+      }
+     },
+     "description": "The conduit's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is conduit."
+    },
+    "exedra": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "ground": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/kind_shared/properties/ground"
+        },
+        {
+         "enum": [
+          "terrace",
+          "cut"
+         ]
+        }
+       ]
+      },
+      "fill_height_m": {
+       "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+      },
+      "cut_depth_m": {
+       "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+      }
+     },
+     "description": "The exedra's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is exedra."
+    },
+    "pavement": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "portico": {
+       "type": "string",
+       "description": "Id of the portico this walk belongs to."
+      },
+      "offset_m": {
+       "type": "number",
+       "description": "Offset from facade edge (kerb: carriageway) to strip edge (m); absent: 0."
+      },
+      "from_edge": {
+       "type": "string",
+       "description": "What offset_m counts from: 'facade' or 'kerb' (the carriageway edge)."
+      }
+     },
+     "description": "The pavement's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is pavement."
+    },
+    "platform": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "ground": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/kind_shared/properties/ground"
+        },
+        {
+         "enum": [
+          "terrace",
+          "cut",
+          "level",
+          "given"
+         ]
+        }
+       ]
+      },
+      "ground_depth_m": {
+       "$ref": "#/$defs/kind_shared/properties/ground_depth_m"
+      },
+      "fill_height_m": {
+       "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+      },
+      "cut_depth_m": {
+       "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+      }
+     },
+     "description": "The platform's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is platform."
+    },
+    "platform_base": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "ground": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/kind_shared/properties/ground"
+        },
+        {
+         "enum": [
+          "terrace",
+          "cut",
+          "level",
+          "given"
+         ]
+        }
+       ]
+      },
+      "ground_depth_m": {
+       "$ref": "#/$defs/kind_shared/properties/ground_depth_m"
+      },
+      "fill_height_m": {
+       "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+      },
+      "cut_depth_m": {
+       "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+      }
+     },
+     "description": "The platform_base's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is platform_base."
+    },
+    "retaining_wall": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "length_m": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Length of the centre line of the wall with its returns (m)."
+      },
+      "top_width_m": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "description": "The thinnest thickness of the wall at its top (m); width_m is the thickness at the base."
+      },
+      "batter_pct": {
+       "type": "number",
+       "minimum": 0,
+       "description": "How far the free face leans back, as a percent of the height (the offset of the face over the height from the base to the top). The retained face is vertical. Present only when the wall has a batter."
+      },
+      "coping_height_m": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "description": "Height of the coping course on the top (m); a vertical band at the top of the same solid, counted in the top level."
+      },
+      "ground_margin_m": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "description": "Width of the strip behind the wall that retaining_fill_m3 and retaining_cut_m3 are reported over (m). A hypothesis."
+      },
+      "fill_m3": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Hypothesis: the volume of fill (m3) the strip behind the wall (retaining_parts holds its width) needs to reach the wall top. The model does not edit the terrain; the terrain generator of the city does."
+      },
+      "cut_m3": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Hypothesis: the volume of cut (m3) the strip behind the wall (retaining_parts holds its width) needs to come down to the wall top. The model does not edit the terrain; the terrain generator of the city does."
+      }
+     },
+     "description": "The retaining_wall's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is retaining_wall."
+    }
+   },
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "required": [
+       "material"
+      ]
+     },
+     "then": {
+      "required": [
+       "assessment"
+      ],
+      "properties": {
+       "assessment": {
+        "required": [
+         "material"
+        ],
+        "properties": {
+         "material": {
+          "required": [
+           "evidence",
+           "basis"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "spolia"
+      ]
+     },
+     "then": {
+      "required": [
+       "assessment"
+      ],
+      "properties": {
+       "assessment": {
+        "required": [
+         "spolia"
+        ],
+        "properties": {
+         "spolia": {
+          "required": [
+           "basis"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "street"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "street"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "square"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "square"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "approach_road"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "approach_road"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "door"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "door"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "window"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "window"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "niche"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "niche"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "stair"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "stair"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "pillar"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "pillar"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "passage"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "passage"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "floors"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "floors"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "room"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "room"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "mosaic"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "mosaic"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "conduit"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "conduit"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "exedra"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "exedra"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "pavement"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "pavement"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "platform"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "platform"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "platform_base"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "platform_base"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "retaining_wall"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "retaining_wall"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "cityobject": {
+   "type": "object",
+   "required": [
+    "type"
+   ],
+   "properties": {
+    "attributes": {
+     "$ref": "#/$defs/attributes"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "Building"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "roof",
+            "width",
+            "within",
+            "ground_setting",
+            "section",
+            "interior",
+            "floor",
+            "excavated",
+            "drawn_open",
+            "material",
+            "material_origin",
+            "spolia",
+            "colonnade",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "BuildingPart"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "roof",
+            "width",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "colonnade",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "OtherConstruction"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "roof",
+            "width",
+            "ground_setting",
+            "floor",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "colonnade",
+            "ground",
+            "batter"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "Road"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "alignment",
+            "cross_section",
+            "paving",
+            "width",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "colonnade",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "TransportSquare"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "paving",
+            "width",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "colonnade",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "WaterBody"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "width",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "CityFurniture"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "width",
+            "interior",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "TINRelief"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "BuildingConstructiveElement"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "width",
+            "rule_level",
+            "section",
+            "step",
+            "interior",
+            "floor",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "BuildingRoom"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "width",
+            "rule_level",
+            "section",
+            "interior",
+            "floor",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "BuildingStorey"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "floor"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "Bridge"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "width",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "BridgeConstructiveElement"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "width",
+            "rule_level",
+            "section",
+            "step",
+            "interior",
+            "floor",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "BridgeRoom"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "width",
+            "rule_level",
+            "section",
+            "interior",
+            "floor",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "LandUse"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "properties": {
+         "assessment": {
+          "propertyNames": {
+           "enum": [
+            "object",
+            "position",
+            "shape",
+            "footprint",
+            "height",
+            "width",
+            "excavated",
+            "material",
+            "material_origin",
+            "spolia",
+            "ground"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "building",
+           "tower"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "Building"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "wall",
+           "gate",
+           "portico",
+           "rubble",
+           "terrace",
+           "conduit",
+           "exedra",
+           "pavement",
+           "platform",
+           "platform_base",
+           "retaining_wall"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "OtherConstruction"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "street",
+           "approach_road"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "Road"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "square"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "TransportSquare"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "apse"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "BuildingPart"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "pool",
+           "stream"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "WaterBody"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "monument"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "BuildingConstructiveElement",
+         "CityFurniture"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "bridge"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "Bridge"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "terrain"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "TINRelief"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "open_area"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "LandUse"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "walls",
+           "door",
+           "window",
+           "niche",
+           "stair",
+           "pillar",
+           "floors",
+           "basin",
+           "vault"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "BridgeConstructiveElement",
+         "BuildingConstructiveElement"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "passage"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "BuildingRoom"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "room"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "BridgeRoom",
+         "BuildingRoom"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "storey"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "BuildingStorey"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "mosaic"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "type": {
+        "enum": [
+         "BuildingConstructiveElement",
+         "OtherConstruction"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "TINRelief"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "attributes": {
+        "required": [
+         "name",
+         "kind",
+         "model_date"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "enum": [
+         "TINRelief",
+         "BuildingStorey",
+         "CityObjectGroup"
+        ]
+       }
+      }
+     },
+     "else": {
+      "required": [
+       "attributes"
+      ],
+      "properties": {
+       "attributes": {
+        "$ref": "#/$defs/object_rules"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "allOf": [
+  {
+   "required": [
+    "CityObjects",
+    "metadata",
+    "extensions"
+   ],
+   "properties": {
+    "version": {
+     "const": "2.0"
+    },
+    "metadata": {
+     "type": "object"
+    },
+    "extensions": {
+     "type": "object",
+     "required": [
+      "tessera-evidence",
+      "tessera"
+     ],
+     "properties": {
+      "tessera-evidence": {
+       "type": "object",
+       "required": [
+        "url",
+        "version"
+       ],
+       "properties": {
+        "url": {
+         "type": "string",
+         "minLength": 1
+        },
+        "version": {
+         "const": "0.4.0"
+        }
+       }
+      },
+      "tessera": {
+       "type": "object",
+       "required": [
+        "url",
+        "version"
+       ],
+       "properties": {
+        "url": {
+         "type": "string",
+         "minLength": 1
+        },
+        "version": {
+         "const": "0.4.0"
+        }
+       }
+      }
+     }
+    },
+    "CityObjects": {
+     "additionalProperties": {
+      "$ref": "#/$defs/cityobject"
+     }
+    },
+    "+sources": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^(S\\d+[a-z]?|P\\d+|ai)$"
+     },
+     "patternProperties": {
+      "^S\\d+[a-z]?$": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "cite"
+       ],
+       "properties": {
+        "author": {
+         "type": "string",
+         "minLength": 1
+        },
+        "title": {
+         "type": "string",
+         "minLength": 1
+        },
+        "year": {
+         "type": "integer"
+        },
+        "cite": {
+         "type": "string",
+         "minLength": 1
+        },
+        "url": {
+         "type": "string",
+         "minLength": 1
+        },
+        "read_on": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+       }
+      },
+      "^P\\d+$": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1
+        },
+        "role": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "minProperties": 1
+      },
+      "^ai$": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "model": {
+         "type": "string",
+         "minLength": 1
+        },
+        "date": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+       },
+       "minProperties": 1
+      }
+     },
+     "description": "The sources register, keyed by id (closed entry fields): sources S-numbers (author, title, year, cite; url and read_on for a web source; only cite required), people P-numbers (name, role), AIs one entry ai (model, date). In a CityJSON file the root `+sources`, declared by the tessera Extension (the file names the Extension in `extensions`); in a GeoJSON file the plain root `sources`."
+    },
+    "sources": false
+   }
+  }
+ ]
+}

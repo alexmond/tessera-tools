@@ -1,0 +1,422 @@
+{
+ "stamp": {
+  "name": "tessera",
+  "version": "0.4.0"
+ },
+ "twins": {
+  "outline": {
+   "field": "outline_of",
+   "kinds": [
+    "building",
+    "bridge"
+   ]
+  },
+  "corridor": {
+   "field": "corridor_of",
+   "kinds": [
+    "street",
+    "square",
+    "approach_road"
+   ]
+  }
+ },
+ "cityjson_own": [
+  "measuredHeight",
+  "roofType"
+ ],
+ "tree": {
+  "building": {
+   "cityjson_type": "Building",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "wall": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "tower": {
+   "cityjson_type": "Building",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "gate": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "street": {
+   "cityjson_type": "Road",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "square": {
+   "cityjson_type": "TransportSquare",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "approach_road": {
+   "cityjson_type": "Road",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "portico": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "apse": {
+   "cityjson_type": "BuildingPart",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "rubble": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "pool": {
+   "cityjson_type": "WaterBody",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "monument": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "CityFurniture": [],
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "terrace": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "bridge": {
+   "cityjson_type": "Bridge",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "terrain": {
+   "cityjson_type": "TINRelief",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "open_area": {
+   "cityjson_type": "LandUse",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "walls": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "door": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "window": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "niche": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "stair": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "pillar": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "passage": {
+   "cityjson_type": "BuildingRoom",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": [
+    "theatre"
+   ]
+  },
+  "floors": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "basin": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "room": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingRoom": [
+     "Building",
+     "BuildingPart",
+     "BuildingStorey"
+    ],
+    "BridgeRoom": [
+     "Bridge",
+     "BridgePart"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "vault": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ],
+    "BridgeConstructiveElement": [
+     "Bridge",
+     "BridgePart",
+     "BridgeRoom"
+    ]
+   },
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "storey": {
+   "cityjson_type": "BuildingStorey",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "mosaic": {
+   "cityjson_type": "by_parent",
+   "parent_types": {
+    "OtherConstruction": [],
+    "BuildingConstructiveElement": [
+     "Building",
+     "BuildingPart",
+     "BuildingRoom"
+    ]
+   },
+   "group_with": {
+    "OtherConstruction": [
+     "Road",
+     "TransportSquare"
+    ]
+   },
+   "parent_kinds": []
+  },
+  "stream": {
+   "cityjson_type": "WaterBody",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "conduit": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "exedra": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "pavement": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "platform": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "platform_base": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "retaining_wall": {
+   "cityjson_type": "OtherConstruction",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "stadium": {
+   "cityjson_type": "Building",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "stoa": {
+   "cityjson_type": "Building",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "temple": {
+   "cityjson_type": "Building",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "treasury": {
+   "cityjson_type": "Building",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  },
+  "theatre": {
+   "cityjson_type": "Building",
+   "parent_types": {},
+   "group_with": {},
+   "parent_kinds": []
+  }
+ },
+ "decimals": {
+  "base_height_m": 3,
+  "top_height_m": 3,
+  "eave_height_m": 2,
+  "water_height_m": 2,
+  "floor_height_m": 3,
+  "drawn_open_top_height_m": 2,
+  "roof_eave_height_m": 2,
+  "roof_aisle_eave_height_m": 2,
+  "roof_aisle_top_height_m": 2,
+  "roof_apse_eave_height_m": 2,
+  "roof_apse_top_height_m": 2,
+  "niche.sill_height_m": 2,
+  "door.floor_height_m": 2,
+  "window.sill_height_m": 3,
+  "level_height_m": 3
+ }
+}

@@ -268,6 +268,7 @@ public final class ValidateCommand {
 			throws IOException {
 		String city = read(model.city);
 		Set<String> run = selected(model, options);
+		readDeclared(city, model, run, validators);
 		List<Check> checks = new ArrayList<>();
 		CjvalOnce once = new CjvalOnce();
 		CjvalExtensions extensions = (run.contains("cjval") || run.contains("vocabulary"))
@@ -305,6 +306,26 @@ public final class ValidateCommand {
 			throw new IOException("Nothing to run: the selection " + run + " has no check for these files");
 		}
 		return CheckSequence.of(checks.toArray(Check[]::new)).withWaivers(waivers(model, options)).run(city);
+	}
+
+	/**
+	 * In a format 0.4.0 schema folder, reads every extension the city (and each copy)
+	 * declares before any check runs: one the folder lacks stops the run (exit 2).
+	 */
+	private static void readDeclared(String city, Model model, Set<String> run, Map<Path, TesseraValidator> validators)
+			throws IOException {
+		boolean usesFolder = run.contains("tessera") || run.contains("cjval") || run.contains("vocabulary")
+				|| (run.contains("tessera-copy") && !model.copies.isEmpty());
+		if (model.schemaDir == null || !usesFolder) {
+			return;
+		}
+		TesseraValidator validator = validator(model.schemaDir, validators);
+		validator.readDeclared(city);
+		if (run.contains("tessera-copy") && validator.readsExtensionsByName()) {
+			for (Path copy : model.copies) {
+				validator.readDeclared(read(copy));
+			}
+		}
 	}
 
 	/**
@@ -425,7 +446,7 @@ public final class ValidateCommand {
 		}
 		Map<String, String> format = Map.of();
 		if (doc.path("extensions").isObject() && !doc.path("extensions").isEmpty()) {
-			format = validator(model.schemaDir, validators).extensionsNamed(doc);
+			format = validator(model.schemaDir, validators).declaredExtensions(doc);
 		}
 		return new CjvalExtensions(doc, given, format);
 	}

@@ -72,6 +72,8 @@ Raw cjval checks a main file with the Extensions it names in `extensions`, when 
 `--version` prints the tools version and the format the jar pins.
 A CityJSON file that is not a Tessera model has no format stamp: check it with `--no-format`, or with the cjval executable.
 With `--schema-dir DIR`, the format check reads a city's own built schemas, extensions and `format.json` from its release folder; nothing comes from the jar, and a missing file stops the command.
+When the folder's `format.json` stamps format 0.4.0 or later, the folder holds one `NAME.ext.json` per extension: the format check, raw cjval and the vocabulary rules read each extension the checked file declares in `extensions` from it, by name, and no other file; a declared extension with no file there stops the command (exit 2) and names the file.
+The plan twins then come from the declared extensions' `tesseraVocabulary` (`twinOf`), else from `format.json`.
 
 `--batch` checks many models in one JVM. Each line of the manifest on stdin is one model, and only `city` is required:
 

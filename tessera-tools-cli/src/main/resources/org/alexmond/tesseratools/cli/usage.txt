@@ -29,7 +29,10 @@ Runs every check on a Tessera model, format 0.3.0, and prints one report:
   --geojson      the model's GeoJSON file
   --copy         a publication copy (repeat for more)
   --schema-dir   the city's release folder: its built schemas, extensions and
-                 format.json, in place of the format's own; a missing file is an error
+                 format.json, in place of the format's own; a missing file is an error.
+                 When its format.json stamps 0.4.0 or later, each extension the file
+                 declares is read as NAME.ext.json, and no other; a declared one with
+                 no file stops the run (exit 2)
   --only NAMES   run only these validators, comma-separated:
                  cjval, geometry, geojson, tessera, tessera-copy, vocabulary
   --no-cjval     skip raw cjval (the tessera check still runs cjval on the + copy)
