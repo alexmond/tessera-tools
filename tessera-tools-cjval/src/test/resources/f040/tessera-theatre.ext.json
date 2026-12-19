@@ -1,0 +1,161 @@
+{
+ "type": "CityJSONExtension",
+ "name": "tessera-theatre",
+ "url": "https://formats.example.invalid/tessera-theatre/0.1.0/tessera-theatre.ext.json",
+ "version": "0.1.0",
+ "versionCityJSON": "2.0",
+ "description": "Experiment: one building-type extension.",
+ "extraRootProperties": {},
+ "extraAttributes": {
+  "Building": {
+   "+kind": {
+    "type": "string",
+    "description": "Open kind word."
+   },
+   "+theatre": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "properties": {
+     "variant": {
+      "$ref": "#/$defs/kind_shared/properties/variant"
+     },
+     "rows": {
+      "type": "integer",
+      "description": "Number of seat rows, both groups together (the diazoma is not a row).",
+      "minimum": 2
+     },
+     "rise_m": {
+      "type": "number",
+      "description": "Height of one seat row above the one below, in metres (given, derived from the stated top, or a default: see defaults).",
+      "minimum": 0
+     },
+     "tread_m": {
+      "type": "number",
+      "description": "Radial depth of one seat row, in metres (given, derived from the stated radial span, or a default: see defaults). A horizontal size.",
+      "minimum": 0
+     },
+     "top_built_height_m": {
+      "type": "number",
+      "description": "Height of the top seat above the orchestra floor (the theatre's reference level) as built (rows times the row rise, plus the two vertical fronts), in metres.",
+      "minimum": 0
+     },
+     "top_stated_height_m": {
+      "type": "number",
+      "description": "Height of the top seat above the orchestra floor (the theatre's reference level) as the source states it; a check value, not a driver when the row rise is given.",
+      "minimum": 0
+     },
+     "outer_radius_m": {
+      "type": "number",
+      "description": "Radius of the back of the cavea from the orchestra centre as built, in metres.",
+      "minimum": 0
+     },
+     "angle_deg": {
+      "type": "number",
+      "description": "Arc of the cavea at the lowest row, in degrees.",
+      "minimum": 0,
+      "maximum": 360
+     },
+     "top_angle_deg": {
+      "type": "number",
+      "description": "Arc of the cavea at the back, in degrees; the sides run straight from the one arc to the other.",
+      "minimum": 0,
+      "maximum": 360
+     },
+     "front_lower_rise_m": {
+      "type": "number",
+      "description": "Extra vertical front at the start of the lower zone, from the row below, in metres, drawn (the first row starts that much higher); derived from the stated top when the row leaves it null.",
+      "minimum": 0
+     },
+     "front_upper_rise_m": {
+      "type": "number",
+      "description": "Extra vertical front at the start of the upper zone, from the row below, in metres, drawn (the first row of the zone starts that much higher); derived from the stated top when the row leaves it null.",
+      "minimum": 0
+     },
+     "side_walls_bearing_deg": {
+      "type": "number",
+      "description": "Compass bearing of the cavea's side walls, as the row states it (an attribute only)."
+     },
+     "ground": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/kind_shared/properties/ground"
+       },
+       {
+        "enum": [
+         "terrace",
+         "cut",
+         "bed"
+        ]
+       }
+      ]
+     },
+     "ground_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/ground_depth_m"
+     },
+     "fill_height_m": {
+      "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+     },
+     "cut_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+     },
+     "defaults": {
+      "$ref": "#/$defs/kind_shared/properties/defaults"
+     },
+     "unchecked": {
+      "$ref": "#/$defs/kind_shared/properties/unchecked"
+     }
+    },
+    "description": "The theatre's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is theatre."
+   }
+  }
+ },
+ "extraCityObjects": {},
+ "extraSemanticSurfaces": {},
+ "$defs": {
+  "kind_shared": {
+   "type": "object",
+   "properties": {
+    "variant": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Which variant of the kind's table rule the row takes."
+    },
+    "ground": {
+     "type": "string",
+     "description": "How the structure meets sloping ground (row key ground.mode); the kind object lists its words."
+    },
+    "ground_depth_m": {
+     "type": "number",
+     "description": "Ground modes bed, level and given: bed, how far the back rows are buried below today's ground; level, the graded depth under the plan; given, always 0, in metres.",
+     "minimum": 0
+    },
+    "fill_height_m": {
+     "type": "number",
+     "description": "Ground mode terrace: the fill height at the low side of the platform, in metres.",
+     "minimum": 0
+    },
+    "cut_depth_m": {
+     "type": "number",
+     "description": "Ground mode cut: how far the ground is dug in on the uphill side, in metres.",
+     "minimum": 0
+    },
+    "defaults": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The values that came from a default (a hypothesis): block.field names of the kind's table."
+    },
+    "unchecked": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The table values that were not checked (block.field)."
+    }
+   },
+   "description": "The fields several structure kinds share (variant, defaults, unchecked, ground, ground_depth_m, fill_height_m, cut_depth_m), written once; each kind object refers to the ones it has."
+  }
+ }
+}

@@ -205,6 +205,29 @@ class ValidateCommandTest {
 	}
 
 	@Test
+	void anExtensionThatPointsAtAnotherFileCannotRun() throws IOException {
+		Path city = copy("f040/b2-refrel-ok.city.json");
+		Path evidence = copy("f040/tessera-evidence.ext.json");
+		Path theatre = copy("f040/tessera-theatre-refrel.ext.json");
+		Result report = run(city.toString(), "--only", "cjval", "-e", evidence.toString(), "-e", theatre.toString(),
+				"-r");
+		assertThat(report.code).as(report.out + report.err).isEqualTo(2);
+		JsonNode finding = MAPPER.readTree(report.out).at("/validators/0/findings/0");
+		assertThat(finding.path("code").asString()).isEqualTo("cannot_run");
+		assertThat(finding.path("message").asString()).contains("'tessera-theatre'")
+			.contains("tessera-evidence.ext.json#/$defs/assessment_facet");
+		Result text = run(city.toString(), "--only", "cjval", "-e", evidence.toString(), "-e", theatre.toString());
+		assertThat(text.code).isEqualTo(2);
+		assertThat(text.out).contains("CANNOT RUN").contains("'tessera-theatre'");
+	}
+
+	private Path copy(String name) throws IOException {
+		Path file = this.directory.resolve(Path.of(name).getFileName().toString());
+		Files.writeString(file, resource(name));
+		return file;
+	}
+
+	@Test
 	void theClosureProfileRunsOnlyTheShellCodes() {
 		Result closure = run(this.city.toString(), "--only", "geometry", "--profile", "closure", "-r");
 		assertThat(closure.code).as(closure.out).isZero();

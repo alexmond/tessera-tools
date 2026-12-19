@@ -1,0 +1,102 @@
+{
+ "type": "CityJSON",
+ "version": "2.0",
+ "transform": {
+  "scale": [
+   0.001,
+   0.001,
+   0.001
+  ],
+  "translate": [
+   0,
+   0,
+   0
+  ]
+ },
+ "metadata": {
+  "referenceSystem": "https://www.opengis.net/def/crs/EPSG/0/32636"
+ },
+ "extensions": {},
+ "CityObjects": {
+  "b1": {
+   "type": "Building",
+   "attributes": {
+    "name": "Town hall",
+    "+assessment": {
+     "object": {
+      "evidence": "documented",
+      "level": 2,
+      "p": 0.95,
+      "tier": "very_likely",
+      "basis": "Plan in S1",
+      "sources": [
+       {
+        "id": "S1",
+        "at": "p. 12"
+       }
+      ]
+     },
+     "height": {
+      "evidence": "plausible",
+      "p": 0.6
+     }
+    },
+    "+dating": {
+     "earliest": -120,
+     "latest": 50,
+     "evidence": "documented",
+     "p": 0.8,
+     "basis": "Coins, S1",
+     "sources": [
+      "S1"
+     ]
+    }
+   }
+  },
+  "r1": {
+   "type": "Road",
+   "attributes": {
+    "+assessment": {
+     "object": {
+      "evidence": "documented",
+      "level": 2,
+      "p": 0.75,
+      "tier": "probable",
+      "basis": "Plan in S1",
+      "sources": [
+       {
+        "id": "S1",
+        "at": "p. 12"
+       }
+      ]
+     }
+    },
+    "+dating": {
+     "earliest": 30,
+     "latest": 200,
+     "evidence": "plausible",
+     "sources": [
+      "S1"
+     ]
+    }
+   }
+  }
+ },
+ "vertices": [],
+ "+sources": {
+  "S1": {
+   "cite": "Example 2020, p. 12",
+   "author": "A. Author",
+   "title": "An excavation report",
+   "year": 2020
+  },
+  "P1": {
+   "name": "A. Reviewer",
+   "role": "reviewer"
+  },
+  "ai": {
+   "model": "some-model",
+   "date": "2026-12-19"
+  }
+ }
+}

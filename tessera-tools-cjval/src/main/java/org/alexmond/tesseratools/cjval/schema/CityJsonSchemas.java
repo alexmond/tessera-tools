@@ -100,19 +100,75 @@ public final class CityJsonSchemas {
 	private static SchemaRegistry registry(Dialect draft7, int versionFile) {
 		BasicDialectRegistry dialects = new BasicDialectRegistry(List.of(draft7, Draft4.getInstance(),
 				Draft6.getInstance(), Draft201909.getInstance(), Draft202012.getInstance()));
-		return SchemaRegistry.withDefaultDialect(draft7, (builder) -> builder.dialectRegistry(dialects)
-			.schemaIdResolvers((resolvers) -> map(resolvers, versionFile)));
+		return SchemaRegistry.withDefaultDialect(draft7,
+				(builder) -> builder.dialectRegistry(dialects)
+					.schemaLoader((loader) -> loader.fetchRemoteResources(false)
+						.schemaIdResolvers((resolvers) -> map(resolvers, versionFile))
+						.block((iri) -> !local(iri.toString(), versionFile))));
+	}
+
+	/**
+	 * The {@code $id} an extension's schema is checked under: a relative {@code $ref} in
+	 * an extension resolves against it, so it reaches the CityJSON schemas of the file's
+	 * version, as the CityJSON specification says.
+	 * @param versionFile the file's CityJSON version code
+	 * @return the address
+	 */
+	public static String extensionId(int versionFile) {
+		return (versionFile != 20) ? "https://www.cityjson.org/schemas/1.1.0/tmp.json"
+				: "https://www.cityjson.org/schemas/2.0.0/tmp.json";
+	}
+
+	/**
+	 * Whether an address names a CityJSON schema file of this version that is bundled
+	 * (under any of the version's addresses, such as {@code 2.0.0} and {@code 2.0.2}).
+	 * @param versionFile the file's CityJSON version code
+	 * @param address an absolute address without a fragment
+	 * @return true when it does
+	 */
+	public static boolean bundled(int versionFile, String address) {
+		for (String version : mapped(versionFile)) {
+			String folder = "https://www.cityjson.org/schemas/" + version + "/";
+			if (address.startsWith(folder)) {
+				String file = address.substring(folder.length());
+				return !file.isEmpty() && !file.contains("/") && !file.contains("\\") && CityJsonSchemas.class
+					.getResource("/cjval/schemas/" + folder(versionFile) + "/" + file) != null;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether a schema address is answered from the jar. Every other address is refused
+	 * before any loader sees it, so no schema is downloaded or read from disk.
+	 */
+	private static boolean local(String iri, int versionFile) {
+		if (iri.startsWith("classpath:") || iri.startsWith("http://json-schema.org/")
+				|| iri.startsWith("https://json-schema.org/")) {
+			return true;
+		}
+		for (String version : mapped(versionFile)) {
+			if (iri.startsWith("https://www.cityjson.org/schemas/" + version + "/")) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static List<String> mapped(int versionFile) {
+		if (versionFile == 20) {
+			return List.of("2.0.0", "2.0.2");
+		}
+		if (versionFile == 11) {
+			return List.of("1.1.0", "1.1.3");
+		}
+		return List.of();
 	}
 
 	private static void map(SchemaIdResolvers.Builder resolvers, int versionFile) {
 		String folder = folder(versionFile);
-		if (versionFile == 20) {
-			prefix(resolvers, "2.0.0", folder);
-			prefix(resolvers, "2.0.2", folder);
-		}
-		else if (versionFile == 11) {
-			prefix(resolvers, "1.1.0", folder);
-			prefix(resolvers, "1.1.3", folder);
+		for (String version : mapped(versionFile)) {
+			prefix(resolvers, version, folder);
 		}
 	}
 

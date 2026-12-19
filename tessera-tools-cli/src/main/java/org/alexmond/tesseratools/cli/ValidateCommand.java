@@ -18,6 +18,7 @@ import java.util.Properties;
 import java.util.Set;
 
 import org.alexmond.tesseratools.cjval.CjChecks;
+import org.alexmond.tesseratools.cjval.ExtensionRefException;
 import org.alexmond.tesseratools.common.Check;
 import org.alexmond.tesseratools.common.CheckReportJson;
 import org.alexmond.tesseratools.common.CheckReportLlm;
@@ -111,6 +112,32 @@ public final class ValidateCommand {
 		catch (IOException ex) {
 			err.println(ex.getMessage());
 			return 2;
+		}
+		catch (ExtensionRefException ex) {
+			printCannotRun(options, ex, out);
+			return 2;
+		}
+	}
+
+	/**
+	 * The report of a run that could not go on: one {@code run} validator with one
+	 * {@code cannot_run} finding, in the format asked for.
+	 */
+	private static void printCannotRun(Options options, ExtensionRefException ex, PrintStream out) {
+		String file = name(options.model.city);
+		if (options.report) {
+			ObjectNode report = cannotRun("{}", ex);
+			report.put("file", file);
+			out.println(MAPPER.writeValueAsString(report));
+		}
+		else if (options.llm.llm()) {
+			out.println(file + ": CANNOT RUN: " + ex.getMessage());
+		}
+		else {
+			out.println("File could not be checked: CANNOT RUN");
+			if (!options.summary) {
+				out.println("run: cannot_run: " + ex.getMessage());
+			}
 		}
 	}
 

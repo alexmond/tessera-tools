@@ -5,11 +5,15 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.networknt.schema.SchemaException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import org.alexmond.tesseratools.cjval.ExtensionRefException;
 import org.alexmond.tesseratools.cjval.json.Jsons;
+import org.alexmond.tesseratools.cjval.schema.CityJsonSchemas;
+import org.alexmond.tesseratools.cjval.schema.ExtensionRefs;
 import org.alexmond.tesseratools.cjval.schema.SchemaMessages;
 
 /**
@@ -23,10 +27,27 @@ public final class ExtensionCheck {
 	private ExtensionCheck() {
 	}
 
+	/**
+	 * Applies each extension and reports the {@code +} names no extension describes.
+	 * @param city the CityJSON document
+	 * @param versionFile the file's CityJSON version code
+	 * @param extensions the extension documents
+	 * @return the errors, in cjval's order
+	 * @throws ExtensionRefException when an extension's schema points at another file
+	 */
 	public static List<String> check(JsonNode city, int versionFile, List<JsonNode> extensions) {
+		for (JsonNode extension : extensions) {
+			ExtensionRefs.check(extension, versionFile);
+		}
 		List<String> errors = new ArrayList<>();
 		for (JsonNode extension : extensions) {
-			oneExtension(city, versionFile, extension, errors);
+			try {
+				oneExtension(city, versionFile, extension, errors);
+			}
+			catch (SchemaException ex) {
+				throw new ExtensionRefException(nameOf(extension), "(unknown)",
+						"which could not be loaded (" + ex.getMessage() + ")");
+			}
 		}
 		missingCityObjects(city, extensions, errors);
 		missingRootProperties(city, extensions, errors);
@@ -172,8 +193,7 @@ public final class ExtensionCheck {
 		ObjectNode schema = (definition.isObject()) ? ((ObjectNode) definition).deepCopy()
 				: Jsons.mapper().createObjectNode();
 		schema.put("$schema", "http://json-schema.org/draft-07/schema#");
-		schema.put("$id", (versionFile != 20) ? "https://www.cityjson.org/schemas/1.1.0/tmp.json"
-				: "https://www.cityjson.org/schemas/2.0.0/tmp.json");
+		schema.put("$id", CityJsonSchemas.extensionId(versionFile));
 		extension.properties().forEach((entry) -> {
 			if (!FIXED.contains(entry.getKey())) {
 				schema.set(entry.getKey(), entry.getValue());
@@ -278,6 +298,11 @@ public final class ExtensionCheck {
 			}
 		}
 		return names;
+	}
+
+	private static String nameOf(JsonNode extension) {
+		String name = Jsons.text(extension, "name");
+		return (name != null) ? name : "";
 	}
 
 	private static String label(int versionFile) {

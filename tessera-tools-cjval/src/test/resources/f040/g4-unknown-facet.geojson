@@ -1,0 +1,46 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     35.0,
+     32.0
+    ]
+   },
+   "properties": {
+    "name": "Town hall",
+    "height": 12.5,
+    "osm_id": 42,
+    "assessment": {
+     "object": {
+      "evidence": "documented",
+      "p": 0.95,
+      "tier": "very_likely",
+      "sources": [
+       "S1"
+      ]
+     },
+     "caryatids": {
+      "evidence": "plausible"
+     }
+    },
+    "dating": {
+     "earliest": -120,
+     "latest": 50,
+     "evidence": "documented",
+     "sources": [
+      "S1"
+     ]
+    }
+   }
+  }
+ ],
+ "sources": {
+  "S1": {
+   "cite": "Example 2020, p. 12"
+  }
+ }
+}

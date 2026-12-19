@@ -182,6 +182,23 @@ class CjvalCommandTest {
 	}
 
 	@Test
+	void anExtensionThatPointsAtAnotherFileExitsTwoAndNamesTheRef() throws Exception {
+		Path file = directory.resolve("city.json");
+		Path extension = directory.resolve("ext.json");
+		Files.writeString(file, """
+				{"type":"CityJSON","version":"1.1","transform":{"scale":[1.0,1.0,1.0],"translate":[0.0,0.0,0.0]},\
+				"CityObjects":{"b":{"type":"Building","attributes":{"+x":1}}},"vertices":[]}
+				""");
+		Files.writeString(extension, """
+				{"type":"CityJSONExtension","name":"other","versionCityJSON":"1.1",\
+				"extraAttributes":{"Building":{"+x":{"$ref":"other.ext.json#/x"}}}}
+				""");
+		Result result = run(file.toString(), "-e", extension.toString(), "-s");
+		assertThat(result.code).isEqualTo(2);
+		assertThat(result.err).contains("'other'").contains("other.ext.json#/x");
+	}
+
+	@Test
 	void missingFileAndUnknownOptionFail() {
 		Result missing = run(directory.resolve("missing.json").toString());
 		assertThat(missing.code).isEqualTo(2);
