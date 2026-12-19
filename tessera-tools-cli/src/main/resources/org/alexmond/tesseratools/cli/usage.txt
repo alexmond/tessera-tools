@@ -53,7 +53,9 @@ Runs every check on a Tessera model, format 0.3.0, and prints one report:
                  (assessment, dating, sources). A CityJSON file: cjval with
                  the evidence extension (-e), the vocabulary rules, and no +
                  name beyond +assessment, +dating and the root +sources. A
-                 GeoJSON file: RFC 7946 and --evidence-schema
+                 GeoJSON file: RFC 7946 and --evidence-schema. With --batch,
+                 each line is one such file, in "city"; -e and
+                 --evidence-schema are shared by every line
   --evidence-schema SCHEMA  with --evidence, for a GeoJSON file: the evidence
                  layer's JSON Schema (properties.assessment, properties.dating,
                  sources); its "tesseraVocabulary" names the facets

@@ -108,7 +108,7 @@ public final class ValidateCommand {
 		}
 		try {
 			CheckReportLlm.Labels labels = options.llm.llm() ? labels(options.model, new HashMap<>()) : null;
-			SequenceResult result = options.evidence ? evidence(options, new HashMap<>())
+			SequenceResult result = options.evidence ? evidence(options.model, options, new HashMap<>())
 					: validate(options.model, options, new HashMap<>());
 			print(options, result, labels, out);
 			return result.isValid() ? 0 : 1;
@@ -167,7 +167,8 @@ public final class ValidateCommand {
 					try {
 						Model model = Model.of(MAPPER.readTree(line));
 						CheckReportLlm.Labels labels = options.llm.llm() ? labels(model, rules) : null;
-						SequenceResult result = validate(model, options, validators);
+						SequenceResult result = options.evidence ? evidence(model, options, validators)
+								: validate(model, options, validators);
 						report = CheckReportJson.node(model.name, result);
 						llm = (labels != null) ? llm(model.name, result, labels, options) : null;
 						invalid |= !result.isValid();
@@ -334,10 +335,15 @@ public final class ValidateCommand {
 	/**
 	 * The evidence-only mode: a foreign CityJSON file (cjval with the extensions it
 	 * declares, the vocabulary rules, and no {@code +} name beyond the evidence layer) or
-	 * a foreign GeoJSON file (RFC 7946 and the evidence layer's GeoJSON schema).
+	 * a foreign GeoJSON file (RFC 7946 and the evidence layer's GeoJSON schema). With
+	 * {@code --batch} each manifest line is one such file, in {@code city}.
 	 */
-	private static SequenceResult evidence(Options options, Map<Path, TesseraValidator> validators) throws IOException {
-		Model model = options.model;
+	private static SequenceResult evidence(Model model, Options options, Map<Path, TesseraValidator> validators)
+			throws IOException {
+		if (model.geojson != null || !model.copies.isEmpty() || model.schemaDir != null || model.only != null) {
+			throw new IllegalArgumentException("--evidence checks one file per line, named in \"city\" (with"
+					+ " \"waivers\" and \"rules\"); drop \"geojson\", \"copies\", \"schema_dir\" and \"only\"");
+		}
 		String text = read(model.city);
 		String type = typeOf(text);
 		List<Check> checks = new ArrayList<>();
@@ -358,7 +364,8 @@ public final class ValidateCommand {
 			}
 		}
 		else {
-			if (options.evidenceSchema != null) {
+			if (options.evidenceSchema != null && !options.batch) {
+				// in --batch the schema is shared: the GeoJSON lines use it
 				throw new IOException("--evidence-schema is for a GeoJSON file; for a CityJSON file give the"
 						+ " evidence extension with -e");
 			}
@@ -545,63 +552,6 @@ public final class ValidateCommand {
 		}
 	}
 
-	/**
-	 * The files of one model.
-	 */
-	private static final class Model {
-
-		/**
-		 * The city path as the manifest gives it, for the report's {@code file}.
-		 */
-		private String name;
-
-		private Path city;
-
-		private Path geojson;
-
-		private Path schemaDir;
-
-		private Path rules;
-
-		private Path waivers;
-
-		private final List<Path> copies = new ArrayList<>();
-
-		private List<String> only;
-
-		static Model of(JsonNode line) {
-			if (!line.isObject()) {
-				throw new IllegalArgumentException("A manifest line must be a JSON object");
-			}
-			Model model = new Model();
-			String city = line.path("city").asString("");
-			if (city.isEmpty()) {
-				throw new IllegalArgumentException("A manifest line needs \"city\"");
-			}
-			model.name = city;
-			model.city = Path.of(city);
-			model.geojson = path(line.get("geojson"));
-			model.schemaDir = path(line.get("schema_dir"));
-			model.rules = path(line.get("rules"));
-			model.waivers = path(line.get("waivers"));
-			for (JsonNode copy : line.path("copies")) {
-				model.copies.add(Path.of(copy.asString()));
-			}
-			if (line.has("only")) {
-				model.only = new ArrayList<>();
-				for (JsonNode name : line.get("only")) {
-					model.only.add(name.asString());
-				}
-			}
-			return model;
-		}
-
-		private static Path path(JsonNode node) {
-			return (node != null && node.isString()) ? Path.of(node.asString()) : null;
-		}
-
-	}
-
 	private static final class Options {
 
 		private boolean help;
@@ -716,11 +666,11 @@ public final class ValidateCommand {
 			else if (this.batch && (this.report || this.summary)) {
 				this.error = "--batch prints one JSON report per line, or --format llm; drop --report and --summary.";
 			}
-			else if (this.evidence && (this.batch || this.model.geojson != null || !this.model.copies.isEmpty()
+			else if (this.evidence && (this.model.geojson != null || !this.model.copies.isEmpty()
 					|| this.model.schemaDir != null || this.only != null || !this.profiles.isEmpty() || this.noCjval
 					|| this.noGeometry || this.noFormat)) {
-				this.error = "--evidence chooses its own checks; it takes one file, -e, --evidence-schema,"
-						+ " --waivers and the output options.";
+				this.error = "--evidence chooses its own checks; it takes one file (or --batch), -e,"
+						+ " --evidence-schema, --waivers and the output options.";
 			}
 			else if (this.evidenceSchema != null && !this.evidence) {
 				this.error = "--evidence-schema needs --evidence.";

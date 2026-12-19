@@ -343,6 +343,35 @@ class ValidateCommandTest {
 		assertThat(beyond.path("message").asString()).contains("+kind");
 	}
 
+	@Test
+	void theEvidenceModeRunsInBatchOneFilePerLine() throws IOException {
+		Path evidence = declare("f040/tessera-evidence.ext.json",
+				"{\"facets\": [\"object\", \"position\", \"shape\"]}");
+		Path schema = declare("f040/tessera-evidence.geojson.schema.json",
+				"{\"facets\": [\"object\", \"position\", \"shape\"]}");
+		ObjectNode city = (ObjectNode) MAPPER.readTree(resource("f040/a1-valid.city.json"));
+		((ObjectNode) city.at("/CityObjects/b1/attributes/+assessment")).remove("height");
+		Path valid = this.directory.resolve("evidence-only.city.json");
+		Files.writeString(valid, city.toString());
+		Path height = copy("f040/a1-valid.city.json");
+		Path geo = copy("f040/g1-valid.geojson");
+		String manifest = String.join("\n", line(valid, null), line(height, null), line(geo, null));
+		Result result = batch(manifest, "--evidence", "-e", evidence.toString(), "--evidence-schema",
+				schema.toString());
+		assertThat(result.code).as(result.out + result.err).isEqualTo(1);
+		String[] lines = result.out.split("\n");
+		assertThat(lines).hasSize(3);
+		assertThat(validators(lines[0])).containsExactly("cjval", "vocabulary", "evidence");
+		assertThat(MAPPER.readTree(lines[0]).get("valid").asBoolean()).isTrue();
+		assertThat(codes(lines[1])).contains("facet-undeclared");
+		assertThat(validators(lines[2])).containsExactly("geojson", "evidence");
+		assertThat(MAPPER.readTree(lines[2]).get("valid").asBoolean()).isTrue();
+
+		Result pair = batch(line(valid, geo), "--evidence", "-e", evidence.toString());
+		assertThat(pair.code).isEqualTo(2);
+		assertThat(finding(pair.out, "cannot_run").path("message").asString()).contains("one file per line");
+	}
+
 	private Path declare(String name, String member) throws IOException {
 		ObjectNode extension = (ObjectNode) MAPPER.readTree(resource(name));
 		extension.set("tesseraVocabulary", MAPPER.readTree(member));
