@@ -221,6 +221,58 @@ class ValidateCommandTest {
 		assertThat(text.out).contains("CANNOT RUN").contains("'tessera-theatre'");
 	}
 
+	@Test
+	void anExtensionFileIsAppliedOnlyWhenTheFileDeclaresIt() throws IOException {
+		Path evidence = copy("f040/tessera-evidence.ext.json");
+		Path valid = copy("f040/a1-valid.city.json");
+		Result declared = run(valid.toString(), "--only", "cjval", "-e", evidence.toString(), "-r");
+		assertThat(declared.code).as(declared.out).isZero();
+		assertThat(codes(declared.out)).doesNotContain("extension_not_declared", "extension_not_given");
+
+		Path undeclared = copy("f040/a1-noext-decl.city.json");
+		Result notDeclared = run(undeclared.toString(), "--only", "cjval", "-e", evidence.toString(), "-r");
+		assertThat(notDeclared.code).as("the +assessment attribute has no schema").isEqualTo(1);
+		JsonNode warning = finding(notDeclared.out, "extension_not_declared");
+		assertThat(warning.path("warning").asBoolean()).isTrue();
+		assertThat(warning.path("message").asString()).contains(evidence.toString()).contains("'tessera-evidence'");
+
+		Path renamed = copy("f040/zzz-renamed-evidence.ext.json");
+		Result other = run(valid.toString(), "--only", "cjval", "-e", renamed.toString(), "-r");
+		assertThat(other.code).isEqualTo(1);
+		assertThat(finding(other.out, "extension_not_declared").path("message").asString()).contains("'zzz-other'");
+		JsonNode missing = finding(other.out, "extension_not_given");
+		assertThat(missing.path("warning").asBoolean()).isFalse();
+		assertThat(missing.path("message").asString()).contains("'tessera-evidence'")
+			.contains("https://formats.example.invalid/tessera-evidence/0.1.0/tessera-evidence.ext.json");
+
+		Path sameUrl = this.directory.resolve("same-url.ext.json");
+		Files.writeString(sameUrl,
+				resource("f040/zzz-renamed-evidence.ext.json").replace(
+						"https://formats.example.invalid/zzz/zzz.ext.json",
+						"https://formats.example.invalid/tessera-evidence/0.1.0/tessera-evidence.ext.json"));
+		Result byUrl = run(valid.toString(), "--only", "cjval", "-e", sameUrl.toString(), "-r");
+		assertThat(byUrl.code).as("matched by its url: " + byUrl.out).isZero();
+	}
+
+	private static List<String> codes(String report) {
+		List<String> codes = new ArrayList<>();
+		MAPPER.readTree(report)
+			.path("validators")
+			.forEach((v) -> v.path("findings").forEach((f) -> codes.add(f.path("code").asString())));
+		return codes;
+	}
+
+	private static JsonNode finding(String report, String code) {
+		for (JsonNode validator : MAPPER.readTree(report).path("validators")) {
+			for (JsonNode finding : validator.path("findings")) {
+				if (code.equals(finding.path("code").asString())) {
+					return finding;
+				}
+			}
+		}
+		throw new AssertionError("no " + code + " finding in " + report);
+	}
+
 	private Path copy(String name) throws IOException {
 		Path file = this.directory.resolve(Path.of(name).getFileName().toString());
 		Files.writeString(file, resource(name));

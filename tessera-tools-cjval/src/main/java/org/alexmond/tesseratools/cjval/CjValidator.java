@@ -173,15 +173,10 @@ public final class CjValidator {
 	 * @return the map, or null when the file declares none
 	 */
 	public Map<String, String> getExtensionUrls() {
-		ObjectNode declared = Jsons.object(this.city, "extensions");
-		if (declared == null || declared.isEmpty()) {
-			return null;
-		}
 		Map<String, String> urls = new LinkedHashMap<>();
-		declared.properties().forEach((entry) -> {
-			JsonNode url = entry.getValue().get("url");
-			if (url != null && url.isTextual()) {
-				urls.put(entry.getKey(), url.asText());
+		DeclaredExtensions.of(this.city).names().forEach((name, url) -> {
+			if (!url.isEmpty()) {
+				urls.put(name, url);
 			}
 		});
 		return urls.isEmpty() ? null : urls;

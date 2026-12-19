@@ -267,8 +267,8 @@ public final class ValidateCommand {
 		List<Check> checks = new ArrayList<>();
 		CjvalOnce once = new CjvalOnce();
 		if (run.contains("cjval")) {
-			checks
-				.add(once.remember(CjChecks.file(name(model.city), cjvalExtensions(city, model, options, validators))));
+			CjvalExtensions extensions = cjvalExtensions(city, model, options, validators);
+			checks.add(once.remember(extensions.report(CjChecks.file(name(model.city), extensions.applied()))));
 		}
 		if (run.contains("geometry")) {
 			checks.add(options.profiles.contains("closure") ? GeometryChecks.closure() : GeometryChecks.file());
@@ -347,42 +347,28 @@ public final class ValidateCommand {
 	}
 
 	/**
-	 * The extensions raw cjval reads: each -e file, and the format's file of each other
-	 * Extension the city names in {@code extensions}, as cjval fetches it by its address.
+	 * The extensions raw cjval reads: each -e file the city declares, and the format's
+	 * file of each other Extension the city names in {@code extensions}, as cjval fetches
+	 * it by its address.
 	 */
-	private static List<String> cjvalExtensions(String city, Model model, Options options,
+	private static CjvalExtensions cjvalExtensions(String city, Model model, Options options,
 			Map<Path, TesseraValidator> validators) throws IOException {
-		Map<String, String> byName = new LinkedHashMap<>();
-		List<String> out = new ArrayList<>();
+		Map<Path, String> given = new LinkedHashMap<>();
 		for (Path extension : options.extensions) {
-			String text = read(extension);
-			out.add(text);
-			byName.put(extensionName(text), text);
+			given.put(extension, read(extension));
 		}
 		JsonNode doc;
 		try {
 			doc = MAPPER.readTree(city);
 		}
 		catch (JacksonException ex) {
-			return out;
+			return new CjvalExtensions(null, given, Map.of());
 		}
+		Map<String, String> format = Map.of();
 		if (doc.path("extensions").isObject() && !doc.path("extensions").isEmpty()) {
-			validator(model.schemaDir, validators).extensionsNamed(doc).forEach((name, text) -> {
-				if (!byName.containsKey(name)) {
-					out.add(text);
-				}
-			});
+			format = validator(model.schemaDir, validators).extensionsNamed(doc);
 		}
-		return out;
-	}
-
-	private static String extensionName(String text) {
-		try {
-			return MAPPER.readTree(text).path("name").asString("");
-		}
-		catch (JacksonException ex) {
-			return "";
-		}
+		return new CjvalExtensions(doc, given, format);
 	}
 
 	private static TesseraValidator validator(Path schemaDir, Map<Path, TesseraValidator> validators)
@@ -492,7 +478,12 @@ public final class ValidateCommand {
 				  --no-geometry  skip the surface and solid check
 				  --no-format    skip the format check (tessera and tessera-copy), for a CityJSON
 				                 file that is not a Tessera model
-				  -e EXT         an extension file for raw cjval (repeat for more)
+				  -e EXT         an extension file for raw cjval (repeat for more). It is applied
+				                 only when the file declares it in `extensions` (by name, else
+				                 by url); one the file does not declare is a warning, and a
+				                 declared extension with no schema is an error. A schema with
+				                 a $ref to another file cannot be checked (exit 2); nothing
+				                 is downloaded
 				  --profile NAMES  closure: the geometry check runs on solids only, and reports
 				                 only 301, 302, 303, 305, 307 and 405 (is each shell closed)
 				  --batch        read a manifest on stdin, one JSON object per line:
