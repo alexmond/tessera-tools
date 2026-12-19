@@ -33,6 +33,12 @@ import org.alexmond.tesseratools.common.Finding;
  * </ul>
  * A rule runs only when at least one extension declares the list it needs; otherwise its
  * code is listed as not checked (a format 0.3.0 extension declares none).
+ *
+ * <p>
+ * The rules read an object in the name form it is written in: a {@code +} copy
+ * ({@code +kind}, {@code +assessment}, {@code +street}) when any of its attributes starts
+ * with {@code +}, else the plain names of a main CityJSON file or a GeoJSON feature
+ * ({@code kind}, {@code assessment}, {@code street}).
  */
 public final class VocabularyChecks {
 
@@ -145,6 +151,51 @@ public final class VocabularyChecks {
 	}
 
 	/**
+	 * The check on a model's GeoJSON file: the properties of every feature, in plain
+	 * names. A finding's path is the feature's {@code properties.id}, else its
+	 * {@code id}, else {@code /features/N}.
+	 * @return the check, named {@value #NAME}
+	 */
+	public Check geoJson() {
+		return new Check() {
+
+			@Override
+			public String name() {
+				return NAME;
+			}
+
+			@Override
+			public CheckResult check(String text) {
+				JsonNode doc;
+				try {
+					doc = MAPPER.readTree(text);
+				}
+				catch (JacksonException ex) {
+					return CheckResult.of(NAME, List.of(Finding.error("json_syntax", "", ex.getOriginalMessage())),
+							List.of());
+				}
+				List<Finding> findings = declarations();
+				JsonNode features = doc.path("features");
+				for (int i = 0; i < features.size(); i++) {
+					JsonNode properties = features.get(i).path("properties");
+					findings.addAll(object(featureId(features.get(i), i), properties));
+				}
+				return CheckResult.of(NAME, findings, notChecked());
+			}
+
+		};
+	}
+
+	private static String featureId(JsonNode feature, int index) {
+		for (JsonNode id : List.of(feature.path("properties").path("id"), feature.path("id"))) {
+			if (id.isString() || id.isNumber()) {
+				return id.asString();
+			}
+		}
+		return "/features/" + index;
+	}
+
+	/**
 	 * The problems in the declarations themselves.
 	 * @return one finding per problem
 	 */
@@ -176,7 +227,8 @@ public final class VocabularyChecks {
 	}
 
 	/**
-	 * The rules on one CityObject's attributes.
+	 * The rules on one CityObject's attributes (or one GeoJSON feature's properties), in
+	 * the name form they are written in.
 	 * @param id the object id
 	 * @param attributes its {@code attributes}
 	 * @return the findings
@@ -186,10 +238,15 @@ public final class VocabularyChecks {
 		if (!attributes.isObject()) {
 			return findings;
 		}
-		if (this.kinds) {
-			kindRules(id, attributes, findings);
+		boolean plus = false;
+		for (String name : attributes.propertyNames()) {
+			plus |= name.startsWith("+");
 		}
-		findings.addAll(facets(id, attributes.get("+assessment"), "+assessment"));
+		String prefix = plus ? "+" : "";
+		if (this.kinds) {
+			kindRules(id, attributes, prefix, findings);
+		}
+		findings.addAll(facets(id, attributes.get(prefix + "assessment"), prefix + "assessment"));
 		return findings;
 	}
 
@@ -217,17 +274,23 @@ public final class VocabularyChecks {
 		return findings;
 	}
 
-	private void kindRules(String id, JsonNode attributes, List<Finding> findings) {
-		JsonNode kindNode = attributes.get("+kind");
+	/**
+	 * The kind rules on one object. A kind object is named {@code +name} in the
+	 * vocabulary and in the messages, whatever form the object writes it in.
+	 */
+	private void kindRules(String id, JsonNode attributes, String prefix, List<Finding> findings) {
+		String kindName = prefix + "kind";
+		JsonNode kindNode = attributes.get(kindName);
 		String kind = (kindNode != null && kindNode.isString()) ? kindNode.asString() : null;
 		if (kind != null && !this.kindExtensions.containsKey(kind)) {
-			findings.add(Finding.error(KIND, id, "+kind '" + kind
+			findings.add(Finding.error(KIND, id, kindName + " '" + kind
 					+ "' is not declared by any of the file's extensions; declared: " + words(this.kindExtensions)));
 		}
 		List<String> present = new ArrayList<>();
 		attributes.propertyNames().forEach((name) -> {
-			if (this.kindObjects.containsKey(name)) {
-				present.add(name);
+			String plusName = prefix.isEmpty() ? "+" + name : name;
+			if (name.startsWith(prefix) && this.kindObjects.containsKey(plusName)) {
+				present.add(plusName);
 			}
 		});
 		if (present.size() > 1) {
@@ -241,14 +304,15 @@ public final class VocabularyChecks {
 				if (owners.stream().noneMatch(twin.kinds()::contains)) {
 					findings.add(Finding.error(OWN_KIND, id,
 							"Kind object " + kindObject + " belongs to kind " + String.join(" or ", owners)
-									+ ", but the object's +kind '" + kind + "' is a plan twin of "
+									+ ", but the object's " + kindName + " '" + kind + "' is a plan twin of "
 									+ String.join(", ", twin.kinds()) + " and may carry only their kind object (F20)"));
 				}
 			}
 			else if (kind == null || !owners.contains(kind)) {
 				findings.add(Finding.error(OWN_KIND, id,
 						"Kind object " + kindObject + " belongs to kind " + String.join(" or ", owners)
-								+ ", but the object's +kind is " + ((kind != null) ? "'" + kind + "'" : "not given")));
+								+ ", but the object's " + kindName + " is "
+								+ ((kind != null) ? "'" + kind + "'" : "not given")));
 			}
 		}
 	}

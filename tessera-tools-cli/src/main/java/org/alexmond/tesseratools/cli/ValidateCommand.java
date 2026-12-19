@@ -300,6 +300,9 @@ public final class ValidateCommand {
 			VocabularyChecks vocabulary = VocabularyChecks.of(extensions.applied());
 			if (vocabulary.declared() || model.only != null || options.only != null) {
 				checks.add(vocabulary.cityJson());
+				if (geoText != null) {
+					checks.add(new Bound("vocabulary " + name(model.geojson), vocabulary.geoJson(), geoText));
+				}
 			}
 		}
 		if (checks.isEmpty()) {

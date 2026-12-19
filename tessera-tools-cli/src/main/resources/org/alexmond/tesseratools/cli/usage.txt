@@ -23,6 +23,8 @@ Runs every check on a Tessera model, format 0.3.0, and prints one report:
                      extensions (their "tesseraVocabulary"), a kind object sits
                      only on its own kind, and at most one per object (K4);
                      a plan twin kind (twinOf) may carry one, of a kind it copies.
+                     Reads + names or plain ones (a main file); with --geojson it
+                     also checks the GeoJSON file, as "vocabulary FILE".
                      Runs when an applied extension declares words, or when
                      named in --only
 

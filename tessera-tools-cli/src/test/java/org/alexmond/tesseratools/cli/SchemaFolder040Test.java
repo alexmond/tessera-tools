@@ -117,6 +117,43 @@ class SchemaFolder040Test {
 	}
 
 	@Test
+	void theOpenListRulesReadTheMainFileAndTheGeoJsonInPlainNames() throws IOException {
+		Path folder = folder("theatre");
+		Path city = folder.resolve("demo.city.json");
+		Path geo = folder.resolve("demo.geojson");
+		Result seed = run(city.toString(), "-g", geo.toString(), "-d", folder.toString(), "--only", "vocabulary", "-r");
+		assertThat(seed.code).as(seed.out).isZero();
+		JsonNode report = MAPPER.readTree(seed.out);
+		assertThat(report.at("/validators/0/name").asString()).isEqualTo("vocabulary");
+		assertThat(report.at("/validators/1/name").asString()).isEqualTo("vocabulary demo.geojson");
+		assertThat(report.at("/validators/0/not_checked")).isEmpty();
+
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(city.toFile());
+		((ObjectNode) doc.at("/CityObjects/T1/attributes")).put("kind", "theater");
+		Files.writeString(city, doc.toString());
+		ObjectNode features = (ObjectNode) MAPPER.readTree(geo.toFile());
+		ObjectNode street = null;
+		for (JsonNode feature : features.get("features")) {
+			if ("street".equals(feature.at("/properties/kind").asString())) {
+				street = (ObjectNode) feature.get("properties");
+			}
+		}
+		assertThat(street).isNotNull();
+		street.put("kind", "corridor").put("corridor_of", "elsewhere");
+		street.putObject("theatre").put("rows", 3);
+		Files.writeString(geo, features.toString());
+		Result red = run(city.toString(), "-g", geo.toString(), "-d", folder.toString(), "--only", "vocabulary", "-r");
+		assertThat(red.code).isEqualTo(1);
+		JsonNode reds = MAPPER.readTree(red.out);
+		assertThat(reds.at("/validators/0/findings/0/code").asString()).isEqualTo("kind-undeclared");
+		assertThat(reds.at("/validators/0/findings/0/message").asString()).startsWith("kind 'theater'");
+		List<String> geoCodes = new ArrayList<>();
+		reds.at("/validators/1/findings").forEach((finding) -> geoCodes.add(finding.get("code").asString()));
+		assertThat(geoCodes).as("a corridor carries a street's kind object, never a theatre's")
+			.containsExactlyInAnyOrder("kind-object-own-kind", "kind-objects-several");
+	}
+
+	@Test
 	void aBrokenCityIsLeftToTheChecks() throws IOException {
 		Path folder = folder("base");
 		Path broken = folder.resolve("broken.city.json");
