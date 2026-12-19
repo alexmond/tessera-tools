@@ -37,9 +37,9 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * A kind with no {@code kindObject} has none. A kind with {@code twinOf} is a plan twin:
  * it names its source in {@code field}, copies one of {@code kinds}, and may carry the
- * kind object of that source kind (F20). {@code kinds} and {@code facets} are each
- * optional; an extension declares only what it brings. The same member may sit at the top
- * of a GeoJSON JSON Schema, where it is an unknown keyword that validators ignore.
+ * kind object of that source kind. {@code kinds} and {@code facets} are each optional; an
+ * extension declares only what it brings. The same member may sit at the top of a GeoJSON
+ * JSON Schema, where it is an unknown keyword that validators ignore.
  */
 public final class ExtensionVocabulary {
 

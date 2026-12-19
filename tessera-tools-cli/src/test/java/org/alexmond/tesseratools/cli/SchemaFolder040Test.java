@@ -9,16 +9,23 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import org.alexmond.tesseratools.tessera.FormatRules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,8 +35,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@code f040-folder/} are the Tessera core's generic seed city
  * ({@code tessera new-city}, no real place), built as format 0.4.0 with no type extension
  * ({@code base}) and with {@code tessera-theatre} and one theatre ({@code theatre}), with
- * the schema folder the core's schema check writes for each. The files both folders share
- * are in {@code shared/}.
+ * the schema folder the core's schema check writes for each (core commit a7fa9040). The
+ * files both folders share are in {@code shared/}.
  */
 class SchemaFolder040Test {
 
@@ -128,6 +135,24 @@ class SchemaFolder040Test {
 		assertThat(report.at("/validators/1/name").asString()).isEqualTo("vocabulary demo.geojson");
 		assertThat(report.at("/validators/0/not_checked")).isEmpty();
 
+		ObjectNode twinned = (ObjectNode) MAPPER.readTree(geo.toFile());
+		ObjectNode corridor = null;
+		for (JsonNode feature : twinned.get("features")) {
+			if ("street".equals(feature.at("/properties/kind").asString())) {
+				corridor = (ObjectNode) feature.deepCopy();
+			}
+		}
+		assertThat(corridor).isNotNull();
+		ObjectNode properties = (ObjectNode) corridor.get("properties");
+		String source = properties.get("id").asString();
+		properties.put("id", source + "-corridor").put("kind", "corridor").put("corridor_of", source);
+		((ArrayNode) twinned.get("features")).add(corridor);
+		Path withTwin = folder.resolve("twin.geojson");
+		Files.writeString(withTwin, twinned.toString());
+		Result twin = run(city.toString(), "-g", withTwin.toString(), "-d", folder.toString(), "--only",
+				"tessera,vocabulary", "-r");
+		assertThat(twin.code).as("a corridor that keeps its street's kind object: " + twin.out).isZero();
+
 		ObjectNode doc = (ObjectNode) MAPPER.readTree(city.toFile());
 		((ObjectNode) doc.at("/CityObjects/T1/attributes")).put("kind", "theater");
 		Files.writeString(city, doc.toString());
@@ -151,6 +176,32 @@ class SchemaFolder040Test {
 		reds.at("/validators/1/findings").forEach((finding) -> geoCodes.add(finding.get("code").asString()));
 		assertThat(geoCodes).as("a corridor carries a street's kind object, never a theatre's")
 			.containsExactlyInAnyOrder("kind-object-own-kind", "kind-objects-several");
+	}
+
+	@Test
+	void aPublicationCopyIsCheckedWithTheExtensionsItDeclares() throws IOException {
+		Path folder = folder("base");
+		JsonNode main = MAPPER.readTree(folder.resolve("demo.city.json").toFile());
+		Set<String> own = new LinkedHashSet<>();
+		MAPPER.readTree(folder.resolve("format.json").toFile())
+			.get("cityjson_own")
+			.forEach((name) -> own.add(name.asString()));
+		Map<String, JsonNode> declared = new LinkedHashMap<>();
+		main.get("extensions").properties().forEach((entry) -> declared.put(entry.getKey(), entry.getValue()));
+		ObjectNode copy = FormatRules.plusCopy(main, own, declared);
+		Path file = folder.resolve("demo.pub.city.json");
+		Files.writeString(file, copy.toString());
+		String city = folder.resolve("demo.city.json").toString();
+		Result same = run(city, "-d", folder.toString(), "--copy", file.toString(), "--only", "tessera-copy", "-r");
+		assertThat(same.code).as(same.out).isZero();
+		((ObjectNode) copy.get("+sources")).putObject("S99").put("cite", "Another source");
+		Files.writeString(file, copy.toString());
+		Result changed = run(city, "-d", folder.toString(), "--copy", file.toString(), "--only", "tessera-copy", "-r");
+		assertThat(changed.code).isEqualTo(1);
+		JsonNode finding = MAPPER.readTree(changed.out).at("/validators/0/findings/0");
+		assertThat(finding.get("code").asString()).isEqualTo("copy");
+		assertThat(finding.get("path").asString()).as("the register is a root member of tessera-evidence")
+			.isEqualTo("(root)");
 	}
 
 	@Test

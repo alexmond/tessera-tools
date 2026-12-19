@@ -341,6 +341,16 @@ class ValidateCommandTest {
 		assertThat(beyond.path("warning").asBoolean()).as("another layer is allowed beside it").isTrue();
 		assertThat(beyond.path("path").asString()).isEqualTo("b1");
 		assertThat(beyond.path("message").asString()).contains("+kind");
+
+		ObjectNode foreign = (ObjectNode) MAPPER.readTree(resource("f040/a1-valid.city.json"));
+		ObjectNode attributes = (ObjectNode) foreign.at("/CityObjects/b1/attributes");
+		attributes.removeAll();
+		attributes.put("name", "Hall").putObject("assessment").putObject("caryatids").put("p", 0.5);
+		Path plain = this.directory.resolve("plain.city.json");
+		Files.writeString(plain, foreign.toString());
+		Result plainNames = run(plain.toString(), "--evidence", "-e", evidence.toString(), "-r");
+		assertThat(codes(plainNames.out)).as("a plain attribute of a foreign file is not the evidence layer's")
+			.doesNotContain("facet-undeclared");
 	}
 
 	@Test

@@ -26,7 +26,7 @@ import org.alexmond.tesseratools.common.Finding;
  * <li>{@value #KIND}: a {@code +kind} word no extension declares;</li>
  * <li>{@value #FACET}: a facet name in {@code +assessment} no extension declares;</li>
  * <li>{@value #OWN_KIND}: a kind object on an object of another kind; a plan twin kind
- * ({@code twinOf}, F20) may carry the kind object of a kind it copies;</li>
+ * ({@code twinOf}) may carry the kind object of a kind it copies;</li>
  * <li>{@value #SEVERAL}: more than one kind object on one object (K4), a plan twin
  * included;</li>
  * <li>{@value #DECLARATION}: an extension's declaration is malformed.</li>
@@ -35,10 +35,11 @@ import org.alexmond.tesseratools.common.Finding;
  * code is listed as not checked (a format 0.3.0 extension declares none).
  *
  * <p>
- * The rules read an object in the name form it is written in: a {@code +} copy
- * ({@code +kind}, {@code +assessment}, {@code +street}) when any of its attributes starts
- * with {@code +}, else the plain names of a main CityJSON file or a GeoJSON feature
- * ({@code kind}, {@code assessment}, {@code street}).
+ * The rules read {@code +} names ({@code +kind}, {@code +assessment}, {@code +street}).
+ * On a Tessera model ({@link #readingPlainNames}) and in {@link #geoJson} they read an
+ * object whose attributes have no {@code +} name in plain names ({@code kind},
+ * {@code assessment}, {@code street}), as a main CityJSON file and a GeoJSON feature
+ * write them. A plain attribute of a foreign file is not read.
  */
 public final class VocabularyChecks {
 
@@ -73,8 +74,11 @@ public final class VocabularyChecks {
 
 	private final boolean facetList;
 
-	private VocabularyChecks(List<ExtensionVocabulary> vocabularies) {
+	private final boolean plain;
+
+	private VocabularyChecks(List<ExtensionVocabulary> vocabularies, boolean plain) {
 		this.vocabularies = List.copyOf(vocabularies);
+		this.plain = plain;
 		boolean anyKinds = false;
 		boolean anyFacets = false;
 		for (ExtensionVocabulary vocabulary : vocabularies) {
@@ -107,7 +111,16 @@ public final class VocabularyChecks {
 				vocabularies.add(vocabulary);
 			}
 		}
-		return new VocabularyChecks(vocabularies);
+		return new VocabularyChecks(vocabularies, false);
+	}
+
+	/**
+	 * The same rules on a Tessera model's main CityJSON file, which writes plain names:
+	 * an object with no {@code +} attribute is read in plain names.
+	 * @return the rules
+	 */
+	public VocabularyChecks readingPlainNames() {
+		return new VocabularyChecks(this.vocabularies, true);
 	}
 
 	/**
@@ -178,7 +191,7 @@ public final class VocabularyChecks {
 				JsonNode features = doc.path("features");
 				for (int i = 0; i < features.size(); i++) {
 					JsonNode properties = features.get(i).path("properties");
-					findings.addAll(object(featureId(features.get(i), i), properties));
+					findings.addAll(object(featureId(features.get(i), i), properties, true));
 				}
 				return CheckResult.of(NAME, findings, notChecked());
 			}
@@ -227,18 +240,23 @@ public final class VocabularyChecks {
 	}
 
 	/**
-	 * The rules on one CityObject's attributes (or one GeoJSON feature's properties), in
-	 * the name form they are written in.
+	 * The rules on one CityObject's attributes: in {@code +} names, or in plain names
+	 * when these rules read them ({@link #readingPlainNames}) and no attribute has a
+	 * {@code +} name.
 	 * @param id the object id
 	 * @param attributes its {@code attributes}
 	 * @return the findings
 	 */
 	public List<Finding> object(String id, JsonNode attributes) {
+		return object(id, attributes, this.plain);
+	}
+
+	private List<Finding> object(String id, JsonNode attributes, boolean readPlain) {
 		List<Finding> findings = new ArrayList<>();
 		if (!attributes.isObject()) {
 			return findings;
 		}
-		boolean plus = false;
+		boolean plus = !readPlain;
 		for (String name : attributes.propertyNames()) {
 			plus |= name.startsWith("+");
 		}
@@ -305,7 +323,7 @@ public final class VocabularyChecks {
 					findings.add(Finding.error(OWN_KIND, id,
 							"Kind object " + kindObject + " belongs to kind " + String.join(" or ", owners)
 									+ ", but the object's " + kindName + " '" + kind + "' is a plan twin of "
-									+ String.join(", ", twin.kinds()) + " and may carry only their kind object (F20)"));
+									+ String.join(", ", twin.kinds()) + " and may carry only their kind object"));
 				}
 			}
 			else if (kind == null || !owners.contains(kind)) {

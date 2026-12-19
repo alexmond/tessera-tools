@@ -298,7 +298,7 @@ public final class ValidateCommand {
 			}
 		}
 		if (run.contains("vocabulary")) {
-			VocabularyChecks vocabulary = VocabularyChecks.of(extensions.applied());
+			VocabularyChecks vocabulary = VocabularyChecks.of(extensions.applied()).readingPlainNames();
 			if (vocabulary.declared() || model.only != null || options.only != null) {
 				checks.add(vocabulary.cityJson());
 				if (geoText != null) {
