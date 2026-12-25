@@ -30,9 +30,9 @@ public final class TesseraChecks {
 	static final String NO_TREE = "tree: the parent and type rule (F4: K2, K7); the format files carry no kinds table";
 
 	/**
-	 * Listed as not checked: the optional profile rules.
+	 * Listed as not checked on a format 0.3.0 file: the optional profile rules.
 	 */
-	static final String PROFILE = "profile tessera-quality: " + String.join(", ", ModelRules.PROFILE);
+	static final String PROFILE = profile(ModelRules.PROFILE);
 
 	private static final Map<String, String> NAMES = Map.of("schema-cityjson",
 			"the CityJSON file against the format's JSON Schema", "schema-geojson",
@@ -43,6 +43,10 @@ public final class TesseraChecks {
 			"cjval's warnings on the + copy with the format's extensions", "json_syntax", "the file is JSON");
 
 	private TesseraChecks() {
+	}
+
+	private static String profile(List<String> rules) {
+		return "profile tessera-quality: " + String.join(", ", rules);
 	}
 
 	/**
@@ -75,7 +79,21 @@ public final class TesseraChecks {
 	 * @return a check named {@code tessera}; its text is the CityJSON file
 	 */
 	public static Check file(TesseraValidator validator, JsonNode geo) {
-		return new Main(validator, geo);
+		return file(validator, geo, false);
+	}
+
+	/**
+	 * As {@link #file(TesseraValidator, JsonNode)}, and with {@code quality} the rules
+	 * {@code excavated-coverage} and {@code part-certainty} (a warning) of the optional
+	 * profile {@code tessera-quality}. The profile's other rules stay listed as not
+	 * checked.
+	 * @param validator the validator
+	 * @param geo the GeoJSON document, or null
+	 * @param quality whether to run the profile rules
+	 * @return a check named {@code tessera}; its text is the CityJSON file
+	 */
+	public static Check file(TesseraValidator validator, JsonNode geo, boolean quality) {
+		return new Main(validator, geo, quality);
 	}
 
 	/**
@@ -86,7 +104,20 @@ public final class TesseraChecks {
 	 * @return a check named {@code tessera-copy}
 	 */
 	public static Check copy(TesseraValidator validator, JsonNode copy) {
-		return new Copy(validator, copy);
+		return copy(validator, copy, false);
+	}
+
+	/**
+	 * As {@link #copy(TesseraValidator, JsonNode)}, and with {@code quality} the rules
+	 * {@code excavated-coverage} and {@code part-certainty} (a warning) of the optional
+	 * profile {@code tessera-quality}.
+	 * @param validator the validator
+	 * @param copy the publication copy
+	 * @param quality whether to run the profile rules
+	 * @return a check named {@code tessera-copy}
+	 */
+	public static Check copy(TesseraValidator validator, JsonNode copy, boolean quality) {
+		return new Copy(validator, copy, quality);
 	}
 
 	static List<Finding> findings(FormatReport report) {
@@ -103,7 +134,10 @@ public final class TesseraChecks {
 			out.add((colon > 0) ? Finding.error("tree", message.substring(0, colon), message.substring(colon + 2))
 					: Finding.error("tree", "", message));
 		}
-		report.rules().forEach((found) -> out.add(Finding.error(found.rule(), found.id(), found.message())));
+		report.rules()
+			.forEach((found) -> out.add(ModelRules.PART_CERTAINTY.equals(found.rule())
+					? Finding.warning(found.rule(), found.id(), found.message())
+					: Finding.error(found.rule(), found.id(), found.message())));
 		return out;
 	}
 
@@ -123,7 +157,7 @@ public final class TesseraChecks {
 		return CheckResult.of(name, findings(rule.apply(doc)), notChecked);
 	}
 
-	private record Main(TesseraValidator validator, JsonNode geo) implements Check {
+	private record Main(TesseraValidator validator, JsonNode geo, boolean quality) implements Check {
 
 		@Override
 		public String name() {
@@ -136,13 +170,13 @@ public final class TesseraChecks {
 			if (!this.validator.checksTree()) {
 				notChecked.add(NO_TREE);
 			}
-			notChecked.add(PROFILE);
-			return run(name(), text, (city) -> this.validator.validate(city, this.geo), notChecked);
+			notChecked.add(profile(this.validator.profileNotRun(this.quality)));
+			return run(name(), text, (city) -> this.validator.validate(city, this.geo, this.quality), notChecked);
 		}
 
 	}
 
-	private record Copy(TesseraValidator validator, JsonNode copy) implements Check {
+	private record Copy(TesseraValidator validator, JsonNode copy, boolean quality) implements Check {
 
 		@Override
 		public String name() {
@@ -151,7 +185,7 @@ public final class TesseraChecks {
 
 		@Override
 		public CheckResult check(String text) {
-			return run(name(), text, (main) -> this.validator.validateCopy(this.copy, main), List.of());
+			return run(name(), text, (main) -> this.validator.validateCopy(this.copy, main, this.quality), List.of());
 		}
 
 	}

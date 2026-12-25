@@ -422,7 +422,35 @@ class ValidateCommandTest {
 		JsonNode geometry = MAPPER.readTree(closure.out).get("validators").get(0);
 		assertThat(geometry.get("name").asString()).isEqualTo("geometry");
 		assertThat(geometry.get("not_checked").get(0).asString()).isEqualTo(GeometryChecks.CLOSURE_ONLY);
-		assertThat(run(this.city.toString(), "--profile", "tessera-quality").err).contains("Unknown profile");
+		assertThat(run(this.city.toString(), "--profile", "tessera").err).contains("Unknown profile");
+	}
+
+	@Test
+	void theQualityProfileRunsExcavatedCoverageAndNamesTheRest() throws IOException {
+		ObjectNode city = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		city.path("CityObjects").properties().forEach((entry) -> {
+			if (entry.getValue().path("attributes").has("excavated")) {
+				((ObjectNode) entry.getValue().path("attributes")).remove("excavated");
+			}
+		});
+		ObjectNode house = city.withObject("CityObjects")
+			.putObject("dug-house")
+			.put("type", "Building")
+			.putObject("attributes");
+		house.put("kind", "building").put("excavated", "excavated");
+		Path file = this.directory.resolve("dug.city.json");
+		Files.writeString(file, city.toString());
+
+		String plain = run(file.toString(), "--only", "tessera", "-r").out;
+		assertThat(plain).doesNotContain("\"code\":\"excavated-coverage\"")
+			.contains("ground-depth-limit, excavated-coverage");
+		Result quality = run(file.toString(), "--only", "tessera", "--profile", "tessera-quality,closure", "-r");
+		assertThat(quality.code).isEqualTo(1);
+		assertThat(finding(quality.out, "excavated-coverage")).isNotNull();
+		JsonNode notChecked = MAPPER.readTree(quality.out).at("/validators/0/not_checked");
+		assertThat(notChecked.toString()).contains("no-float").doesNotContain("excavated-coverage");
+		assertThat(run(file.toString(), "--no-format", "--profile", "tessera-quality").err)
+			.contains("drop --no-format");
 	}
 
 	@Test

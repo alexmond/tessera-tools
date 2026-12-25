@@ -63,12 +63,13 @@ public final class TesseraCommand {
 			TesseraValidator validator = (options.schemaDir != null)
 					? TesseraValidator.fromReleaseFolder(options.schemaDir) : new TesseraValidator();
 			List<Check> checks = new ArrayList<>();
-			checks.add(TesseraChecks.file(validator, (options.geojson != null) ? parse(options.geojson) : null));
+			checks.add(TesseraChecks.file(validator, (options.geojson != null) ? parse(options.geojson) : null,
+					options.quality));
 			List<JsonNode> copies = new ArrayList<>();
 			for (Path copy : options.copies) {
 				JsonNode doc = parse(copy);
 				copies.add(doc);
-				checks.add(TesseraChecks.copy(validator, doc));
+				checks.add(TesseraChecks.copy(validator, doc, options.quality));
 			}
 			// a 0.4.0 folder: a declared extension with no file there stops the run
 			validator.readDeclared(city);
@@ -129,7 +130,7 @@ public final class TesseraCommand {
 		return """
 				Usage: tessera CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|--schema-dir DIR]
 				               [-r|--report] [-s|--summary] [--format text|llm] [--max-ids N] [--max-lines N]
-				               [--rules FILE] [--waivers FILE]
+				               [--rules FILE] [--waivers FILE] [--profile tessera-quality]
 
 				Checks a Tessera model file against format 0.3.0: the JSON Schema, the format
 				stamp, and cjval on the + copy with the tessera extensions. With --geojson, the
@@ -145,6 +146,12 @@ public final class TesseraCommand {
 				                Needed when the city adds words of its own. When its format.json
 				                stamps 0.4.0 or later, each extension the file declares is read as
 				                NAME.ext.json, and no other; a declared one with no file stops (exit 2).
+				  --profile tessera-quality
+				                also run the optional rules excavated-coverage (once an object
+				                has `excavated`, every object has it, with a basis) and, from
+				                format 0.4.0, part-certainty (a warning: a part's
+				                assessment.object.p is above that of an object it is part of). The
+				                profile's other rules are not run and are listed as such
 				  --report      print the JSON report
 				  --summary     print one status line
 				  --format llm  print plain lines a model reads as they are: a verdict, counts
@@ -176,6 +183,8 @@ public final class TesseraCommand {
 		private boolean report;
 
 		private boolean summary;
+
+		private boolean quality;
 
 		private final LlmOptions llm = new LlmOptions();
 
@@ -218,6 +227,14 @@ public final class TesseraCommand {
 				}
 				else if ("--summary".equals(arg) || "-s".equals(arg)) {
 					options.summary = true;
+				}
+				else if ("--profile".equals(arg)) {
+					if (i + 1 >= args.length || !"tessera-quality".equals(args[i + 1])) {
+						options.error = "--profile needs a profile; known: tessera-quality";
+						break;
+					}
+					options.quality = true;
+					i++;
 				}
 				else if (takesValue(arg)) {
 					if (i + 1 >= args.length) {

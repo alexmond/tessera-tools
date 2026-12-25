@@ -218,18 +218,7 @@ public final class TesseraValidator {
 			return false;
 		}
 		String version = facts.path("stamp").path("version").asString("");
-		String[] parts = version.split("\\.");
-		if (parts.length < 2) {
-			return false;
-		}
-		try {
-			int major = Integer.parseInt(parts[0]);
-			int minor = Integer.parseInt(parts[1]);
-			return major > 0 || minor >= 4;
-		}
-		catch (NumberFormatException ex) {
-			return false;
-		}
+		return ModelRules.atLeast(version, 4);
 	}
 
 	/**
@@ -270,7 +259,6 @@ public final class TesseraValidator {
 		this.tree = format.has("tree") ? FormatTree.of(format.path("tree")) : null;
 		Map<String, Integer> decimals = new LinkedHashMap<>();
 		format.path("decimals").properties().forEach((field) -> decimals.put(field.getKey(), field.getValue().asInt()));
-		this.rules = new ModelRules(decimals);
 		format.path("cityjson_own").forEach((name) -> this.cityJsonOwn.add(name.asText()));
 		for (Map.Entry<String, JsonNode> twin : format.path("twins").properties()) {
 			List<String> kinds = new ArrayList<>();
@@ -289,6 +277,7 @@ public final class TesseraValidator {
 			want.put("version", ext.path("version").asString(""));
 			this.stamp = want;
 		}
+		this.rules = new ModelRules(decimals, this.stamp.path("version").asString(""));
 	}
 
 	/**
@@ -300,6 +289,19 @@ public final class TesseraValidator {
 	 * @return what was found
 	 */
 	public FormatReport validate(JsonNode city, JsonNode geo) {
+		return validate(city, geo, false);
+	}
+
+	/**
+	 * As {@link #validate(JsonNode, JsonNode)}, and with {@code quality} the rules
+	 * {@code excavated-coverage} and {@code part-certainty} of the optional profile
+	 * {@code tessera-quality} on both files.
+	 * @param city the CityJSON document
+	 * @param geo the GeoJSON document, or null
+	 * @param quality whether to run the profile rules
+	 * @return what was found
+	 */
+	public FormatReport validate(JsonNode city, JsonNode geo, boolean quality) {
 		Map<String, Extension> declared = (this.byName != null) ? resolve(city) : null;
 		Map<String, List<String>> geojson = Map.of();
 		Map<String, List<String>> twinErrors = Map.of();
@@ -325,9 +327,9 @@ public final class TesseraValidator {
 		}
 		ObjectNode plus = FormatRules.plusCopy(city, this.cityJsonOwn, named);
 		List<String> treeProblems = (this.tree != null) ? this.tree.problems(city) : List.of();
-		List<RuleFinding> ruleFindings = new ArrayList<>(this.rules.check(city));
+		List<RuleFinding> ruleFindings = new ArrayList<>(this.rules.check(city, quality));
 		if (geo != null) {
-			this.rules.check(geo)
+			this.rules.check(geo, quality)
 				.forEach((found) -> ruleFindings
 					.add(new RuleFinding(found.rule(), found.id(), "in the GeoJSON file: " + found.message())));
 		}
@@ -344,6 +346,19 @@ public final class TesseraValidator {
 	 * @return what was found
 	 */
 	public FormatReport validateCopy(JsonNode copy, JsonNode main) {
+		return validateCopy(copy, main, false);
+	}
+
+	/**
+	 * As {@link #validateCopy(JsonNode, JsonNode)}, and with {@code quality} the rules
+	 * {@code excavated-coverage} and {@code part-certainty} of the optional profile
+	 * {@code tessera-quality}.
+	 * @param copy the publication copy
+	 * @param main the main CityJSON document
+	 * @param quality whether to run the profile rules
+	 * @return what was found
+	 */
+	public FormatReport validateCopy(JsonNode copy, JsonNode main, boolean quality) {
 		Set<String> roots = this.rootNames;
 		List<String> texts = new ArrayList<>();
 		if (this.byName != null) {
@@ -372,7 +387,7 @@ public final class TesseraValidator {
 			cjval = cjval(copy, texts);
 		}
 		return new FormatReport(Map.of(), Map.of(), Map.of(), List.of(), problems, cjval.errors(), List.of(),
-				this.rules.check(copy), cjval.warnings());
+				this.rules.check(copy, quality), cjval.warnings());
 	}
 
 	/**
@@ -458,6 +473,13 @@ public final class TesseraValidator {
 	 */
 	public boolean checksTree() {
 		return this.tree != null;
+	}
+
+	/**
+	 * The profile rules a run leaves out.
+	 */
+	List<String> profileNotRun(boolean quality) {
+		return this.rules.notRun(quality);
 	}
 
 	/**

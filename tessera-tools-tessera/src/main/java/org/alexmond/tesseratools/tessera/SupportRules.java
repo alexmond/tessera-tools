@@ -1,8 +1,10 @@
 package org.alexmond.tesseratools.tessera;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.DoubleBinaryOperator;
 import java.util.function.DoubleConsumer;
 
@@ -19,7 +21,9 @@ import tools.jackson.databind.JsonNode;
  * format). They run on a main CityJSON file only: a publication copy's coordinates are in
  * another reference system. A vertex is read in the file's real coordinates, vertex times
  * {@code transform.scale} plus {@code transform.translate} (as it is when the file has no
- * transform), and heights are compared in IEEE double precision.
+ * transform), and heights are compared in IEEE double precision. {@code rests_on} is one
+ * id up to format 0.4.0 and a list of ids from 0.5.0; in a list, an object with
+ * {@code parents} rests on the nearest height of each support, any other on its highest.
  */
 final class SupportRules {
 
@@ -67,8 +71,24 @@ final class SupportRules {
 	}
 
 	private void restsOn(String id, JsonNode object, List<RuleFinding> out) {
-		String support = text(object.path("attributes").get("rests_on"));
-		if (support == null || support.isEmpty() || !hasGeometry(object)) {
+		JsonNode named = object.path("attributes").path("rests_on");
+		if (!hasGeometry(object)) {
+			return;
+		}
+		if (named.isArray()) {
+			// Format 0.5.0: a list of ids, and a part of a building may have it.
+			boolean part = !object.path("parents").isEmpty();
+			Set<String> supports = new LinkedHashSet<>();
+			named.forEach((item) -> supports.add(text(item)));
+			supports.forEach((support) -> restsOn(id, object, support, part, out));
+		}
+		else {
+			restsOn(id, object, text(named), false, out);
+		}
+	}
+
+	private void restsOn(String id, JsonNode object, String support, boolean part, List<RuleFinding> out) {
+		if (support == null || support.isEmpty()) {
 			return;
 		}
 		JsonNode other = this.objects.get(support);
@@ -77,11 +97,14 @@ final class SupportRules {
 			return;
 		}
 		double lowest = heights(object, Double.POSITIVE_INFINITY, Math::min);
-		double highest = heights(other, Double.NEGATIVE_INFINITY, Math::max);
-		double gap = lowest - highest;
+		double meets = part
+				? heights(other, Double.NEGATIVE_INFINITY,
+						(best, height) -> (Math.abs(lowest - height) < Math.abs(lowest - best)) ? height : best)
+				: heights(other, Double.NEGATIVE_INFINITY, Math::max);
+		double gap = lowest - meets;
 		if (Math.abs(gap) > GAP) {
-			out.add(new RuleFinding(RESTS_ON, id, "the lowest point is " + gap + " m from the highest point of "
-					+ support + ", more than 0.05 m either way"));
+			out.add(new RuleFinding(RESTS_ON, id, "the lowest point is " + gap + " m from the "
+					+ (part ? "nearest height of " : "highest point of ") + support + ", more than 0.05 m either way"));
 		}
 	}
 

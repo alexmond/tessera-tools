@@ -69,6 +69,8 @@ java -jar tessera-tools-cli-*.jar model.city.json --geojson model.geojson --copy
 `--no-cjval`, `--no-geometry` and `--no-format` skip a check; `--only` names the validators to run, comma-separated.
 Raw cjval checks a main file with the Extensions it names in `extensions`, when it names them at the address of the format's files (or `--schema-dir`). `-e FILE` adds an extension file (repeat for more); one with the same name replaces the format's.
 `--profile closure` runs the geometry check on solids only: at least four faces (301), closed (302), 2-manifold (303), one piece (305), wound one way (307), pointing outward (405).
+`--profile tessera-quality` adds optional rules to the format check. `excavated-coverage`: once an object has `excavated`, every object has it, with a basis. From format 0.4.0 it also adds `part-certainty`, a warning: a part's `assessment.object.p` is above that of an object it is part of. The profile's other rules are not run and are listed as not checked. `--profile closure,tessera-quality` asks for both.
+In a GeoJSON file, polygons of one MultiPolygon that only touch are a warning (`parts-touch`): they share an edge, or overlap by no more than one step of the 7th decimal. A wider overlap is an error.
 `--version` prints the tools version and the format the jar pins.
 A CityJSON file that is not a Tessera model has no format stamp: check it with `--no-format`, or with the cjval executable.
 With `--schema-dir DIR`, the format check reads a city's own built schemas, extensions and `format.json` from its release folder; nothing comes from the jar, and a missing file stops the command.

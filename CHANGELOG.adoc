@@ -2,6 +2,10 @@
 
 == Unreleased
 
+* *New:* `rests-on-support` reads `rests_on` as a list of ids (format 0.5.0) and tests each id. In a list, an object with `parents` rests on the nearest height of its support, any other object on the highest. One id as a text is tested as before.
+* *New:* `--profile tessera-quality`, in the combined and the `tessera` executable, runs the optional rule `excavated-coverage`: once an object has `excavated`, every object has it, with a non-empty `assessment.excavated.basis`. The ground, a storey and a group are not tested. From format 0.5.0 `unknown` is a word too, and `open_water` and `stream` may leave `excavated` out. Without the option nothing changes; the profile's other rules stay listed as not checked.
+* *New:* `--profile tessera-quality` also runs the optional rule `part-certainty` on CityJSON files and publication copies from format 0.4.0: a part whose `assessment.object.p` is above that of an object it is part of, up to the building, is a warning that names the object with the lowest number. The file stays valid.
+* *Change:* in a GeoJSON file, polygons of one MultiPolygon that share an edge, or overlap by no more than one step of the 7th decimal (1e-7 degree in longitude and in latitude), are a warning, `parts-touch`, and no longer the error `self-intersection`. RFC 7946 allows it; OGC validity does not, so tools that ask for it may refuse the shape. A wider overlap and a ring that crosses itself stay errors.
 * *New:* the vocabulary check covers what a room was used for (format 0.4.0: `+use` and the facet `use` in `+assessment`). An extension file cannot state a rule between two attributes, so a `+` copy validated alone passed these three: `+use` without `+assessment.use` (`use-facet-missing`), `+assessment.use` without `+use` (`use-field-missing`), and either of them on an object whose kind is not `room`, such as a `passage` (`use-own-kind`). Each message names the object. The rules run when an applied extension brings both the attribute and the facet, also with `--evidence` and on a main file and its GeoJSON file in plain names; other files' reports do not change.
 
 == 0.3.0
