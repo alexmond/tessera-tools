@@ -1,0 +1,127 @@
+{
+ "type": "CityJSONExtension",
+ "name": "tessera-stoa",
+ "url": "https://alexmond.github.io/tessera-formats/model/extensions/tessera-stoa/0.4.0/tessera-stoa.ext.json",
+ "version": "0.4.0",
+ "versionCityJSON": "2.0",
+ "description": "Greek stoas in the Tessera model format 0.4.0: the stoa kind object. Use it with tessera-evidence and tessera. GENERATED from the module files; do not edit by hand.",
+ "extraRootProperties": {},
+ "extraAttributes": {
+  "Building": {
+   "+stoa": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "properties": {
+     "variant": {
+      "$ref": "#/$defs/kind_shared/properties/variant"
+     },
+     "columns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of columns in the colonnade."
+     },
+     "bays": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of bays of the colonnade (the antae are the ends when the colonnade stands in antis)."
+     },
+     "back_posts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of wooden back posts."
+     },
+     "plan_depth_unknown": {
+      "type": "boolean",
+      "description": "True when the source gives no depth in plan (the stoa's horizontal depth): the stoa is drawn at a default depth (a hypothesis)."
+     },
+     "front_lower_bound": {
+      "type": "boolean",
+      "description": "True when the front length is a lower bound in the source ('more than N m'): the bays give the length that is built."
+     },
+     "ground": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/kind_shared/properties/ground"
+       },
+       {
+        "enum": [
+         "terrace",
+         "cut"
+        ]
+       }
+      ]
+     },
+     "fill_height_m": {
+      "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+     },
+     "cut_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+     },
+     "defaults": {
+      "$ref": "#/$defs/kind_shared/properties/defaults"
+     },
+     "unchecked": {
+      "$ref": "#/$defs/kind_shared/properties/unchecked"
+     }
+    },
+    "description": "The stoa's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is stoa."
+   }
+  }
+ },
+ "extraCityObjects": {},
+ "extraSemanticSurfaces": {},
+ "$defs": {
+  "kind_shared": {
+   "type": "object",
+   "properties": {
+    "variant": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Which variant of the kind's table rule the row takes."
+    },
+    "ground": {
+     "type": "string",
+     "description": "How the structure meets sloping ground (row key ground.mode); the kind object lists its words."
+    },
+    "ground_depth_m": {
+     "type": "number",
+     "description": "Ground modes bed, level and given: bed, how far the back rows are buried below today's ground; level, the graded depth under the plan; given, always 0, in metres.",
+     "minimum": 0
+    },
+    "fill_height_m": {
+     "type": "number",
+     "description": "Ground mode terrace: the fill height at the low side of the platform, in metres.",
+     "minimum": 0
+    },
+    "cut_depth_m": {
+     "type": "number",
+     "description": "Ground mode cut: how far the ground is dug in on the uphill side, in metres.",
+     "minimum": 0
+    },
+    "defaults": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The values that came from a default (a hypothesis): block.field names of the kind's table."
+    },
+    "unchecked": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The table values that were not checked (block.field)."
+    }
+   },
+   "description": "The fields several structure kinds share (variant, defaults, unchecked, ground, ground_depth_m, fill_height_m, cut_depth_m), written once; each kind object refers to the ones it has."
+  }
+ },
+ "tesseraVocabulary": {
+  "kinds": {
+   "stoa": {
+    "kindObject": "+stoa"
+   }
+  }
+ }
+}

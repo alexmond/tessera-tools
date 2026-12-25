@@ -13,7 +13,7 @@
 
     <artifactId>tessera-tools-cli</artifactId>
     <name>tessera-tools-cli</name>
-    <description>Spring Boot executable that runs every check on a Tessera model: cjval, surfaces and solids, GeoJSON, and the format 0.3.0 check. The libraries have no Spring.</description>
+    <description>Spring Boot executable that runs every check on a Tessera model: cjval, surfaces and solids, GeoJSON, and the Tessera format check. The libraries have no Spring.</description>
 
     <dependencies>
         <dependency>

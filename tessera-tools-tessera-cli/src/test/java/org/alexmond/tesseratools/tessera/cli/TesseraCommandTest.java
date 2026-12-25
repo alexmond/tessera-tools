@@ -61,7 +61,7 @@ class TesseraCommandTest {
 	@Test
 	void aWrongStampIsInvalid() throws IOException {
 		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
-		((ObjectNode) doc.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		((ObjectNode) doc.path("metadata").path("tessera_format")).put("by", "hand");
 		Files.writeString(this.city, doc.toString());
 		Result result = run(this.city.toString(), "-r");
 		assertThat(result.code).isEqualTo(1);
@@ -70,9 +70,19 @@ class TesseraCommandTest {
 	}
 
 	@Test
+	void aStampThisJarDoesNotHoldStopsAndNamesTheFormats() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		((ObjectNode) doc.path("metadata").path("tessera_format")).put("version", "0.6.0");
+		Files.writeString(this.city, doc.toString());
+		Result result = run(this.city.toString(), "-r");
+		assertThat(result.code).isEqualTo(2);
+		assertThat(result.err).contains("0.6.0").contains("0.3.0, 0.4.0, 0.5.0").contains("--schema-dir");
+	}
+
+	@Test
 	void theLlmFormatGivesTheVerdictAndTheStampInWords() throws IOException {
 		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
-		((ObjectNode) doc.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		((ObjectNode) doc.path("metadata").path("tessera_format")).put("by", "hand");
 		Files.writeString(this.city, doc.toString());
 		Result result = run(this.city.toString(), "--format", "llm");
 		assertThat(result.code).isEqualTo(1);

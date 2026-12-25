@@ -1,0 +1,162 @@
+{
+ "type": "CityJSONExtension",
+ "name": "tessera-stadium",
+ "url": "https://alexmond.github.io/tessera-formats/model/extensions/tessera-stadium/0.5.0/tessera-stadium.ext.json",
+ "version": "0.5.0",
+ "versionCityJSON": "2.0",
+ "description": "Greek stadiums in the Tessera model format 0.5.0: the stadium kind object and its part kinds. Use it with tessera-evidence and tessera. GENERATED from the module files; do not edit by hand.",
+ "extraRootProperties": {},
+ "extraAttributes": {
+  "Building": {
+   "+stadium": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "properties": {
+     "variant": {
+      "$ref": "#/$defs/kind_shared/properties/variant"
+     },
+     "track_length_m": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Running length of the track in metres, from the source."
+     },
+     "rows_north": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Seat rows of the north bank (the bank on the northern side of the track; 0 when there is none)."
+     },
+     "rows_south": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Seat rows of the south bank (the bank on the southern side of the track; 0 when there is none)."
+     },
+     "bays": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Total number of bays built: north bank, south bank and curve (stadium_bays_north + stadium_bays_south + stadium_bays_curve)."
+     },
+     "rows_curve": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Seat rows of the bank round the curved (sphendone) end; 0 when the end has none."
+     },
+     "bays_north": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Bays (wedges) of the north bank, as built; 0 when the bank has no stairs."
+     },
+     "bays_south": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Bays (wedges) of the south bank, as built; 0 when the bank has no stairs."
+     },
+     "bays_curve": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Bays (wedges) of the bank round the curve, as built."
+     },
+     "capacity_stated": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The number of spectators the source states for the stadium."
+     },
+     "capacity_computed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The number of spectators the built rows hold: rows times bank length less the stairs, over the seat width. A hypothesis; it may differ from the stated figure."
+     },
+     "ground": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/kind_shared/properties/ground"
+       },
+       {
+        "enum": [
+         "terrace",
+         "cut",
+         "bed"
+        ]
+       }
+      ]
+     },
+     "ground_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/ground_depth_m"
+     },
+     "fill_height_m": {
+      "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+     },
+     "cut_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+     },
+     "defaults": {
+      "$ref": "#/$defs/kind_shared/properties/defaults"
+     },
+     "unchecked": {
+      "$ref": "#/$defs/kind_shared/properties/unchecked"
+     }
+    },
+    "description": "The stadium's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is stadium."
+   }
+  }
+ },
+ "extraCityObjects": {},
+ "extraSemanticSurfaces": {},
+ "$defs": {
+  "kind_shared": {
+   "type": "object",
+   "properties": {
+    "variant": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Which variant of the kind's table rule the row takes."
+    },
+    "ground": {
+     "type": "string",
+     "description": "How the structure meets sloping ground (row key ground.mode); the kind object lists its words."
+    },
+    "ground_depth_m": {
+     "type": "number",
+     "description": "Ground modes bed, level and given: bed, how far the back rows are buried below today's ground; level, the graded depth under the plan; given, always 0, in metres.",
+     "minimum": 0
+    },
+    "fill_height_m": {
+     "type": "number",
+     "description": "Ground mode terrace: the fill height at the low side of the platform, in metres.",
+     "minimum": 0
+    },
+    "cut_depth_m": {
+     "type": "number",
+     "description": "Ground mode cut: how far the ground is dug in on the uphill side, in metres.",
+     "minimum": 0
+    },
+    "defaults": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The values that came from a default (a hypothesis): block.field names of the kind's table."
+    },
+    "unchecked": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The table values that were not checked (block.field)."
+    }
+   },
+   "description": "The fields several structure kinds share (variant, defaults, unchecked, ground, ground_depth_m, fill_height_m, cut_depth_m), written once; each kind object refers to the ones it has."
+  }
+ },
+ "tesseraVocabulary": {
+  "kinds": {
+   "stadium": {
+    "kindObject": "+stadium"
+   },
+   "stadium_bank": {},
+   "stadium_stair": {},
+   "stadium_wall": {},
+   "stadium_track": {}
+  }
+ }
+}

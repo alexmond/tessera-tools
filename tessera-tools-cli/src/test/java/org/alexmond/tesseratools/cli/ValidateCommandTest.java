@@ -142,7 +142,7 @@ class ValidateCommandTest {
 		((ArrayNode) ring.get(1)).set(1, 91.0);
 		Files.writeString(this.geo, doc.toString());
 		ObjectNode city = (ObjectNode) MAPPER.readTree(this.city.toFile());
-		((ObjectNode) city.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		((ObjectNode) city.path("metadata").path("tessera_format")).put("by", "hand");
 		Files.writeString(this.city, city.toString());
 		Result result = run(this.city.toString(), "-g", this.geo.toString());
 		assertThat(result.code).isEqualTo(1);
@@ -454,16 +454,16 @@ class ValidateCommandTest {
 	}
 
 	@Test
-	void versionNamesTheFormat() {
+	void versionNamesTheFormats() {
 		Result version = run("--version");
 		assertThat(version.code).isZero();
-		assertThat(version.out).startsWith("tessera-tools ").contains("(format tessera 0.3.0)");
+		assertThat(version.out).startsWith("tessera-tools ").contains("(format tessera 0.3.0, 0.4.0, 0.5.0)");
 	}
 
 	@Test
 	void batchPrintsOneReportPerLineInOrder() throws IOException {
 		ObjectNode bad = (ObjectNode) MAPPER.readTree(this.city.toFile());
-		((ObjectNode) bad.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		((ObjectNode) bad.path("metadata").path("tessera_format")).put("by", "hand");
 		Path invalid = this.directory.resolve("bad.city.json");
 		Files.writeString(invalid, bad.toString());
 		String manifest = line(this.city, this.geo) + "\n\n" + line(invalid, null) + "\n";
@@ -507,7 +507,7 @@ class ValidateCommandTest {
 	@Test
 	void theLlmFormatPrintsTheReportsFindingsAsPlainLines() throws IOException {
 		ObjectNode bad = (ObjectNode) MAPPER.readTree(this.city.toFile());
-		((ObjectNode) bad.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		((ObjectNode) bad.path("metadata").path("tessera_format")).put("by", "hand");
 		bad.remove("+sources");
 		Path invalid = this.directory.resolve("bad.city.json");
 		Files.writeString(invalid, bad.toString());
@@ -580,7 +580,7 @@ class ValidateCommandTest {
 	@Test
 	void batchPrintsOneLlmBlockPerLine() throws IOException {
 		ObjectNode bad = (ObjectNode) MAPPER.readTree(this.city.toFile());
-		((ObjectNode) bad.path("metadata").path("tessera_format")).put("version", "0.2.0");
+		((ObjectNode) bad.path("metadata").path("tessera_format")).put("by", "hand");
 		Path invalid = this.directory.resolve("bad.city.json");
 		Files.writeString(invalid, bad.toString());
 		Result result = batch(line(this.city, this.geo) + "\n" + line(invalid, null) + "\nnot json\n", "--only",

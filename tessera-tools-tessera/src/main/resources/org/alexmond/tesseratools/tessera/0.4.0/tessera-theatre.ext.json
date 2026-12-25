@@ -1,0 +1,1296 @@
+{
+ "type": "CityJSONExtension",
+ "name": "tessera-theatre",
+ "url": "https://alexmond.github.io/tessera-formats/model/extensions/tessera-theatre/0.4.0/tessera-theatre.ext.json",
+ "version": "0.4.0",
+ "versionCityJSON": "2.0",
+ "description": "Greek theatres in the Tessera model format 0.4.0: the theatre kind object, its part kinds and the cavea parts. Use it with tessera-evidence and tessera. GENERATED from the module files; do not edit by hand.",
+ "extraRootProperties": {},
+ "extraAttributes": {
+  "Building": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   },
+   "+theatre": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "properties": {
+     "variant": {
+      "$ref": "#/$defs/kind_shared/properties/variant"
+     },
+     "rows": {
+      "type": "integer",
+      "description": "Number of seat rows, both groups together (the diazoma is not a row).",
+      "minimum": 2
+     },
+     "rise_m": {
+      "type": "number",
+      "description": "Height of one seat row above the one below, in metres (given, derived from the stated top, or a default: see defaults).",
+      "minimum": 0
+     },
+     "tread_m": {
+      "type": "number",
+      "description": "Radial depth of one seat row, in metres (given, derived from the stated radial span, or a default: see defaults). A horizontal size.",
+      "minimum": 0
+     },
+     "top_built_height_m": {
+      "type": "number",
+      "description": "Height of the top seat above the orchestra floor (the theatre's reference level) as built (rows times the row rise, plus the two vertical fronts), in metres.",
+      "minimum": 0
+     },
+     "top_stated_height_m": {
+      "type": "number",
+      "description": "Height of the top seat above the orchestra floor (the theatre's reference level) as the source states it; a check value, not a driver when the row rise is given.",
+      "minimum": 0
+     },
+     "outer_radius_m": {
+      "type": "number",
+      "description": "Radius of the back of the cavea from the orchestra centre as built, in metres.",
+      "minimum": 0
+     },
+     "angle_deg": {
+      "type": "number",
+      "description": "Arc of the cavea at the lowest row, in degrees.",
+      "minimum": 0,
+      "maximum": 360
+     },
+     "top_angle_deg": {
+      "type": "number",
+      "description": "Arc of the cavea at the back, in degrees; the sides run straight from the one arc to the other.",
+      "minimum": 0,
+      "maximum": 360
+     },
+     "front_lower_rise_m": {
+      "type": "number",
+      "description": "Extra vertical front at the start of the lower zone, from the row below, in metres, drawn (the first row starts that much higher); derived from the stated top when the row leaves it null.",
+      "minimum": 0
+     },
+     "front_upper_rise_m": {
+      "type": "number",
+      "description": "Extra vertical front at the start of the upper zone, from the row below, in metres, drawn (the first row of the zone starts that much higher); derived from the stated top when the row leaves it null.",
+      "minimum": 0
+     },
+     "side_walls_bearing_deg": {
+      "type": "number",
+      "description": "Compass bearing of the cavea's side walls, as the row states it (an attribute only)."
+     },
+     "ground": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/kind_shared/properties/ground"
+       },
+       {
+        "enum": [
+         "terrace",
+         "cut",
+         "bed"
+        ]
+       }
+      ]
+     },
+     "ground_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/ground_depth_m"
+     },
+     "fill_height_m": {
+      "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+     },
+     "cut_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+     },
+     "defaults": {
+      "$ref": "#/$defs/kind_shared/properties/defaults"
+     },
+     "unchecked": {
+      "$ref": "#/$defs/kind_shared/properties/unchecked"
+     }
+    },
+    "description": "The theatre's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is theatre."
+   }
+  },
+  "BuildingPart": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "OtherConstruction": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "Road": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "TransportSquare": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "WaterBody": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "CityFurniture": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "TINRelief": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "BuildingConstructiveElement": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "BuildingRoom": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "Bridge": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "BridgeConstructiveElement": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  },
+  "BridgeRoom": {
+   "+cavea_parts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "passage",
+        "flight",
+        "stair",
+        "banister"
+       ]
+      },
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "notes": {
+       "type": "string"
+      },
+      "excavated": {
+       "type": "string",
+       "enum": [
+        "excavated",
+        "partly_excavated",
+        "not_excavated"
+       ]
+      },
+      "solid_first": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "solid_count": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "assessment": {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "properties": {
+        "object": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "excavated": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "position": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "shape": {
+         "$ref": "#/$defs/assessment_facet"
+        },
+        "height": {
+         "$ref": "#/$defs/assessment_facet"
+        }
+       },
+       "description": "The record's own judgements, a facet map as on an object: object, excavated, position, shape, height."
+      }
+     }
+    },
+    "description": "The records of a cavea site's own passages, flights, stairs and banisters: kind, id, name, notes, excavated, and the record's own assessment (a facet map: object, excavated, position, shape, height). A closed list: any other key is refused. A banister's solid_first and solid_count say where its pieces stand in the object's CompositeSolid. Written only when the city's configuration asks for it."
+   }
+  }
+ },
+ "extraCityObjects": {},
+ "extraSemanticSurfaces": {},
+ "$defs": {
+  "assessment_facet": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": false,
+   "properties": {
+    "evidence": {
+     "type": "string",
+     "enum": [
+      "measured",
+      "documented",
+      "plausible",
+      "hypothesis"
+     ],
+     "description": "The evidence word alone."
+    },
+    "note": {
+     "type": "string",
+     "description": "Free words about the assessment (the tail after the word in the old evidence text)."
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4,
+     "description": "The evidence level as a number: 1 measured, 2 documented, 3 plausible, 4 hypothesis (derived)."
+    },
+    "level_basis": {
+     "type": "string",
+     "description": "Which input gave the level, or that it is a rule default (derived)."
+    },
+    "basis": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Why the value is what it is, with source and page."
+    },
+    "method": {
+     "type": "string",
+     "description": "How the value was found (plan, fit, traced, +/- m)."
+    },
+    "source_kind": {
+     "type": "string",
+     "description": "Where the value comes from, as a controlled word (the facet sets the words)."
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^S\\d+[a-z]?$"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "at"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^S\\d+[a-z]?$"
+         },
+         "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+         }
+        }
+       }
+      ]
+     },
+     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id)."
+    },
+    "cite": {
+     "type": "string",
+     "minLength": 1,
+     "description": "One source id with its figure, plan, plate or page (S12 Fig. 4)."
+    },
+    "tolerance_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Horizontal distance within which p holds (m)."
+    },
+    "accuracy_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Stated vertical accuracy (m); absent means none stated."
+    },
+    "p": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "Probability of the facet."
+    },
+    "tier": {
+     "type": "string",
+     "enum": [
+      "very_likely",
+      "probable",
+      "possible",
+      "conjectural",
+      "excluded"
+     ],
+     "description": "The band of p (object facet; derived)."
+    },
+    "by": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^(P\\d+|ai)$"
+     },
+     "description": "Who made the judgement: ids into the sources register (P-numbers for people, ai for an AI). Optional."
+    },
+    "stated": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "value"
+     ],
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "pattern": "^S\\d+[a-z]?$"
+      },
+      "page": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "A value a source gives (a floor's level above sea level, a documented step): value, unit, source, page."
+    },
+    "measured": {
+     "type": "string",
+     "enum": [
+      "surface_as_found",
+      "bedding",
+      "restored_finished_floor",
+      "upper_bound",
+      "lower_bound",
+      "rule_derived",
+      "spot_unspecified"
+     ],
+     "description": "What was measured, for a floor's level (the floor facet): one of the seven words."
+    }
+   }
+  },
+  "kind_shared": {
+   "type": "object",
+   "properties": {
+    "variant": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Which variant of the kind's table rule the row takes."
+    },
+    "ground": {
+     "type": "string",
+     "description": "How the structure meets sloping ground (row key ground.mode); the kind object lists its words."
+    },
+    "ground_depth_m": {
+     "type": "number",
+     "description": "Ground modes bed, level and given: bed, how far the back rows are buried below today's ground; level, the graded depth under the plan; given, always 0, in metres.",
+     "minimum": 0
+    },
+    "fill_height_m": {
+     "type": "number",
+     "description": "Ground mode terrace: the fill height at the low side of the platform, in metres.",
+     "minimum": 0
+    },
+    "cut_depth_m": {
+     "type": "number",
+     "description": "Ground mode cut: how far the ground is dug in on the uphill side, in metres.",
+     "minimum": 0
+    },
+    "defaults": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The values that came from a default (a hypothesis): block.field names of the kind's table."
+    },
+    "unchecked": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The table values that were not checked (block.field)."
+    }
+   },
+   "description": "The fields several structure kinds share (variant, defaults, unchecked, ground, ground_depth_m, fill_height_m, cut_depth_m), written once; each kind object refers to the ones it has."
+  }
+ },
+ "tesseraVocabulary": {
+  "kinds": {
+   "theatre": {
+    "kindObject": "+theatre"
+   },
+   "theatre_row": {},
+   "theatre_stair": {},
+   "theatre_orchestra": {},
+   "theatre_passage": {},
+   "theatre_diazoma": {},
+   "theatre_wall": {}
+  }
+ }
+}

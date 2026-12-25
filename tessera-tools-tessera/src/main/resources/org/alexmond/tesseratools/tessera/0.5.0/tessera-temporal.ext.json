@@ -1,0 +1,3149 @@
+{
+ "type": "CityJSONExtension",
+ "name": "tessera-temporal",
+ "url": "https://alexmond.github.io/tessera-formats/model/extensions/tessera-temporal/0.5.0/tessera-temporal.ext.json",
+ "version": "0.5.0",
+ "versionCityJSON": "2.0",
+ "description": "Time in the Tessera model format 0.5.0: the version links of a time-based model, +version_of and the window +valid_from / +valid_to. Use it beside tessera-evidence, which holds the dating type. GENERATED from the module files; do not edit by hand.",
+ "extraRootProperties": {},
+ "extraAttributes": {
+  "Building": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "BuildingPart": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "OtherConstruction": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "Road": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "TransportSquare": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "WaterBody": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "CityFurniture": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "TINRelief": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "BuildingConstructiveElement": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "BuildingRoom": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "Bridge": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "BridgeConstructiveElement": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "BridgeRoom": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  },
+  "LandUse": {
+   "+version_of": {
+    "type": "string",
+    "minLength": 1,
+    "description": "The timeline site this object is a version of (an object version's id is <object>~<version>; an object with one version keeps its plain id)."
+   },
+   "+valid_from": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's start, as a dating value: the window in which it began, with the version's own evidence word and the sources of the events that began it. The temporal extension's own copy of the dating type (it cannot $ref tessera's). One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   },
+   "+valid_to": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "sources"
+    ],
+    "properties": {
+     "earliest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+     },
+     "latest": {
+      "type": "integer",
+      "minimum": -20000,
+      "maximum": 20000,
+      "not": {
+       "const": 0
+      },
+      "description": "The last year of the window (inclusive), not before earliest."
+     },
+     "evidence": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "documented",
+       "plausible",
+       "hypothesis"
+      ],
+      "description": "The evidence word for the date."
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability that the date lies in the window."
+     },
+     "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the date is what it is, with source and page."
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^S\\d+[a-z]?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "at"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^S\\d+[a-z]?$"
+          },
+          "at": {
+           "type": "string",
+           "minLength": 1,
+           "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+          }
+         }
+        }
+       ]
+      },
+      "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+      "minItems": 1
+     },
+     "period": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+     }
+    },
+    "description": "The version's end, as a dating value; null: the end is unknown (never 'still standing') and carries no dating. One end may be open: at least one of earliest and latest; when one is missing, basis is required and says why (for example \"burned in a fire the source dates to the early 7th c.\").",
+    "anyOf": [
+     {
+      "required": [
+       "earliest",
+       "latest"
+      ]
+     },
+     {
+      "required": [
+       "earliest",
+       "basis"
+      ]
+     },
+     {
+      "required": [
+       "latest",
+       "basis"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "extraCityObjects": {},
+ "extraSemanticSurfaces": {}
+}
