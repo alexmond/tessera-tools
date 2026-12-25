@@ -1,6 +1,6 @@
 = Changelog
 
-== Unreleased
+== 0.4.0
 
 * *New:* `rests-on-support` reads `rests_on` as a list of ids (format 0.5.0) and tests each id. In a list, an object with `parents` rests on the nearest height of its support, any other object on the highest. One id as a text is tested as before.
 * *New:* `--profile tessera-quality`, in the combined and the `tessera` executable, runs the optional rule `excavated-coverage`: once an object has `excavated`, every object has it, with a non-empty `assessment.excavated.basis`. The ground, a storey and a group are not tested. From format 0.5.0 `unknown` is a word too, and `open_water` and `stream` may leave `excavated` out. Without the option nothing changes; the profile's other rules stay listed as not checked.
