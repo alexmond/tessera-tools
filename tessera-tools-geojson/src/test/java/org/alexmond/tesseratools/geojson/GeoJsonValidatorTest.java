@@ -110,6 +110,108 @@ class GeoJsonValidatorTest {
 	}
 
 	@Test
+	void warnsWhenPartsShareAnEdge() {
+		GeoJsonReport report = parts("14.0000000", "14.0000100", "14.0000100", "14.0000200");
+		assertThat(report.isValid()).isTrue();
+		assertThat(codes(report)).containsExactly("parts-touch");
+	}
+
+	@Test
+	void warnsWhenPartsOverlapByOneStepOfTheSeventhDecimal() {
+		GeoJsonReport report = parts("14.0000000", "14.0000101", "14.0000100", "14.0000200");
+		assertThat(report.isValid()).isTrue();
+		assertThat(codes(report)).containsExactly("parts-touch");
+	}
+
+	@Test
+	void rejectsPartsThatOverlapByMoreThanOneStep() {
+		GeoJsonReport report = parts("14.0000000", "14.0000102", "14.0000100", "14.0000200");
+		assertThat(report.isValid()).isFalse();
+		assertThat(codes(report)).doesNotContain("parts-touch").containsAnyOf("self-intersection", "overlapping-parts");
+	}
+
+	/**
+	 * A slanted edge moved by one step in each direction: the strip is wider than one
+	 * step across, but no point moved more than one step in longitude or latitude.
+	 */
+	@Test
+	void oneStepCountsInEachDirection() {
+		assertThat(codes(slanted(1))).containsExactly("parts-touch");
+		assertThat(slanted(1).isValid()).isTrue();
+		assertThat(slanted(2).isValid()).isFalse();
+	}
+
+	@Test
+	void aThinOverlapThatTurnsACornerIsStillThin() {
+		GeoJsonReport report = check("""
+				{"type":"MultiPolygon","coordinates":[
+				  [[[14.0000000,40.0000000],[14.0000101,40.0000000],[14.0000101,40.0000101],[14.0000000,40.0000101],
+				    [14.0000000,40.0000000]]],
+				  [[[14.0000100,40.0000000],[14.0000200,40.0000000],[14.0000200,40.0000200],[14.0000000,40.0000200],
+				    [14.0000000,40.0000100],[14.0000100,40.0000100],[14.0000100,40.0000000]]]
+				]}
+				""");
+		assertThat(report.isValid()).isTrue();
+		assertThat(codes(report)).containsExactly("parts-touch");
+	}
+
+	@Test
+	void rejectsThePartsWhenOnlyOnePairOverlaps() {
+		GeoJsonReport report = check("""
+				{"type":"MultiPolygon","coordinates":[
+				  [[[0,0],[1,0],[1,1],[0,1],[0,0]]],
+				  [[[1,0],[2,0],[2,1],[1,1],[1,0]]],
+				  [[[1.5,0],[3,0],[3,1],[1.5,1],[1.5,0]]]
+				]}
+				""");
+		assertThat(report.isValid()).isFalse();
+	}
+
+	@Test
+	void rejectsTheSamePartTwice() {
+		GeoJsonReport report = check("""
+				{"type":"MultiPolygon","coordinates":[
+				  [[[0,0],[1,0],[1,1],[0,1],[0,0]]],
+				  [[[0,0],[1,0],[1,1],[0,1],[0,0]]]
+				]}
+				""");
+		assertThat(report.isValid()).isFalse();
+	}
+
+	@Test
+	void aRingThatCrossesItselfStaysAnErrorBesidePartsThatTouch() {
+		GeoJsonReport report = check("""
+				{"type":"MultiPolygon","coordinates":[
+				  [[[0,0],[1,0],[1,1],[0,1],[0,0]]],
+				  [[[1,0],[2,0],[2,1],[1,1],[1,0]]],
+				  [[[5,0],[6,1],[5,1],[6,0],[5,0]]]
+				]}
+				""");
+		assertThat(report.isValid()).isFalse();
+		assertThat(codes(report)).contains("self-intersection");
+	}
+
+	/**
+	 * Two rectangles side by side, given by their west and east longitudes.
+	 */
+	private static GeoJsonReport parts(String west1, String east1, String west2, String east2) {
+		String ring = "[[[%1$s,40.0],[%2$s,40.0],[%2$s,40.00001],[%1$s,40.00001],[%1$s,40.0]]]";
+		return check("{\"type\":\"MultiPolygon\",\"coordinates\":[" + ring.formatted(west1, east1) + ","
+				+ ring.formatted(west2, east2) + "]}");
+	}
+
+	private static GeoJsonReport slanted(int steps) {
+		return check("""
+				{"type":"MultiPolygon","coordinates":[
+				  [[[14.0000000,40.0000000],[14.000010%1$d,39.999989%2$d],[14.000020%1$d,39.999999%2$d],
+				    [14.0000100,40.0000100],[14.0000000,40.0000000]]],
+				  [[[14.0000100,39.9999900],[14.0000200,39.9999800],[14.0000300,39.9999900],[14.0000200,40.0000000],
+				    [14.0000100,39.9999900]]]
+				]}
+				""".formatted(steps, 10 - steps));
+	}
+
+	@Test
 	void rejectsAPositionOutsideTheBbox() {
 		GeoJsonReport report = check("""
 				{"type":"Point","coordinates":[5,2],"bbox":[0,0,3,4]}

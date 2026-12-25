@@ -59,7 +59,7 @@ public final class ValidateCommand {
 	/**
 	 * The profiles {@code --profile} accepts.
 	 */
-	static final List<String> PROFILES = List.of("closure");
+	static final List<String> PROFILES = List.of("closure", "tessera-quality");
 
 	private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
@@ -278,7 +278,7 @@ public final class ValidateCommand {
 			checks.add(once.remember(extensions.report(CjChecks.file(name(model.city), extensions.applied()))));
 		}
 		if (run.contains("geometry")) {
-			checks.add(options.profiles.contains("closure") ? GeometryChecks.closure() : GeometryChecks.file());
+			checks.add(options.profiles.contains(PROFILES.get(0)) ? GeometryChecks.closure() : GeometryChecks.file());
 		}
 		String geoText = (model.geojson != null) ? read(model.geojson) : null;
 		if (geoText != null && run.contains("geojson")) {
@@ -286,14 +286,15 @@ public final class ValidateCommand {
 		}
 		if (run.contains("tessera") || (run.contains("tessera-copy") && !model.copies.isEmpty())) {
 			TesseraValidator validator = validator(model.schemaDir, validators);
+			boolean quality = options.profiles.contains(PROFILES.get(1));
 			JsonNode geo = (geoText != null) ? parse(model.geojson, geoText) : null;
 			if (run.contains("tessera")) {
-				checks.add(once.drop(TesseraChecks.file(validator, geo)));
+				checks.add(once.drop(TesseraChecks.file(validator, geo, quality)));
 			}
 			if (run.contains("tessera-copy")) {
 				for (Path copy : model.copies) {
 					checks.add(new Bound("tessera-copy " + name(copy),
-							TesseraChecks.copy(validator, parse(copy, read(copy))), null));
+							TesseraChecks.copy(validator, parse(copy, read(copy)), quality), null));
 				}
 			}
 		}
@@ -658,6 +659,9 @@ public final class ValidateCommand {
 			if (this.noFormat
 					&& (!this.model.copies.isEmpty() || this.model.schemaDir != null || this.model.rules != null)) {
 				this.error = "--copy, --schema-dir and --rules are part of the format check; drop --no-format.";
+			}
+			else if (this.noFormat && this.profiles.contains(PROFILES.get(1))) {
+				this.error = "--profile tessera-quality is part of the format check; drop --no-format.";
 			}
 			else if (this.batch && (this.model.city != null || this.model.geojson != null
 					|| !this.model.copies.isEmpty() || this.model.schemaDir != null || this.model.rules != null)) {

@@ -1,7 +1,10 @@
 package org.alexmond.tesseratools.tessera;
 
 import java.math.BigDecimal;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +25,17 @@ import tools.jackson.databind.JsonNode;
 public final class ModelRules {
 
 	/**
+	 * A profile rule this library runs, only when asked to.
+	 */
+	public static final String EXCAVATED_COVERAGE = "excavated-coverage";
+
+	/**
+	 * A profile rule from format 0.4.0 on, run only when asked to. Its findings are
+	 * warnings.
+	 */
+	public static final String PART_CERTAINTY = "part-certainty";
+
+	/**
 	 * The ids of the rules {@link #check} runs, in the order of the published rules.
 	 */
 	public static final List<String> IDS = List.of("rests-on-support", "within-support", "ground-setting-basis",
@@ -30,10 +44,12 @@ public final class ModelRules {
 			"version-of-id");
 
 	/**
-	 * The profile rules ({@code --profile tessera-quality}), not run.
+	 * The profile rules ({@code tessera-quality}) of format 0.3.0.
+	 * {@link #check(JsonNode, boolean)} runs {@value #EXCAVATED_COVERAGE} when asked to;
+	 * the others are not run. {@value #PART_CERTAINTY} came later.
 	 */
 	public static final List<String> PROFILE = List.of("no-float", "no-buried-top", "water-below-rim",
-			"road-above-ground", "road-ceiling", "ground-depth-limit", "excavated-coverage", "cavea-record-evidence");
+			"road-above-ground", "road-ceiling", "ground-depth-limit", EXCAVATED_COVERAGE, "cavea-record-evidence");
 
 	private static final Set<String> SETTING_KINDS = Set.of("temple", "treasury", "stoa", "theatre", "stadium",
 			"exedra");
@@ -57,6 +73,8 @@ public final class ModelRules {
 
 	private static final double SHARE_SUM = 0.01;
 
+	private static final double SAME_P = 1e-9;
+
 	private static final String BASIS = "basis";
 
 	private static final String EVIDENCE = "evidence";
@@ -71,7 +89,26 @@ public final class ModelRules {
 
 	private static final String LATEST = "latest";
 
+	private static final String EXCAVATED = "excavated";
+
+	private static final Set<String> EXCAVATED_WORDS = Set.of(EXCAVATED, "partly_excavated", "not_excavated");
+
+	private static final Set<String> EXCAVATED_WORDS_050 = Set.of(EXCAVATED, "partly_excavated", "not_excavated",
+			"unknown");
+
+	/**
+	 * Objects that have no {@code excavated} by the format's design: the ground, a storey
+	 * (a grouping of rooms) and a group.
+	 */
+	private static final Set<String> NOT_DUG = Set.of("TINRelief", "BuildingStorey", "CityObjectGroup");
+
+	private static final Set<String> WATER = Set.of("open_water", "stream");
+
 	private final Map<String, Integer> decimals;
+
+	private final boolean from040;
+
+	private final boolean from050;
 
 	/**
 	 * Rules with the decimals table of {@code format.json}.
@@ -79,7 +116,51 @@ public final class ModelRules {
 	 * field of a kind object
 	 */
 	public ModelRules(Map<String, Integer> decimals) {
+		this(decimals, "0.3.0");
+	}
+
+	/**
+	 * Rules for a format version.
+	 * @param decimals as in {@link #ModelRules(Map)}
+	 * @param version the version the format stamps, for example {@code 0.5.0}
+	 */
+	public ModelRules(Map<String, Integer> decimals, String version) {
 		this.decimals = Map.copyOf(decimals);
+		this.from040 = atLeast(version, 4);
+		this.from050 = atLeast(version, 5);
+	}
+
+	/**
+	 * The profile rules a run leaves out, for its list of what is not checked.
+	 * @param quality whether the profile was asked for
+	 * @return the rule ids
+	 */
+	List<String> notRun(boolean quality) {
+		if (quality) {
+			return PROFILE.stream().filter((rule) -> !EXCAVATED_COVERAGE.equals(rule)).toList();
+		}
+		List<String> out = new ArrayList<>(PROFILE);
+		if (this.from040) {
+			out.add(PART_CERTAINTY);
+		}
+		return out;
+	}
+
+	/**
+	 * Whether a format version is 0.{@code minor} or later. One that is not numbers is
+	 * not.
+	 */
+	static boolean atLeast(String version, int minor) {
+		String[] parts = version.split("\\.");
+		if (parts.length < 2) {
+			return false;
+		}
+		try {
+			return Integer.parseInt(parts[0]) > 0 || Integer.parseInt(parts[1]) >= minor;
+		}
+		catch (NumberFormatException ex) {
+			return false;
+		}
 	}
 
 	/**
@@ -91,6 +172,19 @@ public final class ModelRules {
 	 * @return the findings, in object order
 	 */
 	public List<RuleFinding> check(JsonNode doc) {
+		return check(doc, false);
+	}
+
+	/**
+	 * As {@link #check(JsonNode)}, and with {@code quality} the rules
+	 * {@value #EXCAVATED_COVERAGE} and {@value #PART_CERTAINTY} of the optional profile
+	 * {@code tessera-quality} too. The second reads {@code parents}, so it does not run
+	 * on a GeoJSON file.
+	 * @param doc the CityJSON or GeoJSON document
+	 * @param quality whether to run the profile rules
+	 * @return the findings, in object order
+	 */
+	public List<RuleFinding> check(JsonNode doc, boolean quality) {
 		List<RuleFinding> out = new ArrayList<>();
 		boolean geojson = "FeatureCollection".equals(doc.path("type").asString(""));
 		String registerName = geojson ? "sources" : "+sources";
@@ -139,7 +233,95 @@ public final class ModelRules {
 			versionWindowOrder(a, say);
 			versionOfId(id, a, say);
 		}
+		if (quality) {
+			excavatedCoverage(objects, shapes, out);
+			if (this.from040) {
+				partCertainty(objects, shapes, out);
+			}
+		}
 		return out;
+	}
+
+	/**
+	 * A part's {@code assessment.object.p} is not above that of any object it is part of.
+	 */
+	private static void partCertainty(Map<String, Attributes> objects, Map<String, JsonNode> shapes,
+			List<RuleFinding> out) {
+		for (String id : shapes.keySet()) {
+			JsonNode own = certainty(objects.get(id));
+			if (own == null) {
+				continue;
+			}
+			String host = null;
+			JsonNode lowest = null;
+			for (String above : above(id, shapes)) {
+				JsonNode p = certainty(objects.get(above));
+				if (p != null && (lowest == null || p.asDouble() < lowest.asDouble())) {
+					host = above;
+					lowest = p;
+				}
+			}
+			if (lowest != null && own.asDouble() > lowest.asDouble() + SAME_P) {
+				out.add(new RuleFinding(PART_CERTAINTY, id, "assessment.object.p " + own.asString() + " is above "
+						+ lowest.asString() + ", the p of " + host));
+			}
+		}
+	}
+
+	private static JsonNode certainty(Attributes a) {
+		JsonNode p = a.facetField("object", "p");
+		return (p != null && p.isNumber()) ? p : null;
+	}
+
+	/**
+	 * Every object reached through {@code parents}, nearest first. A group is not one of
+	 * them, and the way does not go on through it.
+	 */
+	private static List<String> above(String id, Map<String, JsonNode> shapes) {
+		List<String> out = new ArrayList<>();
+		Set<String> seen = new HashSet<>(Set.of(id));
+		Deque<String> next = new ArrayDeque<>(seen);
+		while (!next.isEmpty()) {
+			for (JsonNode parent : shapes.get(next.remove()).path("parents")) {
+				String name = parent.asString("");
+				JsonNode object = shapes.get(name);
+				if (object != null && !"CityObjectGroup".equals(object.path("type").asString("")) && seen.add(name)) {
+					out.add(name);
+					next.add(name);
+				}
+			}
+		}
+		return out;
+	}
+
+	private void excavatedCoverage(Map<String, Attributes> objects, Map<String, JsonNode> shapes,
+			List<RuleFinding> out) {
+		Map<String, Attributes> tested = new LinkedHashMap<>(objects);
+		tested.keySet()
+			.removeIf((id) -> shapes.containsKey(id) && NOT_DUG.contains(shapes.get(id).path("type").asString("")));
+		if (tested.values().stream().allMatch((a) -> a.get(EXCAVATED) == null)) {
+			return;
+		}
+		Set<String> words = this.from050 ? EXCAVATED_WORDS_050 : EXCAVATED_WORDS;
+		tested.forEach((id, a) -> {
+			JsonNode value = a.get(EXCAVATED);
+			String kind = a.text(KIND);
+			if (value == null) {
+				if (!this.from050 || kind == null || !WATER.contains(kind)) {
+					out.add(new RuleFinding(EXCAVATED_COVERAGE, id,
+							"excavated is missing, while other objects have it"));
+				}
+				return;
+			}
+			if (!words.contains(value.asString(""))) {
+				out.add(new RuleFinding(EXCAVATED_COVERAGE, id,
+						"excavated is not " + (this.from050 ? "excavated, partly_excavated, not_excavated or unknown"
+								: "excavated, partly_excavated or not_excavated")));
+			}
+			if (empty(a.facetField(EXCAVATED, BASIS))) {
+				out.add(new RuleFinding(EXCAVATED_COVERAGE, id, "assessment.excavated.basis is missing or empty"));
+			}
+		});
 	}
 
 	private static void groundSettingBasis(Attributes a, BiConsumer<String, String> say) {

@@ -48,7 +48,13 @@ Runs every check on a Tessera model, format 0.3.0, and prints one report:
                  a $ref to another file cannot be checked (exit 2); nothing
                  is downloaded
   --profile NAMES  closure: the geometry check runs on solids only, and reports
-                 only 301, 302, 303, 305, 307 and 405 (is each shell closed)
+                 only 301, 302, 303, 305, 307 and 405 (is each shell closed).
+                 tessera-quality: the format check also runs the optional rules
+                 excavated-coverage (once an object has `excavated`, every
+                 object has it, with a basis) and, from format 0.4.0,
+                 part-certainty (a warning: a part's assessment.object.p is
+                 above that of an object it is part of); the profile's other rules are
+                 not run and are listed as such. Comma-separated for both
   --evidence     check a foreign file that uses only the tessera evidence layer
                  (assessment, dating, sources). A CityJSON file: cjval with
                  the evidence extension (-e), the vocabulary rules, and no +

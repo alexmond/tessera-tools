@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.alexmond.tesseratools.geojson.GeoJsonIssue;
 import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.LinearRing;
 import org.locationtech.jts.geom.Polygon;
@@ -15,11 +16,15 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Polygon topology that the GeoJSON schema does not express: self-intersections, holes,
- * and overlaps.
+ * and overlaps. Polygons of one MultiPolygon that only touch along an edge are a warning
+ * ({@code parts-touch}): RFC 7946 allows it, OGC validity does not.
  */
 final class TopologyCheck {
 
 	private static final GeometryFactory FACTORY = new GeometryFactory();
+
+	private static final String TOUCH = "Polygons of one MultiPolygon share an edge, or overlap by no more than one step"
+			+ " of the 7th decimal; RFC 7946 allows it, OGC validity does not";
 
 	private TopologyCheck() {
 	}
@@ -48,9 +53,18 @@ final class TopologyCheck {
 			}
 			index++;
 		}
-		if (polygons.size() > 1) {
-			report(FACTORY.createMultiPolygon(polygons.toArray(Polygon[]::new)), path, issues);
+		if (polygons.size() < 2) {
+			return;
 		}
+		Geometry whole = FACTORY.createMultiPolygon(polygons.toArray(Polygon[]::new));
+		if (new IsValidOp(whole).isValid()) {
+			return;
+		}
+		if (polygons.stream().allMatch(Polygon::isValid) && TouchingParts.only(polygons)) {
+			issues.add(GeoJsonIssue.warning("parts-touch", path, TOUCH));
+			return;
+		}
+		report(whole, path, issues);
 	}
 
 	private static Polygon polygon(JsonNode rings, String path, List<GeoJsonIssue> issues) {
@@ -84,7 +98,7 @@ final class TopologyCheck {
 		return FACTORY.createLinearRing(coordinates);
 	}
 
-	private static void report(org.locationtech.jts.geom.Geometry geometry, String path, List<GeoJsonIssue> issues) {
+	private static void report(Geometry geometry, String path, List<GeoJsonIssue> issues) {
 		IsValidOp op = new IsValidOp(geometry);
 		if (op.isValid()) {
 			return;
