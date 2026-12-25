@@ -62,16 +62,20 @@ public final class ExtensionVocabulary {
 
 	private final boolean declaresFacets;
 
+	private final boolean declaresRoomUse;
+
 	private final List<String> problems;
 
 	private ExtensionVocabulary(String extension, Map<String, String> kinds, Map<String, Twin> twins,
-			boolean declaresKinds, Set<String> facets, boolean declaresFacets, List<String> problems) {
+			boolean declaresKinds, Set<String> facets, boolean declaresFacets, boolean declaresRoomUse,
+			List<String> problems) {
 		this.extension = extension;
 		this.kinds = Collections.unmodifiableMap(kinds);
 		this.twins = Collections.unmodifiableMap(twins);
 		this.declaresKinds = declaresKinds;
 		this.facets = Collections.unmodifiableSet(facets);
 		this.declaresFacets = declaresFacets;
+		this.declaresRoomUse = declaresRoomUse;
 		this.problems = List.copyOf(problems);
 	}
 
@@ -111,7 +115,7 @@ public final class ExtensionVocabulary {
 		Set<String> facets = new LinkedHashSet<>();
 		if (!member.isObject()) {
 			problems.add(MEMBER + " is not an object");
-			return new ExtensionVocabulary(name, kinds, twins, false, facets, false, problems);
+			return new ExtensionVocabulary(name, kinds, twins, false, facets, false, false, problems);
 		}
 		JsonNode kindNode = member.get("kinds");
 		if (kindNode != null) {
@@ -121,7 +125,18 @@ public final class ExtensionVocabulary {
 		if (facetNode != null) {
 			readFacets(facetNode, facets, problems);
 		}
-		return new ExtensionVocabulary(name, kinds, twins, kindNode != null, facets, facetNode != null, problems);
+		boolean roomUse = facets.contains("use") && declaresAttribute(document, "+use");
+		return new ExtensionVocabulary(name, kinds, twins, kindNode != null, facets, facetNode != null, roomUse,
+				problems);
+	}
+
+	private static boolean declaresAttribute(JsonNode document, String name) {
+		for (JsonNode attributes : document.path("extraAttributes")) {
+			if (attributes.has(name)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void readKinds(JsonNode node, Map<String, String> kinds, Map<String, Twin> twins,
@@ -236,6 +251,15 @@ public final class ExtensionVocabulary {
 	 */
 	public boolean declaresFacets() {
 		return this.declaresFacets;
+	}
+
+	/**
+	 * Whether the extension brings what a room was used for: the attribute {@code +use}
+	 * in its {@code extraAttributes} and the facet {@code use}.
+	 * @return true when it declares both
+	 */
+	public boolean declaresRoomUse() {
+		return this.declaresRoomUse;
 	}
 
 	/**

@@ -204,6 +204,50 @@ class SchemaFolder040Test {
 			.isEqualTo("(root)");
 	}
 
+	/**
+	 * A publication copy validated alone: the two profile schemas do not run on it, so
+	 * only the vocabulary rules can see a room's use without its judgement. The fixture
+	 * extension predates room use, so the test adds the field and the facet to it.
+	 */
+	@Test
+	void aCopyValidatedAloneIsCheckedForRoomUse() throws IOException {
+		Path folder = folder("base");
+		Path base = folder.resolve("tessera.ext.json");
+		ObjectNode extension = (ObjectNode) MAPPER.readTree(base.toFile());
+		((ObjectNode) extension.at("/extraAttributes/BuildingRoom")).putObject("+use").put("type", "string");
+		((ArrayNode) extension.at("/tesseraVocabulary/facets")).add("use");
+		Files.writeString(base, extension.toString());
+		JsonNode main = MAPPER.readTree(folder.resolve("demo.city.json").toFile());
+		Set<String> own = new LinkedHashSet<>();
+		MAPPER.readTree(folder.resolve("format.json").toFile())
+			.get("cityjson_own")
+			.forEach((name) -> own.add(name.asString()));
+		Map<String, JsonNode> declared = new LinkedHashMap<>();
+		main.get("extensions").properties().forEach((entry) -> declared.put(entry.getKey(), entry.getValue()));
+		ObjectNode copy = FormatRules.plusCopy(main, own, declared);
+		Path file = folder.resolve("demo.pub.city.json");
+		String[] args = { file.toString(), "-e", base.toString(), "-e",
+				folder.resolve("tessera-evidence.ext.json").toString(), "--only", "cjval,vocabulary", "-r" };
+		ObjectNode attributes = (ObjectNode) copy.at("/CityObjects/demo-house-r01/attributes");
+		ObjectNode assessment = (ObjectNode) attributes.get("+assessment");
+
+		attributes.put("+use", "storeroom");
+		assessment.set("use", assessment.get("object").deepCopy());
+		Files.writeString(file, copy.toString());
+		Result judged = run(args);
+		assertThat(judged.code).as(judged.out).isZero();
+
+		assessment.remove("use");
+		Files.writeString(file, copy.toString());
+		Result unjudged = run(args);
+		assertThat(unjudged.code).as(unjudged.out).isEqualTo(1);
+		JsonNode report = MAPPER.readTree(unjudged.out);
+		assertThat(report.at("/validators/0/valid").asBoolean()).as("cjval cannot see it").isTrue();
+		assertThat(report.at("/validators/1/findings")).hasSize(1);
+		assertThat(report.at("/validators/1/findings/0/code").asString()).isEqualTo("use-facet-missing");
+		assertThat(report.at("/validators/1/findings/0/path").asString()).isEqualTo("demo-house-r01");
+	}
+
 	@Test
 	void aBrokenCityIsLeftToTheChecks() throws IOException {
 		Path folder = folder("base");
