@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "urn:tessera:schema:tessera-model:0.5.0:cityjson:profile:tessera-temples+tessera-theatre+tessera-stadium+tessera-stoa+tessera-temporal",
+ "$id": "https://alexmond.github.io/tessera-formats/model/schemas/0.5.0/tessera-model.cityjson.schema.json",
  "title": "Tessera model file schema 0.5.0, CityJSON encoding",
  "description": "Checks a CityJSON file of the Tessera model 0.5.0 (plain attribute names): every object's attributes and its assessment facets. An attribute or facet not listed here is refused. GENERATED from the module files; do not edit by hand.",
  "type": "object",
