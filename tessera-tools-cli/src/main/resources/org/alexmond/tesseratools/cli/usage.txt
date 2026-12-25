@@ -7,13 +7,15 @@ Usage: tessera-tools CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|
        tessera-tools --batch [options] < manifest.jsonl
        tessera-tools --version
 
-Runs every check on a Tessera model, format 0.3.0, and prints one report:
+Runs every check on a Tessera model and prints one report. The jar holds formats
+0.3.0, 0.4.0 and 0.5.0; the file's stamp picks one. A stamp it does not hold
+stops the format check (exit 2): give that format's files with --schema-dir.
   cjval              the CityJSON file: schema and structure (cjval 0.10.0), with
                      the Extensions it names in `extensions` (the format's files)
                      and any -e files
   geometry           its surfaces and solids
   geojson FILE       the GeoJSON file: RFC 7946
-  tessera            the format 0.3.0 check: both JSON Schemas, plan twins, the
+  tessera            the format check: both JSON Schemas, plan twins, the
                      parent and type rule, the format stamp, cjval on the + copy
                      with the tessera extensions
   tessera-copy FILE  a publication copy: it says what the main file says, and
@@ -53,8 +55,8 @@ Runs every check on a Tessera model, format 0.3.0, and prints one report:
                  excavated-coverage (once an object has `excavated`, every
                  object has it, with a basis) and, from format 0.4.0,
                  part-certainty (a warning: a part's assessment.object.p is
-                 above that of an object it is part of); the profile's other rules are
-                 not run and are listed as such. Comma-separated for both
+                 above that of an object it is part of); the profile's
+                 other rules are not run and are listed as such. Comma-separated for both
   --evidence     check a foreign file that uses only the tessera evidence layer
                  (assessment, dating, sources). A CityJSON file: cjval with
                  the evidence extension (-e), the vocabulary rules, and no +
@@ -90,7 +92,7 @@ Runs every check on a Tessera model, format 0.3.0, and prints one report:
                  and says how to fix a finding. Default: the schema folder's
                  rules.json when --schema-dir is given (none there: rule ids
                  only), else the copy in the jar. The checks never read it.
-  --version      print the tools version and the format it pins
+  --version      print the tools version and the formats it holds
 
 Exit status: 0 valid, 1 invalid, 2 the command could not be run. In batch mode:
 2 when any line could not run (its report has a "run" validator with a

@@ -257,6 +257,88 @@ class SchemaFolder040Test {
 		assertThat(result.code).isEqualTo(1);
 	}
 
+	/**
+	 * Without a schema folder the file's stamp picks the format from the jar. The 0.5.0
+	 * pair is the 0.4.0 one with the later version in its stamp and addresses.
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "0.4.0", "0.5.0" })
+	void theStampPicksTheFormatFromTheJar(String version) throws IOException {
+		Path folder = published();
+		Path city = restamped(folder.resolve("demo.city.json"), version);
+		Path geo = restamped(folder.resolve("demo.geojson"), version);
+		Result result = run(city.toString(), "-g", geo.toString(), "-r");
+		assertThat(result.code).as(result.out + result.err).isZero();
+		Result given = run(city.toString(), "-d", folder("base").toString(), "--only", "tessera", "-r");
+		assertThat(given.code).as("a folder given is the one used, and this one is an early draft").isEqualTo(1);
+
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(city.toFile());
+		((ObjectNode) doc.at("/CityObjects/demo-house/attributes")).put("kind", "no-such-kind");
+		Files.writeString(city, doc.toString());
+		Result bad = run(city.toString(), "-g", geo.toString(), "--format", "llm");
+		assertThat(bad.code).as(bad.out).isEqualTo(1);
+		assertThat(bad.out).contains("no-such-kind").doesNotContain("tessera stamp");
+	}
+
+	@Test
+	void oneBatchReadsEachLineInItsOwnFormat() throws IOException {
+		Path folder = published();
+		List<String> lines = new ArrayList<>();
+		for (String version : List.of("0.5.0", "0.6.0", "0.4.0")) {
+			Path city = Files.writeString(folder.resolve(version + ".city.json"),
+					Files.readString(folder.resolve("demo.city.json")).replace("0.4.0", version));
+			lines.add(MAPPER.createObjectNode().put("city", city.toString()).toString());
+		}
+		Result batch = batch(String.join("\n", lines));
+		assertThat(batch.code).isEqualTo(2);
+		String[] reports = batch.out.strip().split("\n");
+		assertThat(MAPPER.readTree(reports[0]).get("valid").asBoolean()).as(reports[0]).isTrue();
+		assertThat(MAPPER.readTree(reports[1]).at("/validators/0/findings/0/message").asString()).contains("0.6.0")
+			.contains("0.3.0, 0.4.0, 0.5.0");
+		assertThat(MAPPER.readTree(reports[2]).get("valid").asBoolean()).as(reports[2]).isTrue();
+	}
+
+	@Test
+	void anUnknownStampStopsOnlyTheFormatCheck() throws IOException {
+		Path folder = folder("base");
+		Path city = restamped(folder.resolve("demo.city.json"), "0.6.0");
+		Result stopped = run(city.toString());
+		assertThat(stopped.code).isEqualTo(2);
+		assertThat(stopped.err).contains("this jar holds the tessera formats 0.3.0, 0.4.0, 0.5.0");
+		assertThat(run(city.toString(), "--format", "llm").code).isEqualTo(2);
+		Result geometry = run(city.toString(), "--only", "geometry");
+		assertThat(geometry.code).as(geometry.out + geometry.err).isZero();
+		assertThat(run(city.toString(), "--no-format").code).as("cjval lacks the extensions").isEqualTo(1);
+	}
+
+	@Test
+	void anExtensionTheJarDoesNotHoldStopsTheFormatCheck() throws IOException {
+		Path folder = folder("base");
+		Path city = folder.resolve("demo.city.json");
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(city.toFile());
+		((ObjectNode) doc.at("/extensions/tessera")).put("url", "https://example.org/tessera.ext.json");
+		Files.writeString(city, doc.toString());
+		Result result = run(city.toString());
+		assertThat(result.code).isEqualTo(2);
+		assertThat(result.err).contains("'tessera'").contains("https://example.org").contains("--schema-dir");
+		assertThat(run(city.toString(), "-d", folder.toString(), "--only", "tessera").code).isZero();
+	}
+
+	/**
+	 * The example town published with format 0.4.0 (tessera-formats, commit 701da0e).
+	 */
+	private Path published() throws IOException {
+		Path folder = Files.createDirectories(this.directory.resolve("published"));
+		for (String file : List.of("demo.city.json", "demo.geojson")) {
+			Files.writeString(folder.resolve(file), resource("f040-published/" + file));
+		}
+		return folder;
+	}
+
+	private static Path restamped(Path file, String version) throws IOException {
+		return Files.writeString(file, Files.readString(file).replace("0.4.0", version));
+	}
+
 	private Path folder(String name) throws IOException {
 		Path folder = Files.createDirectories(this.directory.resolve(name));
 		for (String file : SHARED) {

@@ -1,0 +1,1143 @@
+{
+ "type": "FeatureCollection",
+ "name": "demo-town",
+ "metadata": {
+  "title": "Demo Town: DEMO model (not data)",
+  "date": {
+   "year": null,
+   "label": "undated, demo"
+  },
+  "origin": {
+   "lat": 10.0,
+   "lon": 10.0,
+   "m_per_deg_lat": 111320.0
+  },
+  "model_date": "undated, demo",
+  "version": "demo",
+  "model": "model-demo",
+  "parent": "",
+  "site_corrections": [],
+  "sites_added": [
+   {
+    "id": "demo-house",
+    "name": "Demo house",
+    "assessment": {
+     "object": {
+      "sources": [
+       "S0"
+      ],
+      "p": 0.5
+     }
+    }
+   }
+  ],
+  "structures": {
+   "table": null,
+   "built_by": "",
+   "portico_rules": {},
+   "rubble": null,
+   "counts": {
+    "porticoes": 0,
+    "rubble_heaps": 0
+   },
+   "not_included": []
+  },
+  "roofs": {
+   "table": null,
+   "built_by": "",
+   "note": "",
+   "rules": {},
+   "not_roofed": []
+  },
+  "wall": {
+   "table": null,
+   "research": "",
+   "stretches": []
+  },
+  "probability": {
+   "field": "p_exists",
+   "meaning": "DEMO: probability that the street existed and was in use at the model date",
+   "tiers": {
+    "very_likely": [
+     0.9,
+     1.0
+    ],
+    "probable": [
+     0.7,
+     0.89
+    ],
+    "possible": [
+     0.4,
+     0.69
+    ],
+    "conjectural": [
+     0.1,
+     0.39
+    ],
+    "excluded": [
+     0.0,
+     0.09
+    ]
+   },
+   "default_for_unassessed": {
+    "documented": 0.9,
+    "plausible": 0.6,
+    "hypothesis": 0.3
+   },
+   "research": ""
+  },
+  "certainty": {
+   "rule": "certainty rule v001 (the core's default values); provisional, to be tested on your own data",
+   "meaning": {
+    "p_exists": "the object existed and was in use at the model date (assessed per object)",
+    "p_position": "if it existed: it stood within position_tolerance_m of where it is drawn",
+    "p_shape": "if it existed where drawn: its footprint and, for masses, its height are right within shape_margins"
+   },
+   "levels": {
+    "1": "measured: read from an excavation plan fitted to the ground, or a surviving structure surveyed",
+    "2": "documented: a source states it, but it is not measured here (a text, a corpus grid reference, a partly known plan)",
+    "3": "plausible: inferred from parallels, or from a modern street likely to keep the old line",
+    "4": "hypothesis: a rule, a schematic sign or a guess"
+   },
+   "p_position": {
+    "1": 0.9,
+    "2": 0.75,
+    "3": 0.55,
+    "4": 0.3
+   },
+   "position_tolerance_m": {
+    "1": 5,
+    "2": 15,
+    "3": 30,
+    "4": 75
+   },
+   "p_shape": {
+    "1": 0.85,
+    "2": 0.65,
+    "3": 0.45,
+    "4": 0.25
+   },
+   "shape_margins": "each footprint side within 20% (a street's or wall's width within 1 m); height within 25%"
+  },
+  "overlap_by_design": [],
+  "streets_without_geometry": [],
+  "excluded_streets": [],
+  "processional_routes": {},
+  "street_geometry": "DEMO: schematic lines placed by hand",
+  "z": "metres above sea level on the invented terrain, interpolated on the terrain TIN",
+  "terrain": "invented ground of the demo town (not included)",
+  "disclaimer": "DEMO, not data. Positions, sizes and probabilities are invented to test the pipeline.",
+  "height_rules": {
+   "solid_base": "lowest ground under the footprint minus 1.0 m",
+   "solid_top": "ground at centre plus height_m, raised to 0.5 m above the highest ground if needed",
+   "pyramid": "block up to eave_z_m (0.5 m above the highest ground), pyramid above it",
+   "pool_surface": "0.3 m below the lowest rim",
+   "road_surface": "TIN plus 0.15 m",
+   "wall": "ground plus height_m on each face; base 1.0 m below ground",
+   "line_step_m": 2.0
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "id": "demo-house",
+   "properties": {
+    "disclaimer": "DEMO, not data: invented objects for testing the pipeline.",
+    "id": "demo-house",
+    "name": "Demo house",
+    "kind": "building",
+    "shape": "box",
+    "cityjson_type": "Building",
+    "dating": {
+     "earliest": -100,
+     "latest": 100,
+     "evidence": "hypothesis",
+     "sources": [
+      "S0"
+     ],
+     "basis": "DEMO, not data: an invented window"
+    },
+    "assessment": {
+     "object": {
+      "evidence": "hypothesis",
+      "sources": [
+       "S0"
+      ],
+      "p": 0.5,
+      "basis": "DEMO, not data: invented object to test the pipeline",
+      "tier": "possible"
+     },
+     "height": {
+      "evidence": "hypothesis",
+      "note": "(demo)",
+      "level": 4,
+      "level_basis": "rule default: height 4 from height_evidence ('hypothesis')"
+     },
+     "footprint": {
+      "method": "schematic: invented footprint",
+      "level": 4,
+      "level_basis": "rule default: footprint 4 from footprint_method ('schematic')"
+     },
+     "position": {
+      "method": "schematic: placed by hand",
+      "level": 4,
+      "tolerance_m": 75,
+      "p": 0.3,
+      "level_basis": "rule default: position 4 from position_method ('schematic')"
+     },
+     "floor": {
+      "measured": "rule_derived",
+      "basis": "terrain"
+     },
+     "shape": {
+      "level": 4,
+      "p": 0.25
+     }
+    },
+    "roof": "flat",
+    "roofType": "flat",
+    "visible_in_panorama": "secondary",
+    "height_m": 6.0,
+    "footprint_ew_m": 16.0,
+    "footprint_ns_m": 14.0,
+    "notes": "DEMO, not data: invented object to test the pipeline",
+    "ground_min_asl_m": 100.06,
+    "ground_max_asl_m": 100.1,
+    "base_height_m": -1.02,
+    "top_height_m": 3.57,
+    "ref_asl_m": 100.08
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       10.0001824,
+       10.0001797,
+       100.06
+      ],
+      [
+       10.0003284,
+       10.0001797,
+       100.08
+      ],
+      [
+       10.0003284,
+       10.0003054,
+       100.1
+      ],
+      [
+       10.0001824,
+       10.0003054,
+       100.09
+      ],
+      [
+       10.0001824,
+       10.0001797,
+       100.06
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "demo-street-south",
+   "properties": {
+    "disclaimer": "DEMO, not data: invented objects for testing the pipeline.",
+    "id": "demo-street-south",
+    "name": "Demo street: south half",
+    "street": {
+     "street_id": "demo-street",
+     "street_kind": "street",
+     "surface_height_m": 0.15,
+     "colonnade": "none"
+    },
+    "kind": "street",
+    "cityjson_type": "Road",
+    "legacy_id": "",
+    "assessment": {
+     "position": {
+      "source_kind": "schematic",
+      "level": 4,
+      "tolerance_m": 75,
+      "p": 0.3,
+      "level_basis": "rule default: position 4 from geometry_basis ('schematic')"
+     },
+     "object": {
+      "tier": "probable",
+      "p": 0.75,
+      "basis": "DEMO, not data: invented object to test the pipeline",
+      "sources": [
+       "S0"
+      ]
+     },
+     "width": {
+      "evidence": "hypothesis",
+      "note": "(demo)"
+     },
+     "colonnade": {
+      "evidence": "hypothesis",
+      "note": "(demo)"
+     },
+     "footprint": {
+      "method": "schematic (demo)",
+      "level": 4,
+      "level_basis": "rule default: footprint 4 from width_evidence ('hypothesis')"
+     },
+     "shape": {
+      "level": 4,
+      "p": 0.25
+     }
+    },
+    "width_m": 10
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      10.0,
+      9.9991017,
+      99.8
+     ],
+     [
+      10.0,
+      9.9991197,
+      99.8
+     ],
+     [
+      10.0,
+      9.9991376,
+      99.81
+     ],
+     [
+      10.0,
+      9.9991556,
+      99.81
+     ],
+     [
+      10.0,
+      9.9991736,
+      99.82
+     ],
+     [
+      10.0,
+      9.9991915,
+      99.82
+     ],
+     [
+      10.0,
+      9.9992095,
+      99.82
+     ],
+     [
+      10.0,
+      9.9992275,
+      99.83
+     ],
+     [
+      10.0,
+      9.9992454,
+      99.83
+     ],
+     [
+      10.0,
+      9.9992634,
+      99.84
+     ],
+     [
+      10.0,
+      9.9992814,
+      99.84
+     ],
+     [
+      10.0,
+      9.9992993,
+      99.84
+     ],
+     [
+      10.0,
+      9.9993173,
+      99.85
+     ],
+     [
+      10.0,
+      9.9993353,
+      99.85
+     ],
+     [
+      10.0,
+      9.9993532,
+      99.86
+     ],
+     [
+      10.0,
+      9.9993712,
+      99.86
+     ],
+     [
+      10.0,
+      9.9993892,
+      99.86
+     ],
+     [
+      10.0,
+      9.9994071,
+      99.87
+     ],
+     [
+      10.0,
+      9.9994251,
+      99.87
+     ],
+     [
+      10.0,
+      9.9994431,
+      99.88
+     ],
+     [
+      10.0,
+      9.999461,
+      99.88
+     ],
+     [
+      10.0,
+      9.999479,
+      99.88
+     ],
+     [
+      10.0,
+      9.999497,
+      99.89
+     ],
+     [
+      10.0,
+      9.9995149,
+      99.89
+     ],
+     [
+      10.0,
+      9.9995329,
+      99.9
+     ],
+     [
+      10.0,
+      9.9995509,
+      99.9
+     ],
+     [
+      10.0,
+      9.9995688,
+      99.9
+     ],
+     [
+      10.0,
+      9.9995868,
+      99.91
+     ],
+     [
+      10.0,
+      9.9996047,
+      99.91
+     ],
+     [
+      10.0,
+      9.9996227,
+      99.92
+     ],
+     [
+      10.0,
+      9.9996407,
+      99.92
+     ],
+     [
+      10.0,
+      9.9996586,
+      99.92
+     ],
+     [
+      10.0,
+      9.9996766,
+      99.93
+     ],
+     [
+      10.0,
+      9.9996946,
+      99.93
+     ],
+     [
+      10.0,
+      9.9997125,
+      99.94
+     ],
+     [
+      10.0,
+      9.9997305,
+      99.94
+     ],
+     [
+      10.0,
+      9.9997485,
+      99.94
+     ],
+     [
+      10.0,
+      9.9997664,
+      99.95
+     ],
+     [
+      10.0,
+      9.9997844,
+      99.95
+     ],
+     [
+      10.0,
+      9.9998024,
+      99.96
+     ],
+     [
+      10.0,
+      9.9998203,
+      99.96
+     ],
+     [
+      10.0,
+      9.9998383,
+      99.96
+     ],
+     [
+      10.0,
+      9.9998563,
+      99.97
+     ],
+     [
+      10.0,
+      9.9998742,
+      99.97
+     ],
+     [
+      10.0,
+      9.9998922,
+      99.98
+     ],
+     [
+      10.0,
+      9.9999102,
+      99.98
+     ],
+     [
+      10.0,
+      9.9999281,
+      99.98
+     ],
+     [
+      10.0,
+      9.9999461,
+      99.99
+     ],
+     [
+      10.0,
+      9.9999641,
+      99.99
+     ],
+     [
+      10.0,
+      9.999982,
+      100.0
+     ],
+     [
+      10.0,
+      10.0,
+      100.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "demo-street-north",
+   "properties": {
+    "disclaimer": "DEMO, not data: invented objects for testing the pipeline.",
+    "id": "demo-street-north",
+    "name": "Demo street: north half",
+    "street": {
+     "street_id": "demo-street",
+     "street_kind": "street",
+     "surface_height_m": 0.15,
+     "colonnade": "none"
+    },
+    "kind": "street",
+    "cityjson_type": "Road",
+    "legacy_id": "",
+    "assessment": {
+     "position": {
+      "source_kind": "schematic",
+      "level": 4,
+      "tolerance_m": 75,
+      "p": 0.3,
+      "level_basis": "rule default: position 4 from geometry_basis ('schematic')"
+     },
+     "object": {
+      "tier": "probable",
+      "p": 0.75,
+      "basis": "DEMO, not data: invented object to test the pipeline",
+      "sources": [
+       "S0"
+      ]
+     },
+     "width": {
+      "evidence": "hypothesis",
+      "note": "(demo)"
+     },
+     "colonnade": {
+      "evidence": "hypothesis",
+      "note": "(demo)"
+     },
+     "footprint": {
+      "method": "schematic (demo)",
+      "level": 4,
+      "level_basis": "rule default: footprint 4 from width_evidence ('hypothesis')"
+     },
+     "shape": {
+      "level": 4,
+      "p": 0.25
+     }
+    },
+    "width_m": 10
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      10.0,
+      10.0,
+      100.0
+     ],
+     [
+      10.0,
+      10.000018,
+      100.0
+     ],
+     [
+      10.0,
+      10.0000359,
+      100.01
+     ],
+     [
+      10.0,
+      10.0000539,
+      100.01
+     ],
+     [
+      10.0,
+      10.0000719,
+      100.02
+     ],
+     [
+      10.0,
+      10.0000898,
+      100.02
+     ],
+     [
+      10.0,
+      10.0001078,
+      100.02
+     ],
+     [
+      10.0,
+      10.0001258,
+      100.03
+     ],
+     [
+      10.0,
+      10.0001437,
+      100.03
+     ],
+     [
+      10.0,
+      10.0001617,
+      100.04
+     ],
+     [
+      10.0,
+      10.0001797,
+      100.04
+     ],
+     [
+      10.0,
+      10.0001976,
+      100.04
+     ],
+     [
+      10.0,
+      10.0002156,
+      100.05
+     ],
+     [
+      10.0,
+      10.0002336,
+      100.05
+     ],
+     [
+      10.0,
+      10.0002515,
+      100.06
+     ],
+     [
+      10.0,
+      10.0002695,
+      100.06
+     ],
+     [
+      10.0,
+      10.0002875,
+      100.06
+     ],
+     [
+      10.0,
+      10.0003054,
+      100.07
+     ],
+     [
+      10.0,
+      10.0003234,
+      100.07
+     ],
+     [
+      10.0,
+      10.0003414,
+      100.08
+     ],
+     [
+      10.0,
+      10.0003593,
+      100.08
+     ],
+     [
+      10.0,
+      10.0003773,
+      100.08
+     ],
+     [
+      10.0,
+      10.0003953,
+      100.09
+     ],
+     [
+      10.0,
+      10.0004132,
+      100.09
+     ],
+     [
+      10.0,
+      10.0004312,
+      100.1
+     ],
+     [
+      10.0,
+      10.0004491,
+      100.1
+     ],
+     [
+      10.0,
+      10.0004671,
+      100.1
+     ],
+     [
+      10.0,
+      10.0004851,
+      100.11
+     ],
+     [
+      10.0,
+      10.000503,
+      100.11
+     ],
+     [
+      10.0,
+      10.000521,
+      100.12
+     ],
+     [
+      10.0,
+      10.000539,
+      100.12
+     ],
+     [
+      10.0,
+      10.0005569,
+      100.12
+     ],
+     [
+      10.0,
+      10.0005749,
+      100.13
+     ],
+     [
+      10.0,
+      10.0005929,
+      100.13
+     ],
+     [
+      10.0,
+      10.0006108,
+      100.14
+     ],
+     [
+      10.0,
+      10.0006288,
+      100.14
+     ],
+     [
+      10.0,
+      10.0006468,
+      100.14
+     ],
+     [
+      10.0,
+      10.0006647,
+      100.15
+     ],
+     [
+      10.0,
+      10.0006827,
+      100.15
+     ],
+     [
+      10.0,
+      10.0007007,
+      100.16
+     ],
+     [
+      10.0,
+      10.0007186,
+      100.16
+     ],
+     [
+      10.0,
+      10.0007366,
+      100.16
+     ],
+     [
+      10.0,
+      10.0007546,
+      100.17
+     ],
+     [
+      10.0,
+      10.0007725,
+      100.17
+     ],
+     [
+      10.0,
+      10.0007905,
+      100.18
+     ],
+     [
+      10.0,
+      10.0008085,
+      100.18
+     ],
+     [
+      10.0,
+      10.0008264,
+      100.18
+     ],
+     [
+      10.0,
+      10.0008444,
+      100.19
+     ],
+     [
+      10.0,
+      10.0008624,
+      100.19
+     ],
+     [
+      10.0,
+      10.0008803,
+      100.2
+     ],
+     [
+      10.0,
+      10.0008983,
+      100.2
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "demo-square",
+   "properties": {
+    "disclaimer": "DEMO, not data: invented objects for testing the pipeline.",
+    "id": "demo-square",
+    "name": "Demo square: the square",
+    "square": {
+     "street_id": "demo-square",
+     "street_kind": "square",
+     "surface_height_m": 0.15
+    },
+    "kind": "square",
+    "cityjson_type": "TransportSquare",
+    "legacy_id": "",
+    "assessment": {
+     "position": {
+      "source_kind": "schematic",
+      "level": 4,
+      "tolerance_m": 75,
+      "p": 0.3,
+      "level_basis": "rule default: position 4 from geometry_basis ('schematic')"
+     },
+     "object": {
+      "tier": "possible",
+      "p": 0.45,
+      "basis": "DEMO, not data: invented object to test the pipeline",
+      "sources": [
+       "S0"
+      ]
+     },
+     "width": {
+      "evidence": "hypothesis",
+      "note": "(demo)"
+     },
+     "footprint": {
+      "method": "schematic (demo)",
+      "level": 4,
+      "level_basis": "rule default: footprint 4 from width_evidence ('hypothesis')"
+     },
+     "shape": {
+      "level": 4,
+      "p": 0.25
+     }
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       10.0001824,
+       10.001078,
+       100.26
+      ],
+      [
+       10.0001762,
+       10.0011129,
+       100.27
+      ],
+      [
+       10.000158,
+       10.0011454,
+       100.27
+      ],
+      [
+       10.000129,
+       10.0011733,
+       100.28
+      ],
+      [
+       10.0000912,
+       10.0011947,
+       100.28
+      ],
+      [
+       10.0000472,
+       10.0012082,
+       100.27
+      ],
+      [
+       10.0,
+       10.0012127,
+       100.27
+      ],
+      [
+       9.9999528,
+       10.0012082,
+       100.26
+      ],
+      [
+       9.9999088,
+       10.0011947,
+       100.26
+      ],
+      [
+       9.999871,
+       10.0011733,
+       100.25
+      ],
+      [
+       9.999842,
+       10.0011454,
+       100.24
+      ],
+      [
+       9.9998238,
+       10.0011129,
+       100.23
+      ],
+      [
+       9.9998176,
+       10.001078,
+       100.22
+      ],
+      [
+       9.9998238,
+       10.0010431,
+       100.21
+      ],
+      [
+       9.999842,
+       10.0010106,
+       100.21
+      ],
+      [
+       9.999871,
+       10.0009827,
+       100.2
+      ],
+      [
+       9.9999088,
+       10.0009613,
+       100.2
+      ],
+      [
+       9.9999528,
+       10.0009478,
+       100.21
+      ],
+      [
+       10.0,
+       10.0009433,
+       100.21
+      ],
+      [
+       10.0000472,
+       10.0009478,
+       100.22
+      ],
+      [
+       10.0000912,
+       10.0009613,
+       100.22
+      ],
+      [
+       10.000129,
+       10.0009827,
+       100.23
+      ],
+      [
+       10.000158,
+       10.0010106,
+       100.24
+      ],
+      [
+       10.0001762,
+       10.0010431,
+       100.25
+      ],
+      [
+       10.0001824,
+       10.001078,
+       100.26
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "mosaic-demo-house",
+   "properties": {
+    "disclaimer": "DEMO, not data: invented objects for testing the pipeline.",
+    "id": "mosaic-demo-house",
+    "kind": "mosaic",
+    "cityjson_type": "BuildingConstructiveElement",
+    "surface_height_m": 0.08,
+    "name": "Demo mosaic floor (the room of the demo house)",
+    "mosaic": {
+     "in_object": "demo-house"
+    },
+    "notes": "DEMO, not data: invented object to test the pipeline",
+    "dating": {
+     "earliest": -100,
+     "latest": 100,
+     "evidence": "hypothesis",
+     "sources": [
+      "S0"
+     ],
+     "basis": "DEMO, not data: an invented window"
+    },
+    "area_m2": 48.0,
+    "assessment": {
+     "object": {
+      "evidence": "hypothesis",
+      "sources": [
+       "S0"
+      ],
+      "p": 0.5,
+      "basis": "DEMO, not data: invented object to test the pipeline",
+      "tier": "possible"
+     },
+     "position": {
+      "method": "hypothesis: DEMO, not data (S0)",
+      "level": 4,
+      "tolerance_m": 75,
+      "p": 0.3,
+      "level_basis": "rule default: position 4 from position_method ('hypothesis')"
+     },
+     "footprint": {
+      "method": "hypothesis: DEMO, not data (S0)",
+      "level": 4,
+      "level_basis": "rule default: footprint 4 from footprint_method ('hypothesis')"
+     },
+     "shape": {
+      "level": 4,
+      "p": 0.25
+     }
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       10.0002189,
+       10.0002156,
+       100.07
+      ],
+      [
+       10.0002919,
+       10.0002156,
+       100.08
+      ],
+      [
+       10.0002919,
+       10.0002695,
+       100.09
+      ],
+      [
+       10.0002189,
+       10.0002695,
+       100.08
+      ],
+      [
+       10.0002189,
+       10.0002156,
+       100.07
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "sources": {
+  "S0": {
+   "cite": "Demo, not a source. Used only by the invented demo tables. Delete this row when the last demo table is replaced."
+  }
+ },
+ "tessera_format": {
+  "name": "tessera",
+  "version": "0.4.0"
+ }
+}

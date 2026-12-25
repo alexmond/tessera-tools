@@ -1,0 +1,376 @@
+{
+ "type": "CityJSONExtension",
+ "name": "tessera-temples",
+ "url": "https://alexmond.github.io/tessera-formats/model/extensions/tessera-temples/0.4.0/tessera-temples.ext.json",
+ "version": "0.4.0",
+ "versionCityJSON": "2.0",
+ "description": "Greek temples and treasuries in the Tessera model format 0.4.0: their kind objects, part kinds and facets. Use it with tessera-evidence and tessera. GENERATED from the module files; do not edit by hand.",
+ "extraRootProperties": {},
+ "extraAttributes": {
+  "Building": {
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+temple": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "properties": {
+     "variant": {
+      "$ref": "#/$defs/kind_shared/properties/variant"
+     },
+     "columns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of columns in the peristyle."
+     },
+     "plan": {
+      "type": "string",
+      "enum": [
+       "peripteral",
+       "prostyle",
+       "in_antis",
+       "tholos"
+      ],
+      "description": "The plan of the temple when it is not the default peripteral one: prostyle (a porch of front columns, none on the flanks, a cella behind), in antis (the cella side walls run on as antae with two columns between them) or tholos (a circular peristyle round a circular cella). Absent means peripteral. The row word in antis is written in_antis."
+     },
+     "metopes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of metopes of a tholos frieze (two per bay: one over each column and one over each intercolumniation). An attribute only: the triglyphs and metopes are not drawn."
+     },
+     "ground": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/kind_shared/properties/ground"
+       },
+       {
+        "enum": [
+         "terrace",
+         "cut"
+        ]
+       }
+      ]
+     },
+     "fill_height_m": {
+      "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+     },
+     "cut_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+     },
+     "defaults": {
+      "$ref": "#/$defs/kind_shared/properties/defaults"
+     },
+     "unchecked": {
+      "$ref": "#/$defs/kind_shared/properties/unchecked"
+     }
+    },
+    "description": "The temple's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is temple."
+   },
+   "+treasury": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "properties": {
+     "variant": {
+      "$ref": "#/$defs/kind_shared/properties/variant"
+     },
+     "order": {
+      "type": "string",
+      "description": "The architectural order the row names (doric, ionic), as written."
+     },
+     "columns": {
+      "type": "integer",
+      "description": "Number of columns of the porch.",
+      "minimum": 0
+     },
+     "caryatids": {
+      "type": "integer",
+      "description": "Number of caryatids of the porch.",
+      "minimum": 0
+     },
+     "metopes_front": {
+      "type": "integer",
+      "description": "Metopes along the front of the frieze (an attribute; blocks only when the row asks).",
+      "minimum": 0
+     },
+     "metopes_flank": {
+      "type": "integer",
+      "description": "Metopes along the flank of the frieze.",
+      "minimum": 0
+     },
+     "pitch_deg": {
+      "type": "number",
+      "description": "Roof and pediment slope in degrees (stated, or derived from the ridge height).",
+      "minimum": 0
+     },
+     "ridge_height_m": {
+      "type": "number",
+      "description": "Height of the roof ridge above the gutter, in metres (stated, or derived from the pitch).",
+      "minimum": 0
+     },
+     "entablature_share": {
+      "type": "number",
+      "description": "Entablature height over wall height, the base counted in the wall (a ratio, as a number).",
+      "minimum": 0
+     },
+     "ground": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/kind_shared/properties/ground"
+       },
+       {
+        "enum": [
+         "terrace",
+         "cut"
+        ]
+       }
+      ]
+     },
+     "fill_height_m": {
+      "$ref": "#/$defs/kind_shared/properties/fill_height_m"
+     },
+     "cut_depth_m": {
+      "$ref": "#/$defs/kind_shared/properties/cut_depth_m"
+     },
+     "defaults": {
+      "$ref": "#/$defs/kind_shared/properties/defaults"
+     },
+     "unchecked": {
+      "$ref": "#/$defs/kind_shared/properties/unchecked"
+     }
+    },
+    "description": "The treasury's own fields (one kind object, no prefix in the field names). Present only on an object whose +kind is treasury."
+   }
+  }
+ },
+ "extraCityObjects": {},
+ "extraSemanticSurfaces": {},
+ "$defs": {
+  "assessment_facet": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": false,
+   "properties": {
+    "evidence": {
+     "type": "string",
+     "enum": [
+      "measured",
+      "documented",
+      "plausible",
+      "hypothesis"
+     ],
+     "description": "The evidence word alone."
+    },
+    "note": {
+     "type": "string",
+     "description": "Free words about the assessment (the tail after the word in the old evidence text)."
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4,
+     "description": "The evidence level as a number: 1 measured, 2 documented, 3 plausible, 4 hypothesis (derived)."
+    },
+    "level_basis": {
+     "type": "string",
+     "description": "Which input gave the level, or that it is a rule default (derived)."
+    },
+    "basis": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Why the value is what it is, with source and page."
+    },
+    "method": {
+     "type": "string",
+     "description": "How the value was found (plan, fit, traced, +/- m)."
+    },
+    "source_kind": {
+     "type": "string",
+     "description": "Where the value comes from, as a controlled word (the facet sets the words)."
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^S\\d+[a-z]?$"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "at"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^S\\d+[a-z]?$"
+         },
+         "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+         }
+        }
+       }
+      ]
+     },
+     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id)."
+    },
+    "cite": {
+     "type": "string",
+     "minLength": 1,
+     "description": "One source id with its figure, plan, plate or page (S12 Fig. 4)."
+    },
+    "tolerance_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Horizontal distance within which p holds (m)."
+    },
+    "accuracy_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Stated vertical accuracy (m); absent means none stated."
+    },
+    "p": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "Probability of the facet."
+    },
+    "tier": {
+     "type": "string",
+     "enum": [
+      "very_likely",
+      "probable",
+      "possible",
+      "conjectural",
+      "excluded"
+     ],
+     "description": "The band of p (object facet; derived)."
+    },
+    "by": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^(P\\d+|ai)$"
+     },
+     "description": "Who made the judgement: ids into the sources register (P-numbers for people, ai for an AI). Optional."
+    },
+    "stated": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "value"
+     ],
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "pattern": "^S\\d+[a-z]?$"
+      },
+      "page": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "A value a source gives (a floor's level above sea level, a documented step): value, unit, source, page."
+    },
+    "measured": {
+     "type": "string",
+     "enum": [
+      "surface_as_found",
+      "bedding",
+      "restored_finished_floor",
+      "upper_bound",
+      "lower_bound",
+      "rule_derived",
+      "spot_unspecified"
+     ],
+     "description": "What was measured, for a floor's level (the floor facet): one of the seven words."
+    }
+   }
+  },
+  "kind_shared": {
+   "type": "object",
+   "properties": {
+    "variant": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "Which variant of the kind's table rule the row takes."
+    },
+    "ground": {
+     "type": "string",
+     "description": "How the structure meets sloping ground (row key ground.mode); the kind object lists its words."
+    },
+    "ground_depth_m": {
+     "type": "number",
+     "description": "Ground modes bed, level and given: bed, how far the back rows are buried below today's ground; level, the graded depth under the plan; given, always 0, in metres.",
+     "minimum": 0
+    },
+    "fill_height_m": {
+     "type": "number",
+     "description": "Ground mode terrace: the fill height at the low side of the platform, in metres.",
+     "minimum": 0
+    },
+    "cut_depth_m": {
+     "type": "number",
+     "description": "Ground mode cut: how far the ground is dug in on the uphill side, in metres.",
+     "minimum": 0
+    },
+    "defaults": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The values that came from a default (a hypothesis): block.field names of the kind's table."
+    },
+    "unchecked": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The table values that were not checked (block.field)."
+    }
+   },
+   "description": "The fields several structure kinds share (variant, defaults, unchecked, ground, ground_depth_m, fill_height_m, cut_depth_m), written once; each kind object refers to the ones it has."
+  }
+ },
+ "tesseraVocabulary": {
+  "kinds": {
+   "temple": {
+    "kindObject": "+temple"
+   },
+   "treasury": {
+    "kindObject": "+treasury"
+   },
+   "temple_step": {},
+   "temple_stylobate": {},
+   "temple_column": {},
+   "temple_cella_wall": {},
+   "temple_anta": {},
+   "temple_porch": {},
+   "temple_door": {},
+   "temple_adyton": {},
+   "temple_opisthodomos": {},
+   "temple_base": {}
+  },
+  "facets": [
+   "caryatids"
+  ]
+ }
+}

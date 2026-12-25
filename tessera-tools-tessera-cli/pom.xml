@@ -13,7 +13,7 @@
 
     <artifactId>tessera-tools-tessera-cli</artifactId>
     <name>tessera-tools-tessera-cli</name>
-    <description>Spring Boot executable for tessera-tools-tessera, the format 0.3.0 check. The library has no Spring.</description>
+    <description>Spring Boot executable for tessera-tools-tessera, the Tessera format check. The library has no Spring.</description>
 
     <dependencies>
         <dependency>

@@ -1,0 +1,446 @@
+{
+ "format_version": "0.4.0",
+ "profile": "tessera-quality",
+ "classes": {
+  "format": "format rule: a file that breaks it is not a valid file of the format",
+  "profile": "the optional profile `tessera-quality`: a modelling judgement with a published tolerance; not part of a valid file"
+ },
+ "rules": [
+  {
+   "id": "rests-on-support",
+   "name": "rests on its support",
+   "class": "format",
+   "applies_to": [
+    "cityjson"
+   ],
+   "rule": "An object that names another in `rests_on` has its lowest point within 0.05 m of that object's highest point.",
+   "definition": "An object's lowest point is the smallest height of any vertex of its first geometry; the support's highest point is the largest height of any vertex of the support's first geometry, in the file's real coordinates (each vertex times `transform.scale` plus `transform.translate`). The gap is the lowest point minus the highest point. The rule holds when |gap| <= 0.05, compared in IEEE double precision after decoding each vertex as vertex times scale plus translate (so 1050 and 1000 mm at a scale of 0.001 give a gap of 0.05000000000000004, a finding).",
+   "reads": [
+    "rests_on"
+   ],
+   "tolerance": "0.05 m either way",
+   "fix": "Move the object so its lowest point meets the top of the object named in `rests_on`, or correct `rests_on` to name the object it stands on."
+  },
+  {
+   "id": "within-support",
+   "name": "lies within its support",
+   "class": "format",
+   "applies_to": [
+    "cityjson"
+   ],
+   "rule": "An object that names another in `within` lies inside that object's plan (at least 99.9 % of its plan area), and its base is not more than 0.05 m above that object's top. A base below the other object's base is allowed: it lies in the ground.",
+   "definition": "An object's plan is the union of the horizontal projections of the rings of its first geometry; a ring counts when it has at least 3 vertices and its projection is a valid polygon of more than 0.000001 m² (so wall faces drop out). The share is the area of the object's plan inside the support's plan, divided by the area of the object's plan. The base is the object's lowest vertex height and the support's top its highest, in the file's real coordinates (each vertex times `transform.scale` plus `transform.translate`). The rule holds when the share is at least 0.999 and the base is at most 0.05 m above the support's top (support top minus base >= -0.05), compared in IEEE double precision as for `rests-on-support`. The share is an area ratio of polygon operations; two geometry libraries may differ in its last digits, so a share within 0.000001 of 0.999 is not a stable test case.",
+   "reads": [
+    "within"
+   ],
+   "tolerance": "plan share 0.999; 0.05 m",
+   "fix": "Move or reshape the object so its plan lies inside the plan of the object named in `within` and its base is not above that object's top, or correct `within`."
+  },
+  {
+   "id": "no-float",
+   "name": "no floating solid",
+   "class": "profile",
+   "applies_to": [
+    "cityjson"
+   ],
+   "rule": "No solid has its underside more than 0.05 m above the ground of the TINRelief. Not tested: a solid of an object with `rests_on`, `within` or `raised_by_design`, the first `slab_solids` solids of an object (roof slabs on columns), and the parts of a cavea passage (`passage.passage_of`).",
+   "reads": [
+    "rests_on",
+    "within",
+    "raised_by_design",
+    "slab_solids",
+    "passage.passage_of"
+   ],
+   "tolerance": "0.05 m",
+   "fix": "Correct the solid's height so its underside meets the ground, or, when it stands on another object, name that object in `rests_on` or `within`."
+  },
+  {
+   "id": "no-buried-top",
+   "name": "no buried top",
+   "class": "profile",
+   "applies_to": [
+    "cityjson"
+   ],
+   "rule": "The ground of the TINRelief rises no more than 0.05 m above the top of any solid, plus the depth the object states for a cut or a bed (`<kind>.cut_depth_m`, `<kind>.ground_depth_m`) or a buried conduit (`conduit.cover_depth_m`). Not tested: an object with `buried_by_design` that states no such depth, an object with `below_ground`, a pavement, and the parts of a cavea passage.",
+   "reads": [
+    "buried_by_design",
+    "below_ground",
+    "kind",
+    "temple.ground",
+    "temple.cut_depth_m",
+    "treasury.ground",
+    "treasury.cut_depth_m",
+    "stoa.ground",
+    "stoa.cut_depth_m",
+    "theatre.ground",
+    "theatre.cut_depth_m",
+    "theatre.ground_depth_m",
+    "stadium.ground",
+    "stadium.cut_depth_m",
+    "stadium.ground_depth_m",
+    "exedra.ground",
+    "exedra.cut_depth_m",
+    "platform.ground",
+    "platform.cut_depth_m",
+    "platform.ground_depth_m",
+    "conduit.cover_depth_m",
+    "passage.passage_of"
+   ],
+   "tolerance": "0.05 m, plus the stated depth",
+   "fix": "Correct the solid's height so its top is not below the ground, or state the depth of the cut, bed or buried conduit in its kind object."
+  },
+  {
+   "id": "water-below-rim",
+   "name": "water below its rim",
+   "class": "profile",
+   "applies_to": [
+    "cityjson"
+   ],
+   "rule": "The highest point of a WaterBody is not above the lowest point of the ground along its outline (its rim).",
+   "reads": [],
+   "tolerance": "0 m",
+   "fix": "Lower the top of the WaterBody to the lowest ground point along its outline, or correct the ground there."
+  },
+  {
+   "id": "road-above-ground",
+   "name": "road above the ground",
+   "class": "profile",
+   "applies_to": [
+    "cityjson"
+   ],
+   "rule": "Every road surface (an object whose geometry is a surface, not a solid) stands above the ground of the TINRelief at each corner, edge midpoint and face centre. A mosaic laid on the floor of a room dug into the ground is not a road surface and is not tested.",
+   "reads": [
+    "kind",
+    "floor_height_m",
+    "assessment.rule_level.basis"
+   ],
+   "tolerance": "above 0 m; a validator may be given a lower floor for a model whose streets follow a smoothed ground",
+   "fix": "Raise the road surface above the ground of the TINRelief wherever it sinks below it, or correct the ground there."
+  },
+  {
+   "id": "road-ceiling",
+   "name": "road near the ground",
+   "class": "profile",
+   "applies_to": [
+    "cityjson"
+   ],
+   "rule": "A road face that stands more than 0.5 m above the ground of the TINRelief is reported. Whether the ground under it was graded is in the model's build record, not in the file, so from the file alone it is a note, not a failure.",
+   "reads": [],
+   "tolerance": "0.5 m",
+   "fix": null,
+   "fix_why": "From the file alone this is a note, not a failure: whether the ground under the road was graded is in the model's build record, not in the file."
+  },
+  {
+   "id": "ground-setting-basis",
+   "name": "ground setting has a basis",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "A temple, treasury, stoa, theatre, stadium or exedra with a ground setting (`<kind>.ground`) carries `assessment.ground_setting.basis`, and the basis starts with the word hypothesis. A platform carries none.",
+   "definition": "The rule applies to an object whose kind object (`temple`, `treasury`, `stoa`, `theatre`, `stadium`, `exedra`) has a non-empty `ground`. The basis passes when it begins with the exact lowercase letters `hypothesis` (a plain prefix test, no word boundary: `hypothesis: a terrace` and `hypothesised` pass, `Hypothesis` and `a hypothesis` do not). A missing `assessment.ground_setting`, or a missing or empty basis, is a finding.",
+   "reads": [
+    "temple.ground",
+    "treasury.ground",
+    "stoa.ground",
+    "theatre.ground",
+    "stadium.ground",
+    "exedra.ground",
+    "assessment.ground_setting.basis"
+   ],
+   "tolerance": null,
+   "fix": "Add `assessment.ground_setting.basis`, starting with the word hypothesis, that says why the structure meets the ground this way."
+  },
+  {
+   "id": "ground-depth-limit",
+   "name": "cut depth within limit",
+   "class": "profile",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "A cut (`<kind>.cut_depth_m`) and the graded depth under a level setting (`<kind>.ground_depth_m`) are at most the cut limit: 0.80 m, unless the validator is given the model's own limit.",
+   "reads": [
+    "temple.cut_depth_m",
+    "treasury.cut_depth_m",
+    "stoa.cut_depth_m",
+    "theatre.cut_depth_m",
+    "stadium.cut_depth_m",
+    "exedra.cut_depth_m",
+    "platform.cut_depth_m",
+    "theatre.ground_depth_m",
+    "stadium.ground_depth_m",
+    "platform.ground_depth_m"
+   ],
+   "tolerance": "0.80 m by default",
+   "fix": "Check the cut depth or graded depth in the kind object against its source; when the model allows a deeper cut, give the validator the model's own limit."
+  },
+  {
+   "id": "ground-cut-buried",
+   "name": "deep cut marked buried",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "A cut deeper than 0.05 m, and a bed whose back row lies more than 0.05 m below the ground (`<kind>.ground_depth_m`), carry `buried_by_design`.",
+   "definition": "An object whose kind object has `<kind>.ground` cut or bed, and a depth above 0.05, needs `buried_by_design` true; false or absent is a finding. The depth is `<kind>.cut_depth_m` or `<kind>.ground_depth_m`, whichever the kind object carries, whatever the setting (one depth per object); with both, the larger. 0.05 exactly holds. A depth that is not given is not tested. Another setting (level, terrace) is not tested here; a level setting's depth is the profile rule `ground-depth-limit`.",
+   "reads": [
+    "buried_by_design",
+    "temple.ground",
+    "treasury.ground",
+    "stoa.ground",
+    "theatre.ground",
+    "stadium.ground",
+    "exedra.ground",
+    "platform.ground",
+    "temple.cut_depth_m",
+    "treasury.cut_depth_m",
+    "stoa.cut_depth_m",
+    "theatre.cut_depth_m",
+    "stadium.cut_depth_m",
+    "exedra.cut_depth_m",
+    "platform.cut_depth_m",
+    "theatre.ground_depth_m",
+    "stadium.ground_depth_m",
+    "platform.ground_depth_m"
+   ],
+   "tolerance": "0.05 m",
+   "fix": "If the cut or bed lies below the ground by design, set `buried_by_design` to true; otherwise correct the depth in its kind object."
+  },
+  {
+   "id": "excavated-coverage",
+   "name": "excavation stated everywhere",
+   "class": "profile",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "Once any object (not the TINRelief) carries `excavated`, every object does, with the value excavated, partly_excavated or not_excavated, and with a non-empty `assessment.excavated.basis`.",
+   "reads": [
+    "excavated",
+    "assessment.excavated.basis"
+   ],
+   "tolerance": null,
+   "fix": "Give every object `excavated` (excavated, partly_excavated or not_excavated) and a non-empty `assessment.excavated.basis`."
+  },
+  {
+   "id": "pillar-section",
+   "name": "pillar sections complete",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "Once any pillar (kind pillar) carries `section`, every pillar does; the section is round, square or octagonal, and a square or octagonal pillar carries a non-empty `assessment.section.basis`.",
+   "reads": [
+    "kind",
+    "section",
+    "assessment.section.basis"
+   ],
+   "tolerance": null,
+   "fix": "Give every pillar a `section` of round, square or octagonal, and give each square or octagonal pillar a non-empty `assessment.section.basis`."
+  },
+  {
+   "id": "cavea-record-evidence",
+   "name": "cavea records cite evidence",
+   "class": "profile",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "Every record in `cavea_parts` says where it comes from: `assessment.object.sources`, `assessment.object.p`, `assessment.object.basis`, `excavated` and `assessment.excavated.basis` are present and not empty. The format itself asks only for the record's `kind` and `id`.",
+   "reads": [
+    "cavea_parts"
+   ],
+   "tolerance": null,
+   "fix": "In each record of `cavea_parts`, fill in the missing fields: `assessment.object.sources`, `assessment.object.p`, `assessment.object.basis`, `excavated` and `assessment.excavated.basis`."
+  },
+  {
+   "id": "terrain-ground-evidence",
+   "name": "terrain states its ground",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus"
+   ],
+   "rule": "The TINRelief states its ground at the model date: `assessment.ground.source_kind`, `assessment.ground.evidence` (measured, documented, plausible or hypothesis) and a non-empty `assessment.ground.basis`. With source_kind modern_surface (today's ground used as it is) the evidence is plausible or hypothesis.",
+   "definition": "Each TINRelief must state its ground: `assessment.ground.source_kind` present and not empty; `assessment.ground.evidence` present and beginning with the word measured, documented, plausible or hypothesis; `assessment.ground.basis` not empty; with source_kind modern_surface the evidence word is plausible or hypothesis. A TINRelief with no attributes or no ground facet is a finding.",
+   "reads": [
+    "assessment.ground.source_kind",
+    "assessment.ground.evidence",
+    "assessment.ground.basis"
+   ],
+   "tolerance": null,
+   "fix": "On the TINRelief, set `assessment.ground.source_kind`, `assessment.ground.evidence` and a non-empty `assessment.ground.basis`; with source_kind modern_surface the evidence is plausible or hypothesis."
+  },
+  {
+   "id": "height-decimals",
+   "name": "heights keep their decimals",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "A relative height is written with no more decimals than format.json gives for its field (`decimals`), so that adding it to the object's `ref_asl_m` gives back the stated level.",
+   "definition": "Decimals are counted in the number's shortest decimal form, trailing zeros dropped: 1.2500 and 1.25 have 2, 1.0 and 100 have 0, 0.00001 has 5. A whole number has none.",
+   "reads": [
+    "base_height_m",
+    "top_height_m",
+    "eave_height_m",
+    "water_height_m",
+    "floor_height_m",
+    "drawn_open_top_height_m",
+    "roof_eave_height_m",
+    "roof_aisle_eave_height_m",
+    "roof_aisle_top_height_m",
+    "roof_apse_eave_height_m",
+    "roof_apse_top_height_m",
+    "niche.sill_height_m",
+    "door.floor_height_m",
+    "window.sill_height_m",
+    "level_height_m"
+   ],
+   "tolerance": null,
+   "fix": "Round the height to the number of decimals format.json gives for its field (`decimals`)."
+  },
+  {
+   "id": "material-evidence",
+   "name": "material evidence documented",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "Wherever a material is named (the object's `material`, each entry of `material_surfaces` and `material_parts`, each item of `material_mix`), its evidence is documented or plausible, never hypothesis, and its basis is not empty.",
+   "definition": "The places checked: the object's own `material` with `assessment.material.evidence` and `assessment.material.basis`; each entry of `material_surfaces` and `material_parts` that names a `material`, with its own `assessment` (`evidence` and `basis`); each item of `material_mix`, whose own `assessment` has a non-empty `basis` and an `evidence`, when given, of documented or plausible.",
+   "reads": [
+    "material",
+    "assessment.material.evidence",
+    "assessment.material.basis",
+    "material_surfaces",
+    "material_parts",
+    "material_mix"
+   ],
+   "tolerance": null,
+   "fix": "Cite the source that supports each named material and give a non-empty basis, with evidence documented or plausible; a material that rests only on a hypothesis is not named."
+  },
+  {
+   "id": "material-mix-shares",
+   "name": "mix shares add up",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "In `material_mix` the shares are all given or all left out (a share of null is left out); the given shares are numbers and add up to 1.",
+   "definition": "The given shares add up to 1 within 0.01: |sum - 1| <= 0.01, in IEEE double precision (so a sum of 0.995 holds, and 0.5 + 0.49 does not: it is 0.010000000000000009 away). A share is a number, never true, false or text.",
+   "reads": [
+    "material_mix"
+   ],
+   "tolerance": "0.01",
+   "fix": "In `material_mix`, give each share as a number, as its source states it; if the stated shares do not add up to 1, leave all shares out. Never adjust a share to fit."
+  },
+  {
+   "id": "solid-roles",
+   "name": "one role per solid",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus"
+   ],
+   "rule": "`solid_roles` has one entry per solid of the object's geometry (one for a Solid), and an object with `material_parts` carries `solid_roles`.",
+   "definition": "The solids of an object are those of its first geometry: the number of solids of a MultiSolid, one for any other geometry. Each entry of `solid_roles` is one of the part roles `material_parts` uses.",
+   "reads": [
+    "solid_roles",
+    "material_parts"
+   ],
+   "tolerance": null,
+   "fix": "Give `solid_roles` exactly one entry per solid of the object's geometry, each a part role that `material_parts` uses."
+  },
+  {
+   "id": "sources-resolve",
+   "name": "cited sources are registered",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "Every S id the file cites (an S-number, alone or as the `id` of an `{id, at}` entry, in each facet's `sources` and in each `dating` value, in objects and in their records) is a key of the file's register: `+sources` in a CityJSON file (main file and publication copy alike), `sources` in a GeoJSON file. A P-number or ai in a facet's `by` is a mark of who judged, not a register entry, and is not resolved in this version.",
+   "definition": "An S id is a text that matches `^S[0-9]+[a-z]?$` in full (ASCII digits only). It is cited as a text item of a `sources` list or as the `id` of an `{id, at}` item. A `sources` list is any member named `sources` at any depth of an object's attributes (a feature's properties in GeoJSON): in this format version, the `sources` of the assessment facet type, of the dating type (`dating`, `material_dating`, the `dating` of a record) and of `valid_from` and `valid_to`.",
+   "reads": [
+    "+sources",
+    "sources",
+    "assessment.object.sources",
+    "dating"
+   ],
+   "tolerance": null,
+   "fix": "The register (`+sources` in CityJSON, `sources` in GeoJSON) must hold every cited S id: cite only sources the model's source list holds, add a missing source there with its real reference, or correct the citation."
+  },
+  {
+   "id": "dating-window-order",
+   "name": "year window in order",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "In every window of years (`dating`, `material_dating`, the `dating` of a record, `valid_from`, `valid_to`) earliest is not after latest. The JSON Schemas check each year but cannot check their order.",
+   "definition": "A window is any member named `dating`, `material_dating`, `valid_from` or `valid_to` at any depth of an object's attributes: in the object, its kind object, its material entries and its records alike.",
+   "reads": [
+    "dating",
+    "material_dating",
+    "valid_from",
+    "valid_to"
+   ],
+   "tolerance": null,
+   "fix": "Correct the window's years so that earliest is not after latest."
+  },
+  {
+   "id": "version-window-order",
+   "name": "version window in order",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "A version does not end before it begins: the earliest year of `valid_from` is not after the latest year of `valid_to`.",
+   "reads": [
+    "valid_from",
+    "valid_to"
+   ],
+   "tolerance": null,
+   "fix": "Correct `valid_from` or `valid_to` so that the version does not end before it begins."
+  },
+  {
+   "id": "version-of-id",
+   "name": "version id names its site",
+   "class": "format",
+   "applies_to": [
+    "cityjson",
+    "plus",
+    "geojson"
+   ],
+   "rule": "An object with `version_of` is a version of that site: its own id is the site's id, or the site's id followed by ~ and the version.",
+   "definition": "The site's id is the part of the object's id before its first `~`, or the whole id when it has none. The rule holds when that equals `version_of`.",
+   "reads": [
+    "version_of"
+   ],
+   "tolerance": null,
+   "fix": "Make the object's id equal to `version_of`, or `version_of` followed by ~ and the version, or correct `version_of` to the site's id."
+  }
+ ]
+}

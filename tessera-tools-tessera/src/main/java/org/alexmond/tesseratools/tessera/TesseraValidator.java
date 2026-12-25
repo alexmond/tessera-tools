@@ -32,15 +32,16 @@ import tools.jackson.databind.node.ObjectNode;
  * The format check of a Tessera model: the core's {@code tessera.format.validator} in
  * Java. {@link #validate} runs F1, F2, F5, F6 and F7 on a main file pair;
  * {@link #validateCopy} runs F3 and F7 on a publication copy. The extensions and schemas
- * come from this jar (format 0.3.0) or from a schema folder ({@link #fromReleaseFolder}).
+ * come from this jar ({@link #forFile} picks the format the file's stamp names) or from a
+ * schema folder ({@link #fromReleaseFolder}).
  *
  * <p>
- * A folder whose {@code format.json} stamps format 0.4.0 or later holds one
- * {@code <name>.ext.json} per extension. There each checked file is checked with every
- * extension it declares in {@code extensions}, read by name from the folder, and with no
- * other; {@link #declaredExtensions} names a declared extension the folder lacks. The
- * plan twins come from the declared extensions' {@code tesseraVocabulary} when one
- * declares a {@code twinOf}, else from {@code format.json}. Thread-safe once built.
+ * From format 0.4.0 on, a folder and this jar hold one {@code <name>.ext.json} per
+ * extension. There each checked file is checked with every extension it declares in
+ * {@code extensions}, read by name from the folder, and with no other;
+ * {@link #declaredExtensions} names a declared extension the folder lacks. The plan twins
+ * come from the declared extensions' {@code tesseraVocabulary} when one declares a
+ * {@code twinOf}, else from {@code format.json}. Thread-safe once built.
  */
 public final class TesseraValidator {
 
@@ -97,10 +98,9 @@ public final class TesseraValidator {
 	private final JsonNode stamp;
 
 	/**
-	 * The schema folder when it holds one file per declared extension (format 0.4.0 and
-	 * later), else null.
+	 * Where each declared extension is read by name (format 0.4.0 and later), else null.
 	 */
-	private final Path byName;
+	private final Source byName;
 
 	private final Map<String, Extension> loaded = new ConcurrentHashMap<>();
 
@@ -114,6 +114,36 @@ public final class TesseraValidator {
 	public TesseraValidator() {
 		this(new TesseraSchema().cityJsonSchema(), new TesseraSchema().geoJsonSchema(), new TesseraSchema().extension(),
 				new TemporalSchema().extension(), TesseraSchema.read(TesseraSchema.FORMAT), null);
+	}
+
+	/**
+	 * This jar's files of one format.
+	 * @param release one of {@link TesseraSchema#RELEASES}
+	 * @return the validator
+	 * @throws IllegalArgumentException when the jar does not hold that format
+	 */
+	public static TesseraValidator bundled(String release) {
+		if (!TesseraSchema.RELEASES.contains(release)) {
+			throw new IllegalArgumentException("This jar holds the tessera formats "
+					+ String.join(", ", TesseraSchema.RELEASES) + ", not " + release);
+		}
+		if (!ModelRules.atLeast(release, 4)) {
+			return new TesseraValidator();
+		}
+		return new TesseraValidator(TesseraSchema.read(release + "/" + CITYJSON_SCHEMA),
+				TesseraSchema.read(release + "/" + GEOJSON_SCHEMA), null, null,
+				TesseraSchema.read(release + "/" + FORMAT), new Source(null, release));
+	}
+
+	/**
+	 * This jar's files of the format a CityJSON file's stamp names; format 0.3.0 for a
+	 * file with no stamp.
+	 * @param city the CityJSON document
+	 * @return the validator
+	 * @throws IOException when the stamp names a format this jar does not hold
+	 */
+	public static TesseraValidator forFile(JsonNode city) throws IOException {
+		return bundled(TesseraSchema.releaseOf(city));
 	}
 
 	/**
@@ -194,7 +224,8 @@ public final class TesseraValidator {
 			}
 		}
 		try {
-			return new TesseraValidator(cityJson, geoJson, extension, temporalText, format, byName ? folder : null);
+			return new TesseraValidator(cityJson, geoJson, extension, temporalText, format,
+					byName ? new Source(folder, null) : null);
 		}
 		catch (RuntimeException ex) {
 			throw new IOException("Cannot use schema folder " + folder + ": " + ex.getMessage(), ex);
@@ -244,7 +275,7 @@ public final class TesseraValidator {
 	}
 
 	private TesseraValidator(String cityJsonSchema, String geoJsonSchema, String extension, String temporalExtension,
-			String formatText, Path byName) {
+			String formatText, Source byName) {
 		SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
 		this.cityJsonSchema = compile(registry, cityJsonSchema);
 		this.geoJsonSchema = compile(registry, geoJsonSchema);
@@ -378,7 +409,7 @@ public final class TesseraValidator {
 		Map<String, List<String>> problems = FormatRules.copyProblems(main, copy, roots, this.cityJsonOwn);
 		Cjval cjval;
 		if (texts.isEmpty()) {
-			String known = (this.byName != null) ? "in the schema folder"
+			String known = (this.byName != null) ? "in " + this.byName.where()
 					: String.join(", ", this.extensionText.keySet());
 			cjval = new Cjval(List.of("the copy names none of the extensions " + known
 					+ " in `extensions`, so cjval cannot check its attributes"), List.of());
@@ -401,6 +432,14 @@ public final class TesseraValidator {
 	public Map<String, String> extensionsNamed(JsonNode doc) {
 		if (this.byName != null) {
 			Map<String, String> out = new LinkedHashMap<>();
+			if (this.byName.folder() == null) {
+				doc.path("extensions").properties().forEach((named) -> {
+					if (this.byName.holds(named.getKey(), named.getValue())) {
+						out.put(named.getKey(), this.byName.jarFile(named.getKey()));
+					}
+				});
+				return out;
+			}
 			resolve(doc).forEach((name, extension) -> out.put(name, extension.text()));
 			return out;
 		}
@@ -419,29 +458,30 @@ public final class TesseraValidator {
 	 * The extension files a document is checked with, read before the check runs so that
 	 * a missing file stops the run. In a format 0.4.0 folder: every extension the
 	 * document declares in {@code extensions}, read by name as {@code <name>.ext.json};
-	 * otherwise {@link #extensionsNamed}.
+	 * otherwise, with this jar's files too, {@link #extensionsNamed}.
 	 * @param doc a CityJSON document
 	 * @return extension name to its file text, in the order the document names them
 	 * @throws IOException naming the file, when a declared extension has no file in the
 	 * folder or its file cannot be read
 	 */
 	public Map<String, String> declaredExtensions(JsonNode doc) throws IOException {
-		if (this.byName == null) {
+		if (this.byName == null || this.byName.folder() == null) {
 			return extensionsNamed(doc);
 		}
 		Map<String, String> out = new LinkedHashMap<>();
-		for (String name : doc.path("extensions").propertyNames()) {
-			out.put(name, load(name).text());
+		for (Map.Entry<String, Extension> declared : read(doc).entrySet()) {
+			out.put(declared.getKey(), declared.getValue().text());
 		}
 		return out;
 	}
 
 	/**
-	 * {@link #declaredExtensions} on a file's text, when this validator reads extensions
-	 * by name: what a command calls before its checks run, so that a declared extension
-	 * the folder lacks stops the run. A text that is not JSON is left to the checks.
+	 * Reads every extension a file declares, when this validator reads extensions by
+	 * name: what a command calls before its checks run, so that a declared extension the
+	 * folder or this jar lacks stops the run. A text that is not JSON is left to the
+	 * checks.
 	 * @param text a CityJSON file's text
-	 * @throws IOException naming the file, as {@link #declaredExtensions} does
+	 * @throws IOException naming the extension
 	 */
 	public void readDeclared(String text) throws IOException {
 		if (this.byName == null) {
@@ -454,13 +494,13 @@ public final class TesseraValidator {
 		catch (JacksonException ex) {
 			return;
 		}
-		declaredExtensions(doc);
+		read(doc);
 	}
 
 	/**
-	 * Whether this validator reads each declared extension by name from a schema folder
-	 * (format 0.4.0 and later).
-	 * @return true for such a folder
+	 * Whether this validator reads each declared extension by name (format 0.4.0 and
+	 * later).
+	 * @return true for such a format
 	 */
 	public boolean readsExtensionsByName() {
 		return this.byName != null;
@@ -501,18 +541,28 @@ public final class TesseraValidator {
 	}
 
 	/**
-	 * The declared extensions of a document, each read from the folder. Unchecked: a
-	 * command reads them first with {@link #declaredExtensions}.
+	 * The declared extensions of a document. Unchecked: a command reads them first with
+	 * {@link #readDeclared}.
 	 */
 	private Map<String, Extension> resolve(JsonNode doc) {
+		try {
+			return read(doc);
+		}
+		catch (IOException ex) {
+			throw new IllegalArgumentException(ex.getMessage(), ex);
+		}
+	}
+
+	private Map<String, Extension> read(JsonNode doc) throws IOException {
 		Map<String, Extension> out = new LinkedHashMap<>();
-		for (String name : doc.path("extensions").propertyNames()) {
-			try {
-				out.put(name, load(name));
+		for (Map.Entry<String, JsonNode> declared : doc.path("extensions").properties()) {
+			String name = declared.getKey();
+			if (this.byName.folder() == null && !this.byName.holds(name, declared.getValue())) {
+				throw new IOException("The file declares extension '" + name + "' at "
+						+ declared.getValue().path("url").asString("(no url)") + ", which is not in "
+						+ this.byName.where() + ". Give the city's own schema folder with --schema-dir.");
 			}
-			catch (IOException ex) {
-				throw new IllegalArgumentException(ex.getMessage(), ex);
-			}
+			out.put(name, load(name));
 		}
 		return out;
 	}
@@ -524,14 +574,20 @@ public final class TesseraValidator {
 		}
 		if (!EXTENSION_NAME.matcher(name).matches()) {
 			throw new IOException("The file declares extension '" + name + "', which is not a name a file in the"
-					+ " schema folder " + this.byName + " can have");
+					+ " schema folder " + this.byName.folder() + " can have");
 		}
-		Path file = this.byName.resolve(name + EXTENSION_SUFFIX);
-		if (!Files.isRegularFile(file)) {
-			throw new IOException("The file declares extension '" + name + "', but the schema folder has no " + name
-					+ EXTENSION_SUFFIX + ": " + file);
+		String text;
+		if (this.byName.folder() == null) {
+			text = this.byName.jarFile(name);
 		}
-		String text = readFile(file);
+		else {
+			Path file = this.byName.folder().resolve(name + EXTENSION_SUFFIX);
+			if (!Files.isRegularFile(file)) {
+				throw new IOException("The file declares extension '" + name + "', but the schema folder has no " + name
+						+ EXTENSION_SUFFIX + ": " + file);
+			}
+			text = readFile(file);
+		}
 		JsonNode extension = read(text);
 		ObjectNode ref = Jsons.mapper().createObjectNode();
 		ref.put("url", extension.path("url").asString(""));
@@ -591,6 +647,31 @@ public final class TesseraValidator {
 
 	private static JsonNode read(String text) {
 		return Jsons.mapper().readTree(text);
+	}
+
+	/**
+	 * Where extension files are read by name: a schema folder, or else this jar's files
+	 * of one format.
+	 */
+	private record Source(Path folder, String release) {
+
+		String where() {
+			return (this.folder != null) ? "the schema folder" : "this jar's files of format " + this.release;
+		}
+
+		String jarFile(String name) {
+			return TesseraSchema.read(this.release + "/" + name + EXTENSION_SUFFIX);
+		}
+
+		/**
+		 * Whether this jar has the extension a file declares: its name, at its address.
+		 */
+		boolean holds(String name, JsonNode declared) {
+			return EXTENSION_NAME.matcher(name).matches()
+					&& TesseraSchema.class.getResource(this.release + "/" + name + EXTENSION_SUFFIX) != null
+					&& read(jarFile(name)).path("url").equals(declared.path("url"));
+		}
+
 	}
 
 	/**

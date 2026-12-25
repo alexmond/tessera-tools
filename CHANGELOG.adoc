@@ -2,6 +2,8 @@
 
 == 0.4.0
 
+* *New:* the jar holds the files of Tessera formats 0.4.0 and 0.5.0 beside 0.3.0, and a run without `--schema-dir` uses the format the file's stamp names, in both executables and on each `--batch` line. `--version` names the three. `TesseraValidator.forFile` and `bundled` do the same in Java; `new TesseraValidator()` is still format 0.3.0.
+* *Change:* without `--schema-dir`, a stamp that names a format the jar does not hold stops the format check with exit 2 and names the formats it holds. Before, it was a `stamp` error with exit 1. From format 0.4.0 a declared Extension the jar does not hold at that address stops it too. A file with no stamp is still a `stamp` error, and the other checks run on any file.
 * *New:* `rests-on-support` reads `rests_on` as a list of ids (format 0.5.0) and tests each id. In a list, an object with `parents` rests on the nearest height of its support, any other object on the highest. One id as a text is tested as before.
 * *New:* `--profile tessera-quality`, in the combined and the `tessera` executable, runs the optional rule `excavated-coverage`: once an object has `excavated`, every object has it, with a non-empty `assessment.excavated.basis`. The ground, a storey and a group are not tested. From format 0.5.0 `unknown` is a word too, and `open_water` and `stream` may leave `excavated` out. Without the option nothing changes; the profile's other rules stay listed as not checked.
 * *New:* `--profile tessera-quality` also runs the optional rule `part-certainty` on CityJSON files and publication copies from format 0.4.0: a part whose `assessment.object.p` is above that of an object it is part of, up to the building, is a warning that names the object with the lowest number. The file stays valid.

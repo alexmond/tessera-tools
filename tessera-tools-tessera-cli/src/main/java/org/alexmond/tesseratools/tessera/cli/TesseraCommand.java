@@ -17,6 +17,7 @@ import org.alexmond.tesseratools.common.SequenceResult;
 import org.alexmond.tesseratools.common.WaiverOptions;
 import org.alexmond.tesseratools.tessera.RulesText;
 import org.alexmond.tesseratools.tessera.TesseraChecks;
+import org.alexmond.tesseratools.tessera.TesseraSchema;
 import org.alexmond.tesseratools.tessera.TesseraValidator;
 
 import tools.jackson.core.JacksonException;
@@ -24,9 +25,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Checks a Tessera model, format 0.3.0: the main CityJSON file, its GeoJSON file when
- * given, and each publication copy given. {@code --report} prints the shared check
- * report.
+ * Checks a Tessera model in the format its stamp names: the main CityJSON file, its
+ * GeoJSON file when given, and each publication copy given. {@code --report} prints the
+ * shared check report.
  */
 public final class TesseraCommand {
 
@@ -61,7 +62,7 @@ public final class TesseraCommand {
 		try {
 			String city = read(options.file);
 			TesseraValidator validator = (options.schemaDir != null)
-					? TesseraValidator.fromReleaseFolder(options.schemaDir) : new TesseraValidator();
+					? TesseraValidator.fromReleaseFolder(options.schemaDir) : TesseraValidator.bundled(release(city));
 			List<Check> checks = new ArrayList<>();
 			checks.add(TesseraChecks.file(validator, (options.geojson != null) ? parse(options.geojson) : null,
 					options.quality));
@@ -71,14 +72,15 @@ public final class TesseraCommand {
 				copies.add(doc);
 				checks.add(TesseraChecks.copy(validator, doc, options.quality));
 			}
-			// a 0.4.0 folder: a declared extension with no file there stops the run
+			// from 0.4.0: a declared extension with no file stops the run
 			validator.readDeclared(city);
 			if (validator.readsExtensionsByName()) {
 				for (JsonNode copy : copies) {
-					validator.declaredExtensions(copy);
+					validator.readDeclared(copy.toString());
 				}
 			}
-			RulesText rules = options.llm.llm() ? RulesText.choose(options.rules, options.schemaDir) : RulesText.NONE;
+			RulesText rules = !options.llm.llm() ? RulesText.NONE : (options.rules != null || options.schemaDir != null)
+					? RulesText.choose(options.rules, options.schemaDir) : RulesText.bundled(release(city));
 			SequenceResult result = CheckSequence.of(checks.toArray(Check[]::new))
 				.withWaivers(options.waivers.waivers())
 				.run(city);
@@ -88,6 +90,18 @@ public final class TesseraCommand {
 		catch (IOException ex) {
 			err.println(ex.getMessage());
 			return 2;
+		}
+	}
+
+	/**
+	 * The format the file's stamp names. A text that is not JSON is left to the checks.
+	 */
+	private static String release(String city) throws IOException {
+		try {
+			return TesseraSchema.releaseOf(MAPPER.readTree(city));
+		}
+		catch (JacksonException ex) {
+			return TesseraSchema.RELEASES.get(0);
 		}
 	}
 
@@ -132,7 +146,8 @@ public final class TesseraCommand {
 				               [-r|--report] [-s|--summary] [--format text|llm] [--max-ids N] [--max-lines N]
 				               [--rules FILE] [--waivers FILE] [--profile tessera-quality]
 
-				Checks a Tessera model file against format 0.3.0: the JSON Schema, the format
+				Checks a Tessera model file against the format its stamp names (0.3.0, 0.4.0
+				or 0.5.0; another needs --schema-dir): the JSON Schema, the format
 				stamp, and cjval on the + copy with the tessera extensions. With --geojson, the
 				GeoJSON file and its plan twins too. Each --copy is a publication copy: it must
 				say what the main file says and pass cjval with the extensions it names.

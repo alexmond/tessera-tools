@@ -50,6 +50,15 @@ public final class RulesText {
 	}
 
 	/**
+	 * The copy in this jar for one format.
+	 * @param release one of {@link TesseraSchema#RELEASES}
+	 * @return the rules text
+	 */
+	public static RulesText bundled(String release) {
+		return parse(TesseraSchema.read(release + "/" + FILE));
+	}
+
+	/**
 	 * The rules text of a file.
 	 * @param file the file
 	 * @return the rules text

@@ -256,10 +256,12 @@ public final class ValidateCommand {
 	 */
 	private static CheckReportLlm.Labels labels(Model model, Map<String, RulesText> rules) throws IOException {
 		String key = (model.rules != null) ? "file:" + model.rules.toAbsolutePath().normalize()
-				: (model.schemaDir != null) ? "dir:" + model.schemaDir.toAbsolutePath().normalize() : "jar";
+				: (model.schemaDir != null) ? "dir:" + model.schemaDir.toAbsolutePath().normalize()
+						: "jar:" + releaseOrOldest(read(model.city));
 		RulesText text = rules.get(key);
 		if (text == null) {
-			text = RulesText.choose(model.rules, model.schemaDir);
+			text = key.startsWith("jar:") ? RulesText.bundled(key.substring("jar:".length()))
+					: RulesText.choose(model.rules, model.schemaDir);
 			rules.put(key, text);
 		}
 		return GeometryChecks.labels().or(TesseraChecks.labels(text));
@@ -285,7 +287,7 @@ public final class ValidateCommand {
 			checks.add(new Bound("geojson " + name(model.geojson), GeoJsonChecks.file(), geoText));
 		}
 		if (run.contains("tessera") || (run.contains("tessera-copy") && !model.copies.isEmpty())) {
-			TesseraValidator validator = validator(model.schemaDir, validators);
+			TesseraValidator validator = validator(model.schemaDir, city, validators);
 			boolean quality = options.profiles.contains(PROFILES.get(1));
 			JsonNode geo = (geoText != null) ? parse(model.geojson, geoText) : null;
 			if (run.contains("tessera")) {
@@ -314,17 +316,18 @@ public final class ValidateCommand {
 	}
 
 	/**
-	 * In a format 0.4.0 schema folder, reads every extension the city (and each copy)
-	 * declares before any check runs: one the folder lacks stops the run (exit 2).
+	 * From format 0.4.0, reads every extension the city (and each copy) declares before
+	 * any check runs: one the schema folder lacks stops the run (exit 2). With the jar's
+	 * own files this is for the format check only, as is a stamp the jar does not hold.
 	 */
 	private static void readDeclared(String city, Model model, Set<String> run, Map<Path, TesseraValidator> validators)
 			throws IOException {
-		boolean usesFolder = run.contains("tessera") || run.contains("cjval") || run.contains("vocabulary")
-				|| (run.contains("tessera-copy") && !model.copies.isEmpty());
-		if (model.schemaDir == null || !usesFolder) {
+		boolean format = run.contains("tessera") || (run.contains("tessera-copy") && !model.copies.isEmpty());
+		boolean usesFolder = model.schemaDir != null && (run.contains("cjval") || run.contains("vocabulary"));
+		if (!format && !usesFolder) {
 			return;
 		}
-		TesseraValidator validator = validator(model.schemaDir, validators);
+		TesseraValidator validator = validator(model.schemaDir, city, validators);
 		validator.readDeclared(city);
 		if (run.contains("tessera-copy") && validator.readsExtensionsByName()) {
 			for (Path copy : model.copies) {
@@ -457,20 +460,58 @@ public final class ValidateCommand {
 		}
 		Map<String, String> format = Map.of();
 		if (doc.path("extensions").isObject() && !doc.path("extensions").isEmpty()) {
-			format = validator(model.schemaDir, validators).declaredExtensions(doc);
+			Path folder = model.schemaDir;
+			format = (folder != null || held(city)) ? validator(folder, city, validators).declaredExtensions(doc)
+					: Map.of();
 		}
 		return new CjvalExtensions(doc, given, format);
 	}
 
-	private static TesseraValidator validator(Path schemaDir, Map<Path, TesseraValidator> validators)
+	/**
+	 * The validator of a schema folder, or of the format in this jar the city's stamp
+	 * names. A folder's key is absolute, a format's is not.
+	 */
+	private static TesseraValidator validator(Path schemaDir, String city, Map<Path, TesseraValidator> validators)
 			throws IOException {
-		Path key = (schemaDir != null) ? schemaDir.toAbsolutePath().normalize() : Path.of("");
+		String release = (schemaDir != null) ? null : release(city);
+		Path key = (schemaDir != null) ? schemaDir.toAbsolutePath().normalize() : Path.of(release);
 		TesseraValidator validator = validators.get(key);
 		if (validator == null) {
-			validator = (schemaDir != null) ? TesseraValidator.fromReleaseFolder(schemaDir) : new TesseraValidator();
+			validator = (schemaDir != null) ? TesseraValidator.fromReleaseFolder(schemaDir)
+					: TesseraValidator.bundled(release);
 			validators.put(key, validator);
 		}
 		return validator;
+	}
+
+	/**
+	 * The format the city's stamp names. A text that is not JSON is left to the checks.
+	 */
+	private static String release(String city) throws IOException {
+		try {
+			return TesseraSchema.releaseOf(MAPPER.readTree(city));
+		}
+		catch (JacksonException ex) {
+			return TesseraSchema.RELEASES.get(0);
+		}
+	}
+
+	/**
+	 * Whether this jar holds the format the city's stamp names. Without the format check
+	 * a file with another stamp is still checked, with no extension from the jar.
+	 */
+	private static boolean held(String city) {
+		try {
+			release(city);
+			return true;
+		}
+		catch (IOException ex) {
+			return false;
+		}
+	}
+
+	private static String releaseOrOldest(String city) throws IOException {
+		return held(city) ? release(city) : TesseraSchema.RELEASES.get(0);
 	}
 
 	private static JsonNode parse(Path path, String text) throws IOException {
@@ -511,12 +552,13 @@ public final class ValidateCommand {
 	}
 
 	/**
-	 * The tools version and the format this jar pins.
-	 * @return for example {@code tessera-tools 0.1.0 (format tessera 0.3.0)}
+	 * The tools version and the formats this jar holds.
+	 * @return for example
+	 * {@code tessera-tools 0.4.0 (format tessera 0.3.0, 0.4.0, 0.5.0)}
 	 */
 	static String version() {
-		TesseraSchema format = new TesseraSchema();
-		return "tessera-tools " + toolsVersion() + " (format " + format.extensionName() + " " + format.release() + ")";
+		return "tessera-tools " + toolsVersion() + " (format " + new TesseraSchema().extensionName() + " "
+				+ String.join(", ", TesseraSchema.RELEASES) + ")";
 	}
 
 	/**

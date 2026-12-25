@@ -39,6 +39,16 @@ class RulesTextTest {
 	}
 
 	@Test
+	void theLaterFilesNameTheSameRulesAndPartCertaintyFrom050() {
+		List<String> known = new ArrayList<>(ModelRules.IDS);
+		known.addAll(ModelRules.PROFILE);
+		assertThat(RulesText.bundled("0.4.0").ids()).containsExactlyInAnyOrderElementsOf(known);
+		known.add(ModelRules.PART_CERTAINTY);
+		assertThat(RulesText.bundled("0.5.0").ids()).containsExactlyInAnyOrderElementsOf(known);
+		assertThat(RulesText.bundled("0.5.0").fixLine(ModelRules.PART_CERTAINTY)).startsWith("fix: Lower");
+	}
+
+	@Test
 	void theBundledFileNamesExactlyTheRulesThisLibraryKnows() {
 		JsonNode doc = Jsons.mapper().readTree(TesseraSchema.read(RulesText.BUNDLED));
 		List<String> format = new ArrayList<>();

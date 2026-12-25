@@ -1,0 +1,3238 @@
+{
+ "type": "CityJSONExtension",
+ "name": "tessera-evidence",
+ "url": "https://alexmond.github.io/tessera-formats/model/extensions/tessera-evidence/0.5.0/tessera-evidence.ext.json",
+ "version": "0.5.0",
+ "versionCityJSON": "2.0",
+ "description": "The evidence layer of the Tessera model format 0.5.0: one +assessment per object (one facet per fact, each the shared assessment type; facet names are open), the dating of an object (+dating), whether its remains were dug (+excavated) and the sources register (+sources). Usable on any CityJSON file, with or without the other Tessera extensions. GENERATED from the module files; do not edit by hand.",
+ "extraRootProperties": {
+  "+sources": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^(S\\d+[a-z]?|P\\d+|ai)$"
+   },
+   "patternProperties": {
+    "^S\\d+[a-z]?$": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "cite"
+     ],
+     "properties": {
+      "cite": {
+       "type": "string",
+       "minLength": 1
+      },
+      "work": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "type"
+       ],
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "article",
+          "article-journal",
+          "article-magazine",
+          "article-newspaper",
+          "book",
+          "chapter",
+          "classic",
+          "collection",
+          "dataset",
+          "document",
+          "entry",
+          "entry-dictionary",
+          "entry-encyclopedia",
+          "figure",
+          "graphic",
+          "manuscript",
+          "map",
+          "paper-conference",
+          "periodical",
+          "report",
+          "review",
+          "review-book",
+          "thesis",
+          "webpage"
+         ],
+         "description": "What the work is: a CSL type."
+        },
+        "author": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "anyOf": [
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "family"
+            ],
+            "properties": {
+             "family": {
+              "type": "string",
+              "minLength": 1
+             },
+             "given": {
+              "type": "string",
+              "minLength": 1
+             }
+            }
+           },
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "literal"
+            ],
+            "properties": {
+             "literal": {
+              "type": "string",
+              "minLength": 1
+             }
+            }
+           }
+          ]
+         },
+         "description": "The authors, in the order of the title page. A body, or a name in one piece, is a `literal`. The last one may be {\"literal\": \"and others\"}."
+        },
+        "editor": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "anyOf": [
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "family"
+            ],
+            "properties": {
+             "family": {
+              "type": "string",
+              "minLength": 1
+             },
+             "given": {
+              "type": "string",
+              "minLength": 1
+             }
+            }
+           },
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "literal"
+            ],
+            "properties": {
+             "literal": {
+              "type": "string",
+              "minLength": 1
+             }
+            }
+           }
+          ]
+         }
+        },
+        "translator": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "anyOf": [
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "family"
+            ],
+            "properties": {
+             "family": {
+              "type": "string",
+              "minLength": 1
+             },
+             "given": {
+              "type": "string",
+              "minLength": 1
+             }
+            }
+           },
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "literal"
+            ],
+            "properties": {
+             "literal": {
+              "type": "string",
+              "minLength": 1
+             }
+            }
+           }
+          ]
+         }
+        },
+        "issued": {
+         "anyOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "date-parts"
+           ],
+           "properties": {
+            "date-parts": {
+             "type": "array",
+             "minItems": 1,
+             "maxItems": 2,
+             "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+               "type": "integer"
+              }
+             }
+            }
+           }
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "literal"
+           ],
+           "properties": {
+            "literal": {
+             "type": "string",
+             "minLength": 1
+            }
+           }
+          }
+         ],
+         "description": "When it came out: CSL date-parts (one list, or two for a span of years; BC negative), or a literal such as 1889-1892 or n.d."
+        },
+        "accessed": {
+         "anyOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "date-parts"
+           ],
+           "properties": {
+            "date-parts": {
+             "type": "array",
+             "minItems": 1,
+             "maxItems": 2,
+             "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+               "type": "integer"
+              }
+             }
+            }
+           }
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "literal"
+           ],
+           "properties": {
+            "literal": {
+             "type": "string",
+             "minLength": 1
+            }
+           }
+          }
+         ],
+         "description": "The day the web page was read."
+        },
+        "title": {
+         "type": "string",
+         "minLength": 1,
+         "description": "The title of the cited work itself."
+        },
+        "container-title": {
+         "type": "string",
+         "minLength": 1,
+         "description": "The journal, or the book a chapter stands in."
+        },
+        "collection-title": {
+         "type": "string",
+         "minLength": 1,
+         "description": "The series."
+        },
+        "collection-number": {
+         "type": "string",
+         "minLength": 1
+        },
+        "volume": {
+         "type": "string",
+         "minLength": 1
+        },
+        "number-of-volumes": {
+         "type": "string",
+         "minLength": 1
+        },
+        "issue": {
+         "type": "string",
+         "minLength": 1
+        },
+        "edition": {
+         "type": "string",
+         "minLength": 1
+        },
+        "page": {
+         "type": "string",
+         "minLength": 1
+        },
+        "number": {
+         "type": "string",
+         "minLength": 1
+        },
+        "genre": {
+         "type": "string",
+         "minLength": 1
+        },
+        "publisher": {
+         "type": "string",
+         "minLength": 1
+        },
+        "publisher-place": {
+         "type": "string",
+         "minLength": 1
+        },
+        "DOI": {
+         "type": "string",
+         "pattern": "^10\\.\\d{4,9}/\\S+$",
+         "description": "The bare DOI, without the address."
+        },
+        "ISBN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "ISSN": {
+         "type": "string",
+         "minLength": 1
+        },
+        "URL": {
+         "type": "string",
+         "pattern": "^https?://\\S+$"
+        }
+       },
+       "description": "The fields of the cited work, with the names and shapes of CSL-JSON (Citation Style Language): a closed list. `cite` is then made from them. A source without them has the register's text in `cite`."
+      },
+      "read_on": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     }
+    },
+    "^P\\d+$": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "role": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "minProperties": 1
+    },
+    "^ai$": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "model": {
+       "type": "string",
+       "minLength": 1
+      },
+      "date": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "minProperties": 1
+    }
+   },
+   "description": "The sources register, keyed by id (closed entry fields): sources S-numbers (cite; work: the fields of the work, in CSL-JSON names; read_on for a web source; only cite required), people P-numbers (name, role), AIs one entry ai (model, date). In a CityJSON file the root `+sources`, declared by the tessera Extension (the file names the Extension in `extensions`); in a GeoJSON file the plain root `sources`."
+  }
+ },
+ "extraAttributes": {
+  "Building": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "BuildingPart": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "OtherConstruction": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "Road": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "TransportSquare": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "WaterBody": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "CityFurniture": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "TINRelief": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "BuildingConstructiveElement": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "BuildingRoom": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "BuildingStorey": {
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   }
+  },
+  "Bridge": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "BridgeConstructiveElement": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "BridgeRoom": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  },
+  "LandUse": {
+   "+dating": {
+    "$ref": "#/$defs/dating",
+    "description": "When the object, or its material, dates from: the shared dating type (one name on every object). A dating whose earliest year is after the model's own date limit needs a basis. An object with timeline versions carries none: its versions' valid_from and valid_to are its dates."
+   },
+   "+assessment": {
+    "type": "object",
+    "minProperties": 1,
+    "required": [
+     "object"
+    ],
+    "properties": {
+     "object": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "p",
+         "tier"
+        ],
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "very_likely"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.9,
+             "maximum": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "probable"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.7,
+             "maximum": 0.8999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "possible"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.4,
+             "maximum": 0.6999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "conjectural"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0.1,
+             "maximum": 0.3999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "then": {
+           "properties": {
+            "p": {
+             "minimum": 0,
+             "maximum": 0.0999
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "tier": {
+             "const": "excluded"
+            }
+           },
+           "required": [
+            "tier"
+           ]
+          },
+          "else": {
+           "properties": {
+            "sources": {
+             "minItems": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "position": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "properties": {
+         "source_kind": {
+          "enum": [
+           "schematic",
+           "modern_street_trace_osm"
+          ]
+         }
+        },
+        "required": [
+         "level",
+         "tolerance_m",
+         "p"
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/assessment_facet"
+       },
+       {
+        "required": [
+         "level",
+         "p"
+        ]
+       }
+      ]
+     }
+    },
+    "additionalProperties": {
+     "$ref": "#/$defs/assessment_facet"
+    },
+    "description": "One shared assessment type: evidence about X sits at assessment.X, a facet. Every field is optional on the type; a facet says what it needs. Defined once in the extension ($defs) and referenced per City Object type. A City Object type that lists its own facets in object_types (TINRelief, BuildingStorey) takes exactly those facets and neither required_facets nor a facet's required fields: the terrain's and a storey's object facet may carry the word without p and tier."
+   },
+   "+excavated": {
+    "type": "string",
+    "description": "Whether its remains were uncovered in a dig (excavated), partly (partly_excavated: the rest restored or extended), or not at all (not_excavated: known from texts, surveys or placed by a rule or hypothesis). unknown: the sources that were read were searched and do not say; its basis names what was searched. An object nobody has judged carries no value: that is not recorded, never unknown.",
+    "enum": [
+     "excavated",
+     "partly_excavated",
+     "not_excavated",
+     "unknown"
+    ]
+   }
+  }
+ },
+ "extraCityObjects": {},
+ "extraSemanticSurfaces": {},
+ "$defs": {
+  "assessment_facet": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": false,
+   "properties": {
+    "evidence": {
+     "type": "string",
+     "enum": [
+      "measured",
+      "documented",
+      "plausible",
+      "hypothesis"
+     ],
+     "description": "The evidence word alone."
+    },
+    "note": {
+     "type": "string",
+     "description": "Free words about the assessment (the tail after the word in the old evidence text)."
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4,
+     "description": "The evidence level as a number: 1 measured, 2 documented, 3 plausible, 4 hypothesis (derived)."
+    },
+    "level_basis": {
+     "type": "string",
+     "description": "Which input gave the level, or that it is a rule default (derived)."
+    },
+    "basis": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Why the value is what it is, with source and page."
+    },
+    "method": {
+     "type": "string",
+     "description": "How the value was found (plan, fit, traced, +/- m)."
+    },
+    "source_kind": {
+     "type": "string",
+     "description": "Where the value comes from, as a controlled word (the facet sets the words)."
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^S\\d+[a-z]?$"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "at"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^S\\d+[a-z]?$"
+         },
+         "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+         }
+        }
+       }
+      ]
+     },
+     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id)."
+    },
+    "cite": {
+     "type": "string",
+     "minLength": 1,
+     "description": "One source id with its figure, plan, plate or page (S12 Fig. 4)."
+    },
+    "tolerance_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Horizontal distance within which p holds (m)."
+    },
+    "accuracy_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Stated vertical accuracy (m); absent means none stated."
+    },
+    "p": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "Probability of the facet. On the facet object: the chance, by itself, that the object was there at all (for an object with dates of its own: in any year). For a part (a room, a door, a wall) it is never above the number of any object it is part of, up to the building."
+    },
+    "tier": {
+     "type": "string",
+     "enum": [
+      "very_likely",
+      "probable",
+      "possible",
+      "conjectural",
+      "excluded"
+     ],
+     "description": "The band of p (object facet; derived)."
+    },
+    "by": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^(P\\d+|ai)$"
+     },
+     "description": "Who made the judgement: ids into the sources register (P-numbers for people, ai for an AI). Optional."
+    },
+    "stated": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "value"
+     ],
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "type": "string",
+       "pattern": "^S\\d+[a-z]?$"
+      },
+      "page": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "A value a source gives (a floor's level above sea level, a documented step): value, unit, source, page."
+    },
+    "measured": {
+     "type": "string",
+     "enum": [
+      "surface_as_found",
+      "bedding",
+      "restored_finished_floor",
+      "upper_bound",
+      "lower_bound",
+      "rule_derived",
+      "spot_unspecified"
+     ],
+     "description": "What was measured, for a floor's level (the floor facet): one of the seven words."
+    }
+   }
+  },
+  "dating": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "evidence",
+    "sources"
+   ],
+   "properties": {
+    "earliest": {
+     "type": "integer",
+     "minimum": -20000,
+     "maximum": 20000,
+     "not": {
+      "const": 0
+     },
+     "description": "The first year of the window (inclusive): a whole year, BCE negative, no year 0."
+    },
+    "latest": {
+     "type": "integer",
+     "minimum": -20000,
+     "maximum": 20000,
+     "not": {
+      "const": 0
+     },
+     "description": "The last year of the window (inclusive), not before earliest."
+    },
+    "evidence": {
+     "type": "string",
+     "enum": [
+      "measured",
+      "documented",
+      "plausible",
+      "hypothesis"
+     ],
+     "description": "The evidence word for the date."
+    },
+    "p": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "description": "Probability that the date lies in the window."
+    },
+    "basis": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Why the date is what it is, with source and page."
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^S\\d+[a-z]?$"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "at"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^S\\d+[a-z]?$"
+         },
+         "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where in the source: its page, pages, figure, plan or paragraph, exactly as written (p. 152, pp. 63-73, fig. 3, Plan 2.14, § 54, 336, 342)."
+         }
+        }
+       }
+      ]
+     },
+     "description": "The sources: ids into the sources register (S-numbers), each a plain id or {id, at} with where in that source. One row may cite several ids, each with its own at. No register source: an empty list, and the evidence note says what the value rests on (no invented id).",
+     "minItems": 1
+    },
+    "period": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The period's name, a word from the city's own period list; a check warns when the window falls outside that period's years."
+    }
+   },
+   "description": "One shared dating type (evidence layer, F5): a window of whole years, {earliest, latest} (BCE negative, no year 0, inclusive), with its judgement. Required: the evidence word and at least one source; earliest, latest, p, basis and period optional. The Tessera model's own profile asks for more (the window, or one end with a basis)."
+  }
+ },
+ "tesseraVocabulary": {
+  "facets": [
+   "object",
+   "position",
+   "shape",
+   "footprint",
+   "height",
+   "width",
+   "excavated"
+  ]
+ }
+}
