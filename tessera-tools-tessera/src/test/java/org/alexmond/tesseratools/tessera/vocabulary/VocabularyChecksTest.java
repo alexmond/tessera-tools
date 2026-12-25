@@ -152,6 +152,101 @@ class VocabularyChecksTest {
 	}
 
 	@Test
+	void aRoomUseNeedsItsJudgement() throws IOException {
+		assertThat(run(room("room", true, true), rooms()).getFindings()).as("a use with its judgement").isEmpty();
+		assertThat(run(room("room", false, false), rooms()).getFindings()).as("a room that says no use").isEmpty();
+		List<Finding> findings = run(room("room", true, false), rooms()).getFindings();
+		assertThat(findings).extracting(Finding::getCode, Finding::getPath)
+			.containsExactly(tuple(VocabularyChecks.USE_FACET, "r1"));
+		assertThat(findings.get(0).getMessage()).contains("Object 'r1'").contains("+use").contains("+assessment.use");
+		ObjectNode bare = room("room", true, false);
+		((ObjectNode) bare.at("/CityObjects/r1/attributes")).remove("+assessment");
+		assertThat(run(bare, rooms()).getFindings()).as("no +assessment at all")
+			.extracting(Finding::getCode)
+			.containsExactly(VocabularyChecks.USE_FACET);
+	}
+
+	@Test
+	void aJudgementOfUseNeedsTheUse() throws IOException {
+		List<Finding> findings = run(room("room", false, true), rooms()).getFindings();
+		assertThat(findings).extracting(Finding::getCode, Finding::getPath)
+			.containsExactly(tuple(VocabularyChecks.USE_FIELD, "r1"));
+		assertThat(findings.get(0).getMessage()).contains("Object 'r1'").contains("has no +use");
+	}
+
+	@Test
+	void onlyARoomHasAUse() throws IOException {
+		assertThat(run(room("passage", false, false), rooms()).getFindings()).as("a passage with no use").isEmpty();
+		for (boolean[] parts : new boolean[][] { { true, true }, { true, false }, { false, true } }) {
+			List<Finding> findings = run(room("passage", parts[0], parts[1]), rooms()).getFindings();
+			assertThat(findings).extracting(Finding::getCode, Finding::getPath)
+				.containsExactly(tuple(VocabularyChecks.USE_KIND, "r1"));
+			assertThat(findings.get(0).getMessage()).contains("Object 'r1'").contains("'passage'");
+		}
+		ObjectNode noKind = room("room", true, true);
+		((ObjectNode) noKind.at("/CityObjects/r1/attributes")).remove("+kind");
+		assertThat(run(noKind, rooms()).getFindings()).extracting(Finding::getCode)
+			.containsExactly(VocabularyChecks.USE_KIND);
+	}
+
+	@Test
+	void theRoomUseRulesReadPlainNamesOnAModel() {
+		ObjectNode city = MAPPER.createObjectNode();
+		ObjectNode attributes = city.putObject("CityObjects").putObject("r1").putObject("attributes");
+		attributes.put("kind", "room").put("use", "storeroom");
+		VocabularyChecks rules = VocabularyChecks.of(List.of(rooms()));
+		assertThat(rules.readingPlainNames().cityJson().check(city.toString()).getFindings())
+			.extracting(Finding::getCode)
+			.containsExactly(VocabularyChecks.USE_FACET);
+		assertThat(rules.cityJson().check(city.toString()).getFindings()).as("a foreign file's own use").isEmpty();
+	}
+
+	@Test
+	void withoutTheUseFieldTheRoomUseRulesDoNotRun() throws IOException {
+		ObjectNode extension = (ObjectNode) MAPPER.readTree(rooms());
+		extension.remove("extraAttributes");
+		CheckResult result = run(room("room", true, false), extension.toString());
+		assertThat(result.getFindings()).isEmpty();
+		assertThat(result.notChecked()).isEmpty();
+	}
+
+	/**
+	 * One BuildingRoom in {@code +} names.
+	 */
+	private static ObjectNode room(String kind, boolean use, boolean judged) {
+		ObjectNode city = MAPPER.createObjectNode();
+		ObjectNode attributes = city.putObject("CityObjects")
+			.putObject("r1")
+			.put("type", "BuildingRoom")
+			.putObject("attributes");
+		attributes.put("+kind", kind);
+		if (use) {
+			attributes.put("+use", "storeroom");
+		}
+		ObjectNode assessment = attributes.putObject("+assessment");
+		assessment.putObject("object").put("evidence", "plausible");
+		if (judged) {
+			assessment.putObject("use").put("evidence", "plausible");
+		}
+		return city;
+	}
+
+	/**
+	 * An extension with the field {@code +use} and its facet, as the format 0.4.0 base
+	 * has them.
+	 */
+	private static String rooms() {
+		ObjectNode extension = MAPPER.createObjectNode().put("type", "CityJSONExtension").put("name", "tessera");
+		extension.putObject("extraAttributes").putObject("BuildingRoom").putObject("+use").put("type", "string");
+		ObjectNode member = extension.putObject(ExtensionVocabulary.MEMBER);
+		ObjectNode kinds = member.putObject("kinds");
+		kinds.putObject("room");
+		kinds.putObject("passage");
+		member.putArray("facets").add("object").add("use");
+		return extension.toString();
+	}
+
+	@Test
 	void withoutAnyDeclarationTheRulesAreNotChecked() throws IOException {
 		CheckResult result = run("b3-kinds.city.json", text("f040/tessera-evidence.ext.json"),
 				text("f040/tessera-theatre.ext.json"));

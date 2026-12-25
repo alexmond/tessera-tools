@@ -1,5 +1,9 @@
 = Changelog
 
+== Unreleased
+
+* *New:* the vocabulary check covers what a room was used for (format 0.4.0: `+use` and the facet `use` in `+assessment`). An extension file cannot state a rule between two attributes, so a `+` copy validated alone passed these three: `+use` without `+assessment.use` (`use-facet-missing`), `+assessment.use` without `+use` (`use-field-missing`), and either of them on an object whose kind is not `room`, such as a `passage` (`use-own-kind`). Each message names the object. The rules run when an applied extension brings both the attribute and the facet, also with `--evidence` and on a main file and its GeoJSON file in plain names; other files' reports do not change.
+
 == 0.3.0
 
 * *New:* reads a Tessera format 0.4.0 schema folder. When the folder's `format.json` stamps 0.4.0 or later, the folder holds one `NAME.ext.json` per extension. The format check, its `+` copy, a publication copy, raw cjval and the vocabulary rules then use every extension the checked file declares in `extensions`, read by name from the folder, and no other file there. A declared extension with no file stops the run with exit 2 and names the file, in both executables and on a `--batch` line. The stamp still comes from `format.json`. A 0.3.0 folder is read as before.

@@ -29,10 +29,18 @@ import org.alexmond.tesseratools.common.Finding;
  * ({@code twinOf}) may carry the kind object of a kind it copies;</li>
  * <li>{@value #SEVERAL}: more than one kind object on one object (K4), a plan twin
  * included;</li>
+ * <li>{@value #USE_FACET}: a {@code +use} without {@code +assessment.use};</li>
+ * <li>{@value #USE_FIELD}: a {@code +assessment.use} without {@code +use};</li>
+ * <li>{@value #USE_KIND}: either of them on an object that is not a {@code room}, for
+ * example a {@code passage}, which is a BuildingRoom too;</li>
  * <li>{@value #DECLARATION}: an extension's declaration is malformed.</li>
  * </ul>
  * A rule runs only when at least one extension declares the list it needs; otherwise its
- * code is listed as not checked (a format 0.3.0 extension declares none).
+ * code is listed as not checked (a format 0.3.0 extension declares none). The three
+ * {@code use} rules run when an extension brings both the attribute {@code +use} and the
+ * facet {@code use}; without such an extension there is no such field to check, so they
+ * are not listed. An extension file cannot state a rule between two attributes, so on a
+ * file validated alone nothing else reports these.
  *
  * <p>
  * The rules read {@code +} names ({@code +kind}, {@code +assessment}, {@code +street}).
@@ -56,7 +64,17 @@ public final class VocabularyChecks {
 
 	public static final String SEVERAL = "kind-objects-several";
 
+	public static final String USE_FACET = "use-facet-missing";
+
+	public static final String USE_FIELD = "use-field-missing";
+
+	public static final String USE_KIND = "use-own-kind";
+
 	public static final String DECLARATION = "vocabulary-declaration";
+
+	private static final String USE = "use";
+
+	private static final String ROOM = "room";
 
 	private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
@@ -73,6 +91,8 @@ public final class VocabularyChecks {
 	private final boolean kinds;
 
 	private final boolean facetList;
+
+	private final boolean roomUse;
 
 	private final boolean plain;
 
@@ -95,6 +115,7 @@ public final class VocabularyChecks {
 		}
 		this.kinds = anyKinds;
 		this.facetList = anyFacets;
+		this.roomUse = vocabularies.stream().anyMatch(ExtensionVocabulary::declaresRoomUse);
 	}
 
 	/**
@@ -265,7 +286,41 @@ public final class VocabularyChecks {
 			kindRules(id, attributes, prefix, findings);
 		}
 		findings.addAll(facets(id, attributes.get(prefix + "assessment"), prefix + "assessment"));
+		if (this.roomUse) {
+			roomUseRules(id, attributes, prefix, findings);
+		}
 		return findings;
+	}
+
+	/**
+	 * The rules on a room's use, as the core's profile schemas state them. On an object
+	 * that is not a room only the kind is reported: adding the missing half would not
+	 * help there.
+	 */
+	private static void roomUseRules(String id, JsonNode attributes, String prefix, List<Finding> findings) {
+		boolean use = attributes.has(prefix + USE);
+		boolean judged = attributes.path(prefix + "assessment").has(USE);
+		if (!use && !judged) {
+			return;
+		}
+		String useName = prefix + USE;
+		String facetName = prefix + "assessment.use";
+		JsonNode kind = attributes.path(prefix + "kind");
+		if (!ROOM.equals(kind.asString(""))) {
+			String carried = (use && judged) ? useName + " and " + facetName : use ? useName : facetName;
+			findings.add(Finding.error(USE_KIND, id,
+					"Object '" + id + "' has " + carried + ", but its " + prefix + "kind is "
+							+ (kind.isString() ? "'" + kind.asString() + "'" : "not given")
+							+ "; only a room has a use"));
+		}
+		else if (!judged) {
+			findings.add(Finding.error(USE_FACET, id, "Object '" + id + "' has " + useName + " but no " + facetName
+					+ "; a use needs its judgement (evidence, basis, sources)"));
+		}
+		else if (!use) {
+			findings.add(Finding.error(USE_FIELD, id,
+					"Object '" + id + "' has " + facetName + " but has no " + useName + " for it to judge"));
+		}
 	}
 
 	/**
