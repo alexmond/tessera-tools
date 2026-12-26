@@ -29,18 +29,23 @@ import org.alexmond.tesseratools.common.Finding;
  * ({@code twinOf}) may carry the kind object of a kind it copies;</li>
  * <li>{@value #SEVERAL}: more than one kind object on one object (K4), a plan twin
  * included;</li>
- * <li>{@value #USE_FACET}: a {@code +use} without {@code +assessment.use};</li>
- * <li>{@value #USE_FIELD}: a {@code +assessment.use} without {@code +use};</li>
- * <li>{@value #USE_KIND}: either of them on an object that is not a {@code room}, for
- * example a {@code passage}, which is a BuildingRoom too;</li>
+ * <li>{@value #FACET_MISSING}: a field without the facet that judges it, for example a
+ * {@code +material} without {@code +assessment.material};</li>
+ * <li>{@value #FIELD_MISSING}: a facet without the field it judges, for example a
+ * {@code +assessment.diameter} without {@code +diameter_m};</li>
+ * <li>{@value #FACET_INCOMPLETE}: a field whose facet does not hold what it must, for
+ * example its {@code basis};</li>
+ * <li>{@value #PAIR_KIND}: a field or a facet on an object of another kind, for example a
+ * {@code +use} on a {@code passage}, which is a BuildingRoom too;</li>
  * <li>{@value #DECLARATION}: an extension's declaration is malformed.</li>
  * </ul>
  * A rule runs only when at least one extension declares the list it needs; otherwise its
- * code is listed as not checked (a format 0.3.0 extension declares none). The three
- * {@code use} rules run when an extension brings both the attribute {@code +use} and the
- * facet {@code use}; without such an extension there is no such field to check, so they
- * are not listed. An extension file cannot state a rule between two attributes, so on a
- * file validated alone nothing else reports these.
+ * code is listed as not checked (a format 0.3.0 extension declares none). The four rules
+ * on a field and its facet run on the pairs the extensions list
+ * ({@link ExtensionVocabulary#facetFields}); without a pair there is nothing to check, so
+ * they are not listed. An extension file cannot state a rule between two attributes, so
+ * on a publication copy validated alone nothing else reports these. On a main file and
+ * its GeoJSON file the format's JSON Schemas do ({@link #leavingPairsToTheSchemas}).
  *
  * <p>
  * The rules read {@code +} names ({@code +kind}, {@code +assessment}, {@code +street}).
@@ -64,17 +69,15 @@ public final class VocabularyChecks {
 
 	public static final String SEVERAL = "kind-objects-several";
 
-	public static final String USE_FACET = "use-facet-missing";
+	public static final String FACET_MISSING = "facet-missing";
 
-	public static final String USE_FIELD = "use-field-missing";
+	public static final String FIELD_MISSING = "field-missing";
 
-	public static final String USE_KIND = "use-own-kind";
+	public static final String FACET_INCOMPLETE = "facet-incomplete";
+
+	public static final String PAIR_KIND = "facet-field-own-kind";
 
 	public static final String DECLARATION = "vocabulary-declaration";
-
-	private static final String USE = "use";
-
-	private static final String ROOM = "room";
 
 	private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
@@ -92,13 +95,16 @@ public final class VocabularyChecks {
 
 	private final boolean facetList;
 
-	private final boolean roomUse;
+	private final Set<FacetField> pairs = new LinkedHashSet<>();
 
 	private final boolean plain;
 
-	private VocabularyChecks(List<ExtensionVocabulary> vocabularies, boolean plain) {
+	private final boolean plainPairs;
+
+	private VocabularyChecks(List<ExtensionVocabulary> vocabularies, boolean plain, boolean plainPairs) {
 		this.vocabularies = List.copyOf(vocabularies);
 		this.plain = plain;
+		this.plainPairs = plainPairs;
 		boolean anyKinds = false;
 		boolean anyFacets = false;
 		for (ExtensionVocabulary vocabulary : vocabularies) {
@@ -112,10 +118,10 @@ public final class VocabularyChecks {
 			});
 			this.twins.putAll(vocabulary.twins());
 			this.facets.addAll(vocabulary.facets());
+			this.pairs.addAll(vocabulary.facetFields());
 		}
 		this.kinds = anyKinds;
 		this.facetList = anyFacets;
-		this.roomUse = vocabularies.stream().anyMatch(ExtensionVocabulary::declaresRoomUse);
 	}
 
 	/**
@@ -132,7 +138,7 @@ public final class VocabularyChecks {
 				vocabularies.add(vocabulary);
 			}
 		}
-		return new VocabularyChecks(vocabularies, false);
+		return new VocabularyChecks(vocabularies, false, true);
 	}
 
 	/**
@@ -141,7 +147,17 @@ public final class VocabularyChecks {
 	 * @return the rules
 	 */
 	public VocabularyChecks readingPlainNames() {
-		return new VocabularyChecks(this.vocabularies, true);
+		return new VocabularyChecks(this.vocabularies, true, this.plainPairs);
+	}
+
+	/**
+	 * The same rules without the pairs of a field and its facet on objects in plain
+	 * names: for a run that checks these files against the format's JSON Schemas too,
+	 * which state the pairs, so that a fault is reported once.
+	 * @return the rules
+	 */
+	public VocabularyChecks leavingPairsToTheSchemas() {
+		return new VocabularyChecks(this.vocabularies, this.plain, false);
 	}
 
 	/**
@@ -286,40 +302,52 @@ public final class VocabularyChecks {
 			kindRules(id, attributes, prefix, findings);
 		}
 		findings.addAll(facets(id, attributes.get(prefix + "assessment"), prefix + "assessment"));
-		if (this.roomUse) {
-			roomUseRules(id, attributes, prefix, findings);
+		if (plus || this.plainPairs) {
+			this.pairs.forEach((pair) -> pairRules(pair, id, attributes, prefix, findings));
 		}
 		return findings;
 	}
 
 	/**
-	 * The rules on a room's use, as the core's profile schemas state them. On an object
-	 * that is not a room only the kind is reported: adding the missing half would not
-	 * help there.
+	 * The rules on one pair of a field and its facet, as the core's profile schemas state
+	 * them. On an object of another kind only the kind is reported: adding the missing
+	 * half would not help there.
 	 */
-	private static void roomUseRules(String id, JsonNode attributes, String prefix, List<Finding> findings) {
-		boolean use = attributes.has(prefix + USE);
-		boolean judged = attributes.path(prefix + "assessment").has(USE);
-		if (!use && !judged) {
-			return;
-		}
-		String useName = prefix + USE;
-		String facetName = prefix + "assessment.use";
+	private static void pairRules(FacetField pair, String id, JsonNode attributes, String prefix,
+			List<Finding> findings) {
+		boolean field = attributes.has(prefix + pair.field());
+		JsonNode facet = attributes.path(prefix + "assessment").path(pair.facet());
+		boolean judged = !facet.isMissingNode();
+		String fieldName = prefix + pair.field();
+		String facetName = prefix + "assessment." + pair.facet();
 		JsonNode kind = attributes.path(prefix + "kind");
-		if (!ROOM.equals(kind.asString(""))) {
-			String carried = (use && judged) ? useName + " and " + facetName : use ? useName : facetName;
-			findings.add(Finding.error(USE_KIND, id,
+		boolean wrongField = field && pair.fieldOnKindsOnly();
+		if ((judged || wrongField) && !pair.on(kind.isString() ? kind.asString() : null)) {
+			String carried = (wrongField && judged) ? fieldName + " and " + facetName
+					: wrongField ? fieldName : facetName;
+			findings.add(Finding.error(PAIR_KIND, id,
 					"Object '" + id + "' has " + carried + ", but its " + prefix + "kind is "
-							+ (kind.isString() ? "'" + kind.asString() + "'" : "not given")
-							+ "; only a room has a use"));
+							+ (kind.isString() ? "'" + kind.asString() + "'" : "not given") + "; only "
+							+ String.join(" or ", pair.kinds()) + " has it"));
 		}
-		else if (!judged) {
-			findings.add(Finding.error(USE_FACET, id, "Object '" + id + "' has " + useName + " but no " + facetName
-					+ "; a use needs its judgement (evidence, basis, sources)"));
+		else if (field && !judged && pair.fieldNeedsFacet()) {
+			findings.add(Finding.error(FACET_MISSING, id,
+					"Object '" + id + "' has " + fieldName + " but no " + facetName + "; it needs its judgement"
+							+ (pair.facetHolds().isEmpty() ? "" : " (" + String.join(", ", pair.facetHolds()) + ")")));
 		}
-		else if (!use) {
-			findings.add(Finding.error(USE_FIELD, id,
-					"Object '" + id + "' has " + facetName + " but has no " + useName + " for it to judge"));
+		else if (judged && !field && pair.facetNeedsField()) {
+			findings.add(Finding.error(FIELD_MISSING, id,
+					"Object '" + id + "' has " + facetName + " but has no " + fieldName + " for it to judge"));
+		}
+		else if (field && facet.isObject()) {
+			List<String> missing = pair.facetHolds()
+				.stream()
+				.filter((name) -> !facet.has(name) && (prefix.isEmpty() || !pair.stated().contains(name)))
+				.toList();
+			if (!missing.isEmpty()) {
+				findings.add(Finding.error(FACET_INCOMPLETE, id, "Object '" + id + "' has " + fieldName + ", but its "
+						+ facetName + " has no " + String.join(", ", missing)));
+			}
 		}
 	}
 

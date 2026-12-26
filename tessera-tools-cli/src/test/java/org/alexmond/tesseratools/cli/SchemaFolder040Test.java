@@ -244,7 +244,7 @@ class SchemaFolder040Test {
 		JsonNode report = MAPPER.readTree(unjudged.out);
 		assertThat(report.at("/validators/0/valid").asBoolean()).as("cjval cannot see it").isTrue();
 		assertThat(report.at("/validators/1/findings")).hasSize(1);
-		assertThat(report.at("/validators/1/findings/0/code").asString()).isEqualTo("use-facet-missing");
+		assertThat(report.at("/validators/1/findings/0/code").asString()).isEqualTo("facet-missing");
 		assertThat(report.at("/validators/1/findings/0/path").asString()).isEqualTo("demo-house-r01");
 	}
 
