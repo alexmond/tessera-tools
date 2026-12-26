@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -77,6 +78,45 @@ class TesseraCommandTest {
 		Result result = run(this.city.toString(), "-r");
 		assertThat(result.code).isEqualTo(2);
 		assertThat(result.err).contains("0.6.0").contains("0.3.0, 0.4.0, 0.5.0").contains("--schema-dir");
+	}
+
+	@Test
+	void theQualityProfileRunsOnlyWhenAsked() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
+		ObjectNode objects = (ObjectNode) doc.get("CityObjects");
+		objects.putObject("dug").put("type", "Building").putObject("attributes").put("excavated", "excavated");
+		Files.writeString(this.city, doc.toString());
+		assertThat(run(this.city.toString(), "-r").out).doesNotContain("\"code\" : \"excavated-coverage\"");
+		Result asked = run(this.city.toString(), "--profile", "tessera-quality", "-r");
+		assertThat(asked.code).isEqualTo(1);
+		assertThat(asked.out).contains("\"code\" : \"excavated-coverage\"");
+		for (String[] wrong : List.of(new String[] { "--profile" }, new String[] { "--profile", "closure" })) {
+			Result result = run(
+					Stream.concat(Stream.of(this.city.toString()), Stream.of(wrong)).toArray(String[]::new));
+			assertThat(result.code).isEqualTo(2);
+			assertThat(result.err).contains("known: tessera-quality");
+		}
+	}
+
+	@Test
+	void theQualityProfileWarnsOfASurerPartFrom040() throws IOException {
+		ObjectNode doc = (ObjectNode) MAPPER.readTree(Files.readString(this.city).replace("0.3.0", "0.5.0"));
+		ObjectNode objects = (ObjectNode) doc.get("CityObjects");
+		part(objects, "host", 0.5).put("type", "Building").putArray("children").add("room");
+		part(objects, "room", 0.9).put("type", "BuildingRoom").putArray("parents").add("host");
+		Files.writeString(this.city, doc.toString());
+		assertThat(run(this.city.toString(), "-r").out).doesNotContain("\"code\" : \"part-certainty\"");
+		JsonNode report = MAPPER.readTree(run(this.city.toString(), "--profile", "tessera-quality", "-r").out);
+		assertThat(report.at("/validators/0/findings")
+			.valueStream()
+			.filter((found) -> "part-certainty".equals(found.get("code").asString()))).singleElement()
+			.satisfies((found) -> assertThat(found.get("warning").asBoolean()).isTrue());
+	}
+
+	private static ObjectNode part(ObjectNode objects, String id, double p) {
+		ObjectNode part = objects.putObject(id);
+		part.putObject("attributes").putObject("assessment").putObject("object").put("p", p);
+		return part;
 	}
 
 	@Test

@@ -31,15 +31,19 @@ import tools.jackson.databind.json.JsonMapper;
  *     "building": {},
  *     "corridor": {"twinOf": {"field": "corridor_of", "kinds": ["street"]}}
  *   },
- *   "facets": ["object", "position", "shape"]
+ *   "facets": ["object", "position", "shape", "material"],
+ *   "facetFields": [{"facet": "material", "field": "material", "facetNeedsField": false,
+ *     "fieldNeedsFacet": true, "facetHolds": ["evidence", "basis"], "kinds": ["*"],
+ *     "fieldOnKindsOnly": false}]
  * }
  * </pre>
  *
  * A kind with no {@code kindObject} has none. A kind with {@code twinOf} is a plan twin:
  * it names its source in {@code field}, copies one of {@code kinds}, and may carry the
- * kind object of that source kind. {@code kinds} and {@code facets} are each optional; an
- * extension declares only what it brings. The same member may sit at the top of a GeoJSON
- * JSON Schema, where it is an unknown keyword that validators ignore.
+ * kind object of that source kind. {@code facetFields} (format 0.5.0) lists the pairs of
+ * an attribute and the facet that judges it ({@link FacetField}). Each member is
+ * optional; an extension declares only what it brings. The same member may sit at the top
+ * of a GeoJSON JSON Schema, where it is an unknown keyword that validators ignore.
  */
 public final class ExtensionVocabulary {
 
@@ -62,12 +66,12 @@ public final class ExtensionVocabulary {
 
 	private final boolean declaresFacets;
 
-	private final boolean declaresRoomUse;
+	private final List<FacetField> facetFields;
 
 	private final List<String> problems;
 
 	private ExtensionVocabulary(String extension, Map<String, String> kinds, Map<String, Twin> twins,
-			boolean declaresKinds, Set<String> facets, boolean declaresFacets, boolean declaresRoomUse,
+			boolean declaresKinds, Set<String> facets, boolean declaresFacets, List<FacetField> facetFields,
 			List<String> problems) {
 		this.extension = extension;
 		this.kinds = Collections.unmodifiableMap(kinds);
@@ -75,7 +79,7 @@ public final class ExtensionVocabulary {
 		this.declaresKinds = declaresKinds;
 		this.facets = Collections.unmodifiableSet(facets);
 		this.declaresFacets = declaresFacets;
-		this.declaresRoomUse = declaresRoomUse;
+		this.facetFields = List.copyOf(facetFields);
 		this.problems = List.copyOf(problems);
 	}
 
@@ -115,7 +119,7 @@ public final class ExtensionVocabulary {
 		Set<String> facets = new LinkedHashSet<>();
 		if (!member.isObject()) {
 			problems.add(MEMBER + " is not an object");
-			return new ExtensionVocabulary(name, kinds, twins, false, facets, false, false, problems);
+			return new ExtensionVocabulary(name, kinds, twins, false, facets, false, List.of(), problems);
 		}
 		JsonNode kindNode = member.get("kinds");
 		if (kindNode != null) {
@@ -125,8 +129,15 @@ public final class ExtensionVocabulary {
 		if (facetNode != null) {
 			readFacets(facetNode, facets, problems);
 		}
-		boolean roomUse = facets.contains("use") && declaresAttribute(document, "+use");
-		return new ExtensionVocabulary(name, kinds, twins, kindNode != null, facets, facetNode != null, roomUse,
+		List<FacetField> facetFields = new ArrayList<>();
+		JsonNode pairNode = member.get("facetFields");
+		if (pairNode != null) {
+			readFacetFields(pairNode, document, facetFields, problems);
+		}
+		else if (facets.contains("use") && declaresAttribute(document, "+use")) {
+			facetFields.add(FacetField.ROOM_USE);
+		}
+		return new ExtensionVocabulary(name, kinds, twins, kindNode != null, facets, facetNode != null, facetFields,
 				problems);
 	}
 
@@ -137,6 +148,24 @@ public final class ExtensionVocabulary {
 			}
 		}
 		return false;
+	}
+
+	private static void readFacetFields(JsonNode node, JsonNode document, List<FacetField> facetFields,
+			List<String> problems) {
+		if (!node.isArray()) {
+			problems.add(MEMBER + ".facetFields is not an array");
+			return;
+		}
+		for (JsonNode row : node) {
+			FacetField pair = FacetField.read(row, document);
+			if (pair != null) {
+				facetFields.add(pair);
+			}
+			else {
+				problems.add(MEMBER + ".facetFields holds a row that is not {\"facet\", \"field\", \"facetNeedsField\","
+						+ " \"fieldNeedsFacet\", \"facetHolds\", \"kinds\", \"fieldOnKindsOnly\"}: " + row);
+			}
+		}
 	}
 
 	private static void readKinds(JsonNode node, Map<String, String> kinds, Map<String, Twin> twins,
@@ -254,12 +283,13 @@ public final class ExtensionVocabulary {
 	}
 
 	/**
-	 * Whether the extension brings what a room was used for: the attribute {@code +use}
-	 * in its {@code extraAttributes} and the facet {@code use}.
-	 * @return true when it declares both
+	 * The pairs of an attribute and the facet that judges it. An extension with no
+	 * {@code facetFields} (format 0.4.0) that has the attribute {@code +use} and the
+	 * facet {@code use} gives that one pair: a room and what it was used for.
+	 * @return the pairs, in order; empty when it brings none
 	 */
-	public boolean declaresRoomUse() {
-		return this.declaresRoomUse;
+	public List<FacetField> facetFields() {
+		return this.facetFields;
 	}
 
 	/**

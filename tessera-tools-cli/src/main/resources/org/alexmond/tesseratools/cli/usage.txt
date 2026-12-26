@@ -25,6 +25,9 @@ stops the format check (exit 2): give that format's files with --schema-dir.
                      extensions (their "tesseraVocabulary"), a kind object sits
                      only on its own kind, and at most one per object (K4);
                      a plan twin kind (twinOf) may carry one, of a kind it copies.
+                     A field and the +assessment facet that judges it stand
+                     together, as the extensions' "facetFields" say (plain
+                     names: only when the tessera check does not run).
                      Reads + names or plain ones (a main file); with --geojson it
                      also checks the GeoJSON file, as "vocabulary FILE".
                      Runs when an applied extension declares words, or when

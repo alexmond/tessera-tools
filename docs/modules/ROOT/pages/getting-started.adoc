@@ -78,8 +78,10 @@ With `--schema-dir DIR`, the format check reads a city's own built schemas, exte
 When the folder's `format.json` stamps format 0.4.0 or later, the folder holds one `NAME.ext.json` per extension: the format check, raw cjval and the vocabulary rules read each extension the checked file declares in `extensions` from it, by name, and no other file; a declared extension with no file there stops the command (exit 2) and names the file.
 The plan twins then come from the declared extensions' `tesseraVocabulary` (`twinOf`), else from `format.json`.
 
-The `vocabulary` check covers what the format 0.4.0 extension files cannot state themselves: undeclared kinds and facets, kind objects on the wrong kind, and a room's use.
-A `+use` needs its `+assessment.use` and the other way round, and only a `room` may have either (`use-facet-missing`, `use-field-missing`, `use-own-kind`).
+The `vocabulary` check covers what the format 0.4.0 extension files cannot state themselves: undeclared kinds and facets, kind objects on the wrong kind, and a field with the facet of `+assessment` that judges it.
+The pairs come from the `tesseraVocabulary.facetFields` of the applied extensions (format 0.5.0): `use`, `diameter_m`, `material` and `spolia`. A format 0.4.0 extension lists none, and only a room's `use` is checked.
+The codes are `facet-missing`, `field-missing`, `facet-incomplete` (for example no `basis`) and `facet-field-own-kind` (for example a `+use` on a passage).
+On a main file and its GeoJSON file the format check reports a wrong pair from its JSON Schemas, so the `vocabulary` check leaves the pairs to it when both run.
 These rules run only in the `vocabulary` check. It is on by default, but `--only tessera,cjval` leaves it out: to check a publication copy on its own, use `--only cjval,vocabulary` with an `-e FILE` for each extension it declares.
 
 `--batch` checks many models in one JVM. Each line of the manifest on stdin is one model, and only `city` is required:

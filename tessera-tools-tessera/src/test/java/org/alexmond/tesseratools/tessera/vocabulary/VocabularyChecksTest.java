@@ -7,13 +7,17 @@ import java.util.List;
 import java.util.Map;
 
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.alexmond.tesseratools.cjval.CjChecks;
 import org.alexmond.tesseratools.common.CheckResult;
 import org.alexmond.tesseratools.common.Finding;
+import org.alexmond.tesseratools.tessera.TesseraValidator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -157,20 +161,20 @@ class VocabularyChecksTest {
 		assertThat(run(room("room", false, false), rooms()).getFindings()).as("a room that says no use").isEmpty();
 		List<Finding> findings = run(room("room", true, false), rooms()).getFindings();
 		assertThat(findings).extracting(Finding::getCode, Finding::getPath)
-			.containsExactly(tuple(VocabularyChecks.USE_FACET, "r1"));
+			.containsExactly(tuple(VocabularyChecks.FACET_MISSING, "r1"));
 		assertThat(findings.get(0).getMessage()).contains("Object 'r1'").contains("+use").contains("+assessment.use");
 		ObjectNode bare = room("room", true, false);
 		((ObjectNode) bare.at("/CityObjects/r1/attributes")).remove("+assessment");
 		assertThat(run(bare, rooms()).getFindings()).as("no +assessment at all")
 			.extracting(Finding::getCode)
-			.containsExactly(VocabularyChecks.USE_FACET);
+			.containsExactly(VocabularyChecks.FACET_MISSING);
 	}
 
 	@Test
 	void aJudgementOfUseNeedsTheUse() throws IOException {
 		List<Finding> findings = run(room("room", false, true), rooms()).getFindings();
 		assertThat(findings).extracting(Finding::getCode, Finding::getPath)
-			.containsExactly(tuple(VocabularyChecks.USE_FIELD, "r1"));
+			.containsExactly(tuple(VocabularyChecks.FIELD_MISSING, "r1"));
 		assertThat(findings.get(0).getMessage()).contains("Object 'r1'").contains("has no +use");
 	}
 
@@ -180,13 +184,13 @@ class VocabularyChecksTest {
 		for (boolean[] parts : new boolean[][] { { true, true }, { true, false }, { false, true } }) {
 			List<Finding> findings = run(room("passage", parts[0], parts[1]), rooms()).getFindings();
 			assertThat(findings).extracting(Finding::getCode, Finding::getPath)
-				.containsExactly(tuple(VocabularyChecks.USE_KIND, "r1"));
+				.containsExactly(tuple(VocabularyChecks.PAIR_KIND, "r1"));
 			assertThat(findings.get(0).getMessage()).contains("Object 'r1'").contains("'passage'");
 		}
 		ObjectNode noKind = room("room", true, true);
 		((ObjectNode) noKind.at("/CityObjects/r1/attributes")).remove("+kind");
 		assertThat(run(noKind, rooms()).getFindings()).extracting(Finding::getCode)
-			.containsExactly(VocabularyChecks.USE_KIND);
+			.containsExactly(VocabularyChecks.PAIR_KIND);
 	}
 
 	@Test
@@ -197,7 +201,7 @@ class VocabularyChecksTest {
 		VocabularyChecks rules = VocabularyChecks.of(List.of(rooms()));
 		assertThat(rules.readingPlainNames().cityJson().check(city.toString()).getFindings())
 			.extracting(Finding::getCode)
-			.containsExactly(VocabularyChecks.USE_FACET);
+			.containsExactly(VocabularyChecks.FACET_MISSING);
 		assertThat(rules.cityJson().check(city.toString()).getFindings()).as("a foreign file's own use").isEmpty();
 	}
 
@@ -208,6 +212,115 @@ class VocabularyChecksTest {
 		CheckResult result = run(room("room", true, false), extension.toString());
 		assertThat(result.getFindings()).isEmpty();
 		assertThat(result.notChecked()).isEmpty();
+	}
+
+	/**
+	 * Each pair the published 0.5.0 extension lists, on a kind that takes it: valid with
+	 * both halves, and one finding for each fault.
+	 */
+	@ParameterizedTest
+	@CsvSource({ "room, use, use", "pillar, diameter, diameter_m", "walls, material, material",
+			"walls, spolia, spolia" })
+	void eachPairOf050IsRead(String kind, String facet, String field) throws IOException {
+		assertThat(pair(kind, facet, field)).as("with both halves").isEmpty();
+		assertThat(pair(kind, null, null)).as("with neither").isEmpty();
+		boolean fieldNeedsFacet = !"diameter".equals(facet);
+		boolean facetNeedsField = "diameter".equals(facet) || "use".equals(facet);
+		assertThat(pair(kind, null, field)).as("the field alone")
+			.isEqualTo(fieldNeedsFacet ? List.of(VocabularyChecks.FACET_MISSING) : List.of());
+		assertThat(pair(kind, facet, null)).as("the facet alone")
+			.isEqualTo(facetNeedsField ? List.of(VocabularyChecks.FIELD_MISSING) : List.of());
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "material, evidence, 1", "material, basis, 1", "material, sources, 0", "spolia, basis, 1",
+			"spolia, evidence, 0", "use, basis, 0" })
+	void aFacetHoldsWhatItsPairSays(String name, String without, int found) throws IOException {
+		ObjectNode city = pairCity("use".equals(name) ? "room" : "walls", name, name);
+		((ObjectNode) city.at("/CityObjects/o1/attributes/+assessment/" + name)).remove(without);
+		List<Finding> findings = run(city, bundled050()).getFindings();
+		assertThat(findings).as("cjval reports a use without its basis: the extension file requires it").hasSize(found);
+		if (found > 0) {
+			assertThat(findings.get(0).getCode()).isEqualTo(VocabularyChecks.FACET_INCOMPLETE);
+			assertThat(findings.get(0).getPath()).isEqualTo("o1");
+			assertThat(findings.get(0).getMessage()).contains("has no " + without);
+		}
+	}
+
+	@Test
+	void aPairStaysOnItsKinds() throws IOException {
+		assertThat(pair("walls", "use", "use")).containsExactly(VocabularyChecks.PAIR_KIND);
+		assertThat(pair("walls", null, "use")).containsExactly(VocabularyChecks.PAIR_KIND);
+		assertThat(pair("walls", "diameter", "diameter_m")).as("the facet is a pillar's")
+			.containsExactly(VocabularyChecks.PAIR_KIND);
+		assertThat(pair("walls", null, "diameter_m")).as("other kinds have a diameter_m too").isEmpty();
+	}
+
+	@Test
+	void thePairsComeFromTheExtensionOnly() throws IOException {
+		ObjectNode extension = (ObjectNode) MAPPER.readTree(bundled050());
+		ArrayNode rows = (ArrayNode) extension.at("/tesseraVocabulary/facetFields");
+		rows.removeAll();
+		assertThat(run(pairCity("walls", null, "material"), extension.toString()).getFindings()).isEmpty();
+		assertThat(run(pairCity("room", null, "use"), extension.toString()).getFindings())
+			.as("an empty list is a list: no pair of our own")
+			.isEmpty();
+		rows.addObject()
+			.put("facet", "height")
+			.put("field", "tall_m")
+			.put("facetNeedsField", false)
+			.put("fieldNeedsFacet", true)
+			.put("fieldOnKindsOnly", false);
+		assertThat(run(pairCity("walls", null, null), extension.toString()).getFindings()).singleElement()
+			.satisfies((found) -> assertThat(found.getCode()).isEqualTo(VocabularyChecks.DECLARATION));
+		((ObjectNode) rows.get(0)).putArray("facetHolds");
+		((ObjectNode) rows.get(0)).putArray("kinds").add("*");
+		assertThat(run(pairCity("walls", null, "tall_m"), extension.toString()).getFindings()).singleElement()
+			.satisfies((found) -> assertThat(found.getCode()).isEqualTo(VocabularyChecks.FACET_MISSING));
+		((ObjectNode) extension.get("tesseraVocabulary")).put("facetFields", "none");
+		assertThat(run(pairCity("walls", null, null), extension.toString()).getFindings()).singleElement()
+			.satisfies((found) -> assertThat(found.getMessage()).contains("facetFields is not an array"));
+	}
+
+	@Test
+	void theSchemasReportThePairsOfAPlainFile() {
+		String city = pairCity("walls", null, "material").toString().replace("\"+", "\"");
+		VocabularyChecks rules = VocabularyChecks.of(List.of(bundled050())).readingPlainNames();
+		assertThat(rules.cityJson().check(city).getFindings()).hasSize(1);
+		assertThat(rules.leavingPairsToTheSchemas().cityJson().check(city).getFindings()).isEmpty();
+		assertThat(rules.leavingPairsToTheSchemas()
+			.cityJson()
+			.check(pairCity("walls", null, "material").toString())
+			.getFindings()).as("no schema reads + names").hasSize(1);
+	}
+
+	private static String bundled050() {
+		return TesseraValidator.bundled("0.5.0").extensionsNamed(MAPPER.readTree("""
+				{"extensions":{"tessera":{"url":
+				"https://alexmond.github.io/tessera-formats/model/extensions/tessera/0.5.0/tessera.ext.json"}}}
+				""")).get("tessera");
+	}
+
+	private static List<String> pair(String kind, String facet, String field) throws IOException {
+		return run(pairCity(kind, facet, field), bundled050()).getFindings().stream().map(Finding::getCode).toList();
+	}
+
+	private static ObjectNode pairCity(String kind, String facet, String field) {
+		ObjectNode city = MAPPER.createObjectNode();
+		ObjectNode attributes = city.putObject("CityObjects").putObject("o1").putObject("attributes");
+		attributes.put("+kind", kind);
+		if (field != null) {
+			attributes.put("+" + field, "x");
+		}
+		ObjectNode assessment = attributes.putObject("+assessment");
+		if (facet != null) {
+			assessment.putObject(facet)
+				.put("evidence", "plausible")
+				.put("basis", "S1 p. 2")
+				.putArray("sources")
+				.add("S1");
+		}
+		return city;
 	}
 
 	/**
