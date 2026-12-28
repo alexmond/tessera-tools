@@ -11,6 +11,7 @@
 * *Change:* from format 0.6.0 `solid-roles` counts the solids of a CompositeSolid as those of a MultiSolid, and each key of `material_parts` stands in `solid_roles`. Files of older formats give the same results as before.
 * *New:* a row of `tesseraVocabulary.facetFields` may hold `fieldValues`: `fieldNeedsFacet` and `facetHolds` then count only when the field has one of these values, for example `roof` with `none` or `dome`.
 * *New:* `--profile tessera-quality` gives one warning, `roof-not-known`, for a CityJSON file of format 0.6.0 with objects whose `roof` is `roofed_form_unknown` or `unknown_if_roofed`, with their number.
+* *Change:* the test for a surface that intersects itself compares only triangles whose boxes touch. A large ground that took more than a minute takes seconds. *Fix:* two triangles that are apart, in planes that are nearly one, were sometimes reported as an intersection (306); they no longer are.
 
 == 0.4.0
 
