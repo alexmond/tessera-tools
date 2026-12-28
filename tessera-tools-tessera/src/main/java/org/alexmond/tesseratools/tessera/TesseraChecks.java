@@ -3,6 +3,7 @@ package org.alexmond.tesseratools.tessera;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 import org.alexmond.tesseratools.cjval.json.Jsons;
@@ -33,6 +34,11 @@ public final class TesseraChecks {
 	 * Listed as not checked on a format 0.3.0 file: the optional profile rules.
 	 */
 	static final String PROFILE = profile(ModelRules.PROFILE);
+
+	/**
+	 * The rules whose findings leave the file valid.
+	 */
+	private static final Set<String> WARNINGS = Set.of(ModelRules.PART_CERTAINTY, ModelRules.ROOF_NOT_KNOWN);
 
 	private static final Map<String, String> NAMES = Map.of("schema-cityjson",
 			"the CityJSON file against the format's JSON Schema", "schema-geojson",
@@ -135,9 +141,9 @@ public final class TesseraChecks {
 					: Finding.error("tree", "", message));
 		}
 		report.rules()
-			.forEach((found) -> out.add(ModelRules.PART_CERTAINTY.equals(found.rule())
-					? Finding.warning(found.rule(), found.id(), found.message())
-					: Finding.error(found.rule(), found.id(), found.message())));
+			.forEach((found) -> out
+				.add(WARNINGS.contains(found.rule()) ? Finding.warning(found.rule(), found.id(), found.message())
+						: Finding.error(found.rule(), found.id(), found.message())));
 		return out;
 	}
 

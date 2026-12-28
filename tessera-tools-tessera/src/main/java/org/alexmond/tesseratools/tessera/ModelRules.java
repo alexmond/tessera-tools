@@ -36,6 +36,19 @@ public final class ModelRules {
 	public static final String PART_CERTAINTY = "part-certainty";
 
 	/**
+	 * A profile rule from format 0.6.0 on, run only when asked to: one warning for a
+	 * CityJSON file, with the number of objects whose roof is not known.
+	 */
+	public static final String ROOF_NOT_KNOWN = "roof-not-known";
+
+	/**
+	 * The rules {@link #check} runs too from format 0.6.0 on: {@code form-names} on every
+	 * file, the others on a main CityJSON file.
+	 */
+	public static final List<String> IDS_060 = List.of(FormRules.IDS, FormRules.RING, FormRules.DATES, FormRules.NAMES,
+			FormRules.DRAWN_IDS, FormRules.BESIDE, FormRules.EXCLUDE, FormRules.GROUND);
+
+	/**
 	 * The ids of the rules {@link #check} runs, in the order of the published rules.
 	 */
 	public static final List<String> IDS = List.of("rests-on-support", "within-support", "ground-setting-basis",
@@ -59,8 +72,6 @@ public final class ModelRules {
 
 	private static final Set<String> GROUND_EVIDENCE = Set.of("measured", "documented", "plausible", "hypothesis");
 
-	private static final Set<String> MATERIAL_EVIDENCE = Set.of("documented", "plausible");
-
 	private static final Set<String> WINDOWS = Set.of("dating", "material_dating", "valid_from", "valid_to");
 
 	private static final Pattern S_ID = Pattern.compile("^S\\d+[a-z]?$");
@@ -80,8 +91,6 @@ public final class ModelRules {
 	private static final String EVIDENCE = "evidence";
 
 	private static final String GROUND = "ground";
-
-	private static final String MATERIAL = "material";
 
 	private static final String KIND = "kind";
 
@@ -110,6 +119,8 @@ public final class ModelRules {
 
 	private final boolean from050;
 
+	private final boolean from060;
+
 	/**
 	 * Rules with the decimals table of {@code format.json}.
 	 * @param decimals field name to the most decimals of its value; a dotted name is a
@@ -128,6 +139,7 @@ public final class ModelRules {
 		this.decimals = Map.copyOf(decimals);
 		this.from040 = atLeast(version, 4);
 		this.from050 = atLeast(version, 5);
+		this.from060 = atLeast(version, 6);
 	}
 
 	/**
@@ -142,6 +154,9 @@ public final class ModelRules {
 		List<String> out = new ArrayList<>(PROFILE);
 		if (this.from040) {
 			out.add(PART_CERTAINTY);
+		}
+		if (this.from060) {
+			out.add(ROOF_NOT_KNOWN);
 		}
 		return out;
 	}
@@ -210,6 +225,14 @@ public final class ModelRules {
 					(object) -> object.path("attributes").propertyNames().stream().anyMatch((n) -> n.startsWith("+")));
 		if (!geojson && !plus) {
 			SupportRules.check(doc, out);
+			if (this.from060) {
+				FormRules.check(doc, out);
+			}
+		}
+		if (this.from060) {
+			Map<String, JsonNode> attributes = new LinkedHashMap<>();
+			objects.forEach((id, a) -> attributes.put(id, a.node));
+			FormRules.names(attributes, out);
 		}
 		pillarSection(objects, out);
 		for (Map.Entry<String, Attributes> entry : objects.entrySet()) {
@@ -223,7 +246,7 @@ public final class ModelRules {
 				terrainGroundEvidence(a, say);
 			}
 			heightDecimals(a, say);
-			materialEvidence(a, say);
+			MaterialRules.check(a, this.from060, say);
 			materialMixShares(a, say);
 			if (!geojson) {
 				solidRoles(object, a, say);
@@ -237,6 +260,9 @@ public final class ModelRules {
 			excavatedCoverage(objects, shapes, out);
 			if (this.from040) {
 				partCertainty(objects, shapes, out);
+			}
+			if (this.from060 && !geojson) {
+				roofNotKnown(objects, out);
 			}
 		}
 		return out;
@@ -322,6 +348,29 @@ public final class ModelRules {
 				out.add(new RuleFinding(EXCAVATED_COVERAGE, id, "assessment.excavated.basis is missing or empty"));
 			}
 		});
+	}
+
+	/**
+	 * How many objects say that their roof is not known, in one finding for the file.
+	 */
+	private static void roofNotKnown(Map<String, Attributes> objects, List<RuleFinding> out) {
+		int form = 0;
+		int any = 0;
+		for (Attributes a : objects.values()) {
+			String roof = a.text("roof");
+			if ("roofed_form_unknown".equals(roof)) {
+				form++;
+			}
+			else if ("unknown_if_roofed".equals(roof)) {
+				any++;
+			}
+		}
+		if (form + any > 0) {
+			out.add(new RuleFinding(ROOF_NOT_KNOWN, "",
+					"the form of the roof is not known for " + form
+							+ " object(s) (roofed_form_unknown), and whether there was a roof for " + any
+							+ " object(s) (unknown_if_roofed)"));
+		}
 	}
 
 	private static void groundSettingBasis(Attributes a, BiConsumer<String, String> say) {
@@ -435,59 +484,6 @@ public final class ModelRules {
 		}
 	}
 
-	private static void materialEvidence(Attributes a, BiConsumer<String, String> say) {
-		JsonNode material = a.get(MATERIAL);
-		if (material != null && material.isString()) {
-			named(MATERIAL, a.facet(MATERIAL), say);
-		}
-		JsonNode surfaces = a.get("material_surfaces");
-		if (surfaces != null) {
-			surfaces.properties().forEach((e) -> record("material_surfaces." + e.getKey(), e.getValue(), say));
-		}
-		JsonNode parts = a.get("material_parts");
-		if (parts != null) {
-			parts.properties().forEach((e) -> record("material_parts." + e.getKey(), e.getValue(), say));
-		}
-		JsonNode mix = a.get("material_mix");
-		if (mix != null && mix.isArray()) {
-			for (int i = 0; i < mix.size(); i++) {
-				mixItem("material_mix[" + i + "]", mix.get(i), say);
-			}
-		}
-	}
-
-	private static void record(String where, JsonNode entry, BiConsumer<String, String> say) {
-		if (entry != null && entry.path(MATERIAL).isString()) {
-			named(where, entry.get("assessment"), say);
-		}
-	}
-
-	private static void mixItem(String where, JsonNode item, BiConsumer<String, String> say) {
-		if (item == null || !item.path(MATERIAL).isString()) {
-			return;
-		}
-		JsonNode facet = item.get("assessment");
-		JsonNode evidence = (facet != null) ? facet.get(EVIDENCE) : null;
-		if (evidence != null && !MATERIAL_EVIDENCE.contains(evidence.asString(""))) {
-			say.accept("material-evidence",
-					where + ": the material's evidence is " + evidence.asString("") + ", not documented or plausible");
-		}
-		if (facet == null || empty(facet.get(BASIS))) {
-			say.accept("material-evidence", where + ": the material's basis is missing or empty");
-		}
-	}
-
-	private static void named(String where, JsonNode facet, BiConsumer<String, String> say) {
-		String evidence = (facet != null) ? facet.path(EVIDENCE).asString(null) : null;
-		if (evidence == null || !MATERIAL_EVIDENCE.contains(evidence)) {
-			say.accept("material-evidence", where + ": the material's evidence is "
-					+ ((evidence != null) ? evidence : "missing") + ", not documented or plausible");
-		}
-		if (facet == null || empty(facet.get(BASIS))) {
-			say.accept("material-evidence", where + ": the material's basis is missing or empty");
-		}
-	}
-
 	private static void materialMixShares(Attributes a, BiConsumer<String, String> say) {
 		JsonNode mix = a.get("material_mix");
 		if (mix == null || !mix.isArray() || mix.isEmpty()) {
@@ -515,7 +511,7 @@ public final class ModelRules {
 		}
 	}
 
-	private static void solidRoles(JsonNode object, Attributes a, BiConsumer<String, String> say) {
+	private void solidRoles(JsonNode object, Attributes a, BiConsumer<String, String> say) {
 		JsonNode roles = a.get("solid_roles");
 		if (roles == null) {
 			if (a.get("material_parts") != null) {
@@ -526,16 +522,33 @@ public final class ModelRules {
 		if (!roles.isArray()) {
 			return;
 		}
+		if (this.from060) {
+			partsWithoutSolid(a.get("material_parts"), roles, say);
+		}
 		JsonNode geometry = object.path("geometry").path(0);
 		if (geometry.isMissingNode()) {
 			return;
 		}
 		String type = geometry.path("type").asString("");
-		int solids = "MultiSolid".equals(type) ? geometry.path("boundaries").size() : 1;
+		boolean several = "MultiSolid".equals(type) || (this.from060 && "CompositeSolid".equals(type));
+		int solids = several ? geometry.path("boundaries").size() : 1;
 		if (roles.size() != solids) {
 			say.accept("solid-roles", "solid_roles has " + roles.size() + " entries, the first geometry (" + type
 					+ ") has " + solids + ((solids == 1) ? " solid" : " solids"));
 		}
+	}
+
+	private static void partsWithoutSolid(JsonNode parts, JsonNode roles, BiConsumer<String, String> say) {
+		if (parts == null || !parts.isObject()) {
+			return;
+		}
+		Set<String> drawn = new HashSet<>();
+		roles.forEach((role) -> drawn.add(role.asString("")));
+		parts.propertyNames()
+			.stream()
+			.filter((part) -> !drawn.contains(part))
+			.forEach((part) -> say.accept("solid-roles",
+					"material_parts names " + part + ", but no entry of solid_roles does"));
 	}
 
 	private static void sourcesResolve(Attributes a, JsonNode register, String registerName,
@@ -650,7 +663,7 @@ public final class ModelRules {
 		return matcher.find() ? matcher.group() : null;
 	}
 
-	private static boolean empty(JsonNode value) {
+	static boolean empty(JsonNode value) {
 		return value == null || !value.isString() || value.asString().isBlank();
 	}
 
@@ -661,7 +674,7 @@ public final class ModelRules {
 	/**
 	 * One object's attributes, read with or without {@code +}.
 	 */
-	private static final class Attributes {
+	static final class Attributes {
 
 		private final JsonNode node;
 

@@ -457,7 +457,7 @@ class ValidateCommandTest {
 	void versionNamesTheFormats() {
 		Result version = run("--version");
 		assertThat(version.code).isZero();
-		assertThat(version.out).startsWith("tessera-tools ").contains("(format tessera 0.3.0, 0.4.0, 0.5.0)");
+		assertThat(version.out).startsWith("tessera-tools ").contains("(format tessera 0.3.0, 0.4.0, 0.5.0, 0.6.0)");
 	}
 
 	@Test

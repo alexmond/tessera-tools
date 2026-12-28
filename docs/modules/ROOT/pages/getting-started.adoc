@@ -65,11 +65,11 @@ java -jar tessera-tools-tessera-cli-*.jar model.city.json --geojson model.geojso
 java -jar tessera-tools-cli-*.jar model.city.json --geojson model.geojson --copy model.pub.city.json --report
 ----
 
-`tessera-tools-cli` runs every check on a Tessera model, formats 0.3.0, 0.4.0 and 0.5.0: `cjval`, `geometry`, `geojson FILE`, `tessera`, and one `tessera-copy FILE` per publication copy.
+`tessera-tools-cli` runs every check on a Tessera model, formats 0.3.0, 0.4.0, 0.5.0 and 0.6.0: `cjval`, `geometry`, `geojson FILE`, `tessera`, and one `tessera-copy FILE` per publication copy.
 `--no-cjval`, `--no-geometry` and `--no-format` skip a check; `--only` names the validators to run, comma-separated.
 Raw cjval checks a main file with the Extensions it names in `extensions`, when it names them at the address of the format's files (or `--schema-dir`). `-e FILE` adds an extension file (repeat for more); one with the same name replaces the format's.
 `--profile closure` runs the geometry check on solids only: at least four faces (301), closed (302), 2-manifold (303), one piece (305), wound one way (307), pointing outward (405).
-`--profile tessera-quality` adds optional rules to the format check. `excavated-coverage`: once an object has `excavated`, every object has it, with a basis. From format 0.4.0 it also adds `part-certainty`, a warning: a part's `assessment.object.p` is above that of an object it is part of. The profile's other rules are not run and are listed as not checked. `--profile closure,tessera-quality` asks for both.
+`--profile tessera-quality` adds optional rules to the format check. `excavated-coverage`: once an object has `excavated`, every object has it, with a basis. From format 0.4.0 it also adds `part-certainty`, a warning: a part's `assessment.object.p` is above that of an object it is part of. From format 0.6.0 it also adds `roof-not-known`, one warning for the file with the number of objects whose roof is not known. The profile's other rules are not run and are listed as not checked. `--profile closure,tessera-quality` asks for both.
 In a GeoJSON file, polygons of one MultiPolygon that only touch are a warning (`parts-touch`): they share an edge, or overlap by no more than one step of the 7th decimal. A wider overlap is an error.
 `--version` prints the tools version and the formats the jar holds.
 The file's own stamp picks the format from the jar. A stamp the jar does not hold, or an Extension it does not hold (from format 0.4.0), stops the format check with exit 2; `--schema-dir` gives the files. A file with no stamp is read as 0.3.0, and the missing stamp is an error.
@@ -80,6 +80,7 @@ The plan twins then come from the declared extensions' `tesseraVocabulary` (`twi
 
 The `vocabulary` check covers what the format 0.4.0 extension files cannot state themselves: undeclared kinds and facets, kind objects on the wrong kind, and a field with the facet of `+assessment` that judges it.
 The pairs come from the `tesseraVocabulary.facetFields` of the applied extensions (format 0.5.0): `use`, `diameter_m`, `material` and `spolia`. A format 0.4.0 extension lists none, and only a room's `use` is checked.
+A pair with `fieldValues` counts only when the field has one of these values.
 The codes are `facet-missing`, `field-missing`, `facet-incomplete` (for example no `basis`) and `facet-field-own-kind` (for example a `+use` on a passage).
 On a main file and its GeoJSON file the format check reports a wrong pair from its JSON Schemas, so the `vocabulary` check leaves the pairs to it when both run.
 These rules run only in the `vocabulary` check. It is on by default, but `--only tessera,cjval` leaves it out: to check a publication copy on its own, use `--only cjval,vocabulary` with an `-e FILE` for each extension it declares.

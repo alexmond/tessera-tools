@@ -321,6 +321,7 @@ public final class VocabularyChecks {
 		String fieldName = prefix + pair.field();
 		String facetName = prefix + "assessment." + pair.facet();
 		JsonNode kind = attributes.path(prefix + "kind");
+		boolean needed = field && pair.judges(attributes.path(prefix + pair.field()));
 		boolean wrongField = field && pair.fieldOnKindsOnly();
 		if ((judged || wrongField) && !pair.on(kind.isString() ? kind.asString() : null)) {
 			String carried = (wrongField && judged) ? fieldName + " and " + facetName
@@ -330,7 +331,7 @@ public final class VocabularyChecks {
 							+ (kind.isString() ? "'" + kind.asString() + "'" : "not given") + "; only "
 							+ String.join(" or ", pair.kinds()) + " has it"));
 		}
-		else if (field && !judged && pair.fieldNeedsFacet()) {
+		else if (needed && !judged && pair.fieldNeedsFacet()) {
 			findings.add(Finding.error(FACET_MISSING, id,
 					"Object '" + id + "' has " + fieldName + " but no " + facetName + "; it needs its judgement"
 							+ (pair.facetHolds().isEmpty() ? "" : " (" + String.join(", ", pair.facetHolds()) + ")")));
@@ -339,7 +340,7 @@ public final class VocabularyChecks {
 			findings.add(Finding.error(FIELD_MISSING, id,
 					"Object '" + id + "' has " + facetName + " but has no " + fieldName + " for it to judge"));
 		}
-		else if (field && facet.isObject()) {
+		else if (needed && facet.isObject()) {
 			List<String> missing = pair.facetHolds()
 				.stream()
 				.filter((name) -> !facet.has(name) && (prefix.isEmpty() || !pair.stated().contains(name)))

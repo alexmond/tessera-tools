@@ -1,5 +1,17 @@
 = Changelog
 
+== 0.5.0
+
+* *New:* the jar holds Tessera format 0.6.0, and the file's stamp picks it.
+* *New:* the rules of format 0.6.0 on forms and their order, on a main CityJSON file: `order-ids` (an id in `replaces` or `built_after` is a whole object that can stand there), `order-ring` (the two links and the order of the forms have no ring) and `order-dates` (an error only when the windows of years cannot fit at all). A publication copy may hold a part of the objects and is not tested.
+* *New:* `form-names` (format 0.6.0), on every file: the forms of one building that have a `name` have the same one.
+* *New:* the rules of format 0.6.0 on shapes (`drawn_with`), on a main CityJSON file: `drawn-with-ids` (the ids in `with` and `without` can stand there), `shape-beside-plain` (an object does not stand beside its own shapes) and `shapes-exclude` (two shapes of one object are never drawn together). Which shape is drawn in which year is not tested.
+* *New:* `one-ground` (format 0.6.0), on a main CityJSON file: at most one ground without `~`, no piece of the ground without it, and each piece has an id `terrain-<place>~<word>`. A file with no ground is fine.
+* *Change:* from format 0.6.0 `material-evidence` tests each layer of a `facing` and its `colour`. A layer with `material: null` stands alone, has no colour and says why.
+* *Change:* from format 0.6.0 `solid-roles` counts the solids of a CompositeSolid as those of a MultiSolid, and each key of `material_parts` stands in `solid_roles`. Files of older formats give the same results as before.
+* *New:* a row of `tesseraVocabulary.facetFields` may hold `fieldValues`: `fieldNeedsFacet` and `facetHolds` then count only when the field has one of these values, for example `roof` with `none` or `dome`.
+* *New:* `--profile tessera-quality` gives one warning, `roof-not-known`, for a CityJSON file of format 0.6.0 with objects whose `roof` is `roofed_form_unknown` or `unknown_if_roofed`, with their number.
+
 == 0.4.0
 
 * *New:* the jar holds the files of Tessera formats 0.4.0 and 0.5.0 beside 0.3.0, and a run without `--schema-dir` uses the format the file's stamp names, in both executables and on each `--batch` line. `--version` names the three. `TesseraValidator.forFile` and `bundled` do the same in Java; `new TesseraValidator()` is still format 0.3.0.

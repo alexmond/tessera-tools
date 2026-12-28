@@ -557,7 +557,7 @@ public final class ValidateCommand {
 	/**
 	 * The tools version and the formats this jar holds.
 	 * @return for example
-	 * {@code tessera-tools 0.4.0 (format tessera 0.3.0, 0.4.0, 0.5.0)}
+	 * {@code tessera-tools 0.5.0 (format tessera 0.3.0, 0.4.0, 0.5.0, 0.6.0)}
 	 */
 	static String version() {
 		return "tessera-tools " + toolsVersion() + " (format " + new TesseraSchema().extensionName() + " "
