@@ -22,7 +22,7 @@ public final class TesseraSchema {
 	/**
 	 * The formats whose files are in this jar, oldest first.
 	 */
-	public static final List<String> RELEASES = List.of("0.3.0", "0.4.0", "0.5.0");
+	public static final List<String> RELEASES = List.of("0.3.0", "0.4.0", "0.5.0", "0.6.0");
 
 	static final String EXTENSION = "0.3.0/tessera.ext.json";
 

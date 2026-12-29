@@ -41,7 +41,8 @@ import tools.jackson.databind.json.JsonMapper;
  * A kind with no {@code kindObject} has none. A kind with {@code twinOf} is a plan twin:
  * it names its source in {@code field}, copies one of {@code kinds}, and may carry the
  * kind object of that source kind. {@code facetFields} (format 0.5.0) lists the pairs of
- * an attribute and the facet that judges it ({@link FacetField}). Each member is
+ * an attribute and the facet that judges it ({@link FacetField}); a row may hold
+ * {@code fieldValues} (format 0.6.0), the values that need the facet. Each member is
  * optional; an extension declares only what it brings. The same member may sit at the top
  * of a GeoJSON JSON Schema, where it is an unknown keyword that validators ignore.
  */
@@ -163,7 +164,8 @@ public final class ExtensionVocabulary {
 			}
 			else {
 				problems.add(MEMBER + ".facetFields holds a row that is not {\"facet\", \"field\", \"facetNeedsField\","
-						+ " \"fieldNeedsFacet\", \"facetHolds\", \"kinds\", \"fieldOnKindsOnly\"}: " + row);
+						+ " \"fieldNeedsFacet\", \"facetHolds\", \"kinds\", \"fieldOnKindsOnly\"}, with or without \"fieldValues\": "
+						+ row);
 			}
 		}
 	}

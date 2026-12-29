@@ -282,6 +282,41 @@ class VocabularyChecksTest {
 			.satisfies((found) -> assertThat(found.getMessage()).contains("facetFields is not an array"));
 	}
 
+	/**
+	 * A row with {@code fieldValues} (format 0.6.0): only these values need the facet and
+	 * what it holds.
+	 */
+	@Test
+	void aPairMayCountForSomeValuesOnly() throws IOException {
+		ObjectNode extension = (ObjectNode) MAPPER.readTree(bundled050());
+		ObjectNode row = ((ArrayNode) extension.at("/tesseraVocabulary/facetFields")).removeAll().addObject();
+		row.put("facet", "roof").put("field", "roof");
+		row.put("facetNeedsField", false).put("fieldNeedsFacet", true).put("fieldOnKindsOnly", false);
+		row.putArray("facetHolds").add("evidence").add("basis");
+		row.putArray("kinds").add("*");
+		row.putArray("fieldValues").add("none").add("dome");
+		for (String word : List.of("none", "dome", "flat")) {
+			boolean needed = !"flat".equals(word);
+			ObjectNode alone = pairCity("walls", null, "roof");
+			((ObjectNode) alone.at("/CityObjects/o1/attributes")).put("+roof", word);
+			assertThat(run(alone, extension.toString()).getFindings()).extracting(Finding::getCode)
+				.isEqualTo(needed ? List.of(VocabularyChecks.FACET_MISSING) : List.of());
+			ObjectNode judged = pairCity("walls", "roof", "roof");
+			((ObjectNode) judged.at("/CityObjects/o1/attributes")).put("+roof", word);
+			assertThat(run(judged, extension.toString()).getFindings()).isEmpty();
+			((ObjectNode) judged.at("/CityObjects/o1/attributes/+assessment/roof")).remove("basis");
+			assertThat(run(judged, extension.toString()).getFindings()).extracting(Finding::getCode)
+				.isEqualTo(needed ? List.of(VocabularyChecks.FACET_INCOMPLETE) : List.of());
+		}
+		assertThat(run(pairCity("walls", "roof", null), extension.toString()).getFindings()).isEmpty();
+		for (String wrong : List.of("[]", "\"none\"", "[1]")) {
+			row.set("fieldValues", MAPPER.readTree(wrong));
+			assertThat(run(pairCity("walls", null, null), extension.toString()).getFindings()).as(wrong)
+				.extracting(Finding::getCode)
+				.containsExactly(VocabularyChecks.DECLARATION);
+		}
+	}
+
 	@Test
 	void theSchemasReportThePairsOfAPlainFile() {
 		String city = pairCity("walls", null, "material").toString().replace("\"+", "\"");

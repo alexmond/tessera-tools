@@ -56,7 +56,7 @@ class TesseraSchemaTest {
 
 	/**
 	 * The files of formats 0.4.0 (as published in tessera-formats, commit 701da0e) and
-	 * 0.5.0 (core commit 2b966364), byte for byte.
+	 * 0.5.0 (core commit 2b966364), and of 0.6.0 (core branch s060), byte for byte.
 	 */
 	@ParameterizedTest
 	@ValueSource(strings = { "0.4.0/format.json 540e5a993ac0c79ecdbc2c036d7d41652447badfad986f2561bb7de603291a12",
@@ -80,7 +80,18 @@ class TesseraSchemaTest {
 			"0.5.0/tessera-temples.ext.json 58cfeee4f7ce111761d5ba1f3b36a629142801c6100a6b3d82666ee419ce18d3",
 			"0.5.0/tessera-temporal.ext.json 1be40d7c2522db846f7464e068328724044cea396eb9187d731897ceca4f3207",
 			"0.5.0/tessera-theatre.ext.json 6ad79e4502da71825b75b40c052b371c50e4ebd55ecf07fb023959c8459107be",
-			"0.5.0/tessera.ext.json b5fadf91f438bd84cd1fdba7903a0b501b1f4807bf19430ac604187106ccc865" })
+			"0.5.0/tessera.ext.json b5fadf91f438bd84cd1fdba7903a0b501b1f4807bf19430ac604187106ccc865",
+			"0.6.0/format.json ccbb252e7d53adc7f30d3dfb355d65af76551ffb86cde2215213e437e8c4bc3e",
+			"0.6.0/rules.json 83cb0ad233e66d2067f71a565f156831e16e200e03a00e73b8205dd59f251c7d",
+			"0.6.0/tessera-evidence.ext.json eb622a8852963c1e3538199f2c8d91ae8af4a9266b4b3a7b01729dadc2acbd30",
+			"0.6.0/tessera-model.cityjson.schema.json b24d811590408f491c4309278633df5641c10bab8a55dfaedf9e91327f55972d",
+			"0.6.0/tessera-model.geojson.schema.json 8b8616c89b4946f8f98505933480b2d2e4486411016b71f23d791e084cac41f2",
+			"0.6.0/tessera-stadium.ext.json 44c38dff5acc0a67356209c0892b2097d89ed76a6807aec40a7fbcba79da65ef",
+			"0.6.0/tessera-stoa.ext.json 94935000018f5bd8e38d782550e267531b7f382683794beb6fca2202cbd4f982",
+			"0.6.0/tessera-temples.ext.json 504d93d5fb45e0d31c728b961007f7ff1ecdb969e0fb92d0d2e488f25e579cbd",
+			"0.6.0/tessera-temporal.ext.json 077c31997180fce694caf3a126af29977770c9bef3617cafdf6b1e50829d723c",
+			"0.6.0/tessera-theatre.ext.json 3216f00f266859981f8f6a05b862927c501a1ddfacccb23832df7d78b54e82d1",
+			"0.6.0/tessera.ext.json da7f11f5711a27a2ae94601bc18e25ef1e16a8c33e0f1702fb758004b4ea7398" })
 	void theLaterFormatsAreThePinnedFiles(String pin) throws NoSuchAlgorithmException {
 		String[] fileAndSum = pin.split(" ");
 		assertThat(sha256(TesseraSchema.read(fileAndSum[0]))).isEqualTo(fileAndSum[1]);
@@ -96,12 +107,12 @@ class TesseraSchemaTest {
 		assertThat(TesseraSchema.releaseOf(Jsons.mapper().createObjectNode())).as("no stamp").isEqualTo("0.3.0");
 		ObjectNode retired = Jsons.mapper().createObjectNode();
 		retired.putObject("+tessera_format").put("name", "tessera").put("version", "0.2.0");
-		for (ObjectNode unknown : List.of(stamped("0.6.0"), retired)) {
+		for (ObjectNode unknown : List.of(stamped("0.7.0"), retired)) {
 			assertThatThrownBy(() -> TesseraSchema.releaseOf(unknown)).isInstanceOf(IOException.class)
-				.hasMessageContaining("0.3.0, 0.4.0, 0.5.0");
+				.hasMessageContaining("0.3.0, 0.4.0, 0.5.0, 0.6.0");
 		}
-		assertThatIllegalArgumentException().isThrownBy(() -> TesseraValidator.bundled("0.6.0"))
-			.withMessageContaining("0.3.0, 0.4.0, 0.5.0");
+		assertThatIllegalArgumentException().isThrownBy(() -> TesseraValidator.bundled("0.7.0"))
+			.withMessageContaining("0.3.0, 0.4.0, 0.5.0, 0.6.0");
 	}
 
 	private static ObjectNode stamped(String version) {

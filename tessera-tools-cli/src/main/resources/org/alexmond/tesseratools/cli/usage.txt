@@ -8,7 +8,7 @@ Usage: tessera-tools CITY.city.json [-g|--geojson FILE] [-c|--copy FILE]... [-d|
        tessera-tools --version
 
 Runs every check on a Tessera model and prints one report. The jar holds formats
-0.3.0, 0.4.0 and 0.5.0; the file's stamp picks one. A stamp it does not hold
+0.3.0, 0.4.0, 0.5.0 and 0.6.0; the file's stamp picks one. A stamp it does not hold
 stops the format check (exit 2): give that format's files with --schema-dir.
   cjval              the CityJSON file: schema and structure (cjval 0.10.0), with
                      the Extensions it names in `extensions` (the format's files)

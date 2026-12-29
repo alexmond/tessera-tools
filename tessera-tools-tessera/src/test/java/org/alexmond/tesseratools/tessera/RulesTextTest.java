@@ -45,6 +45,8 @@ class RulesTextTest {
 		assertThat(RulesText.bundled("0.4.0").ids()).containsExactlyInAnyOrderElementsOf(known);
 		known.add(ModelRules.PART_CERTAINTY);
 		assertThat(RulesText.bundled("0.5.0").ids()).containsExactlyInAnyOrderElementsOf(known);
+		known.addAll(ModelRules.IDS_060);
+		assertThat(RulesText.bundled("0.6.0").ids()).containsExactlyInAnyOrderElementsOf(known);
 		assertThat(RulesText.bundled("0.5.0").fixLine(ModelRules.PART_CERTAINTY)).startsWith("fix: Lower");
 	}
 

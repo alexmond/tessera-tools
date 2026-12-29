@@ -73,11 +73,11 @@ class TesseraCommandTest {
 	@Test
 	void aStampThisJarDoesNotHoldStopsAndNamesTheFormats() throws IOException {
 		ObjectNode doc = (ObjectNode) MAPPER.readTree(this.city.toFile());
-		((ObjectNode) doc.path("metadata").path("tessera_format")).put("version", "0.6.0");
+		((ObjectNode) doc.path("metadata").path("tessera_format")).put("version", "0.7.0");
 		Files.writeString(this.city, doc.toString());
 		Result result = run(this.city.toString(), "-r");
 		assertThat(result.code).isEqualTo(2);
-		assertThat(result.err).contains("0.6.0").contains("0.3.0, 0.4.0, 0.5.0").contains("--schema-dir");
+		assertThat(result.err).contains("0.7.0").contains("0.3.0, 0.4.0, 0.5.0, 0.6.0").contains("--schema-dir");
 	}
 
 	@Test

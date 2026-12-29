@@ -2,6 +2,7 @@ package org.alexmond.tesseratools.geometry;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 import org.locationtech.jts.geom.Coordinate;
@@ -35,16 +36,46 @@ final class Triangles {
 		return all.toArray(int[][]::new);
 	}
 
+	/**
+	 * Whether any two triangles meet in more than a shared edge or vertex. Only pairs
+	 * whose boxes touch are tested, in the order of their lowest x: triangles that are
+	 * apart cannot meet, and a large surface has few that are not. The two of a pair keep
+	 * the order of the list, on which a borderline result can depend.
+	 */
 	static boolean anyProperIntersection(int[][] tris, double[][] xyz, double eps) {
+		double[][] boxes = new double[tris.length][];
 		for (int i = 0; i < tris.length; i++) {
-			for (int j = i + 1; j < tris.length; j++) {
-				if (proper(xyz[tris[i][0]], xyz[tris[i][1]], xyz[tris[i][2]], xyz[tris[j][0]], xyz[tris[j][1]],
-						xyz[tris[j][2]], eps)) {
+			boxes[i] = box(xyz[tris[i][0]], xyz[tris[i][1]], xyz[tris[i][2]], i);
+		}
+		Arrays.sort(boxes, Comparator.comparingDouble((box) -> box[0]));
+		double margin = 4 * eps;
+		for (int i = 0; i < boxes.length; i++) {
+			double[] one = boxes[i];
+			for (int j = i + 1; j < boxes.length && boxes[j][0] <= one[3] + margin; j++) {
+				if (!touch(one, boxes[j], margin)) {
+					continue;
+				}
+				int[] s = tris[(int) Math.min(one[6], boxes[j][6])];
+				int[] t = tris[(int) Math.max(one[6], boxes[j][6])];
+				if (proper(xyz[s[0]], xyz[s[1]], xyz[s[2]], xyz[t[0]], xyz[t[1]], xyz[t[2]], eps)) {
 					return true;
 				}
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * The lowest x, y and z of a triangle, the highest ones, and its place in the list.
+	 */
+	private static double[] box(double[] a, double[] b, double[] c, int index) {
+		return new double[] { min(a[0], b[0], c[0]), min(a[1], b[1], c[1]), min(a[2], b[2], c[2]),
+				max(a[0], b[0], c[0]), max(a[1], b[1], c[1]), max(a[2], b[2], c[2]), index };
+	}
+
+	private static boolean touch(double[] one, double[] two, double margin) {
+		return one[1] <= two[4] + margin && two[1] <= one[4] + margin && one[2] <= two[5] + margin
+				&& two[2] <= one[5] + margin;
 	}
 
 	static boolean shellsIntersect(int[][] outer, int[][] inner, double[][] xyz, double eps) {

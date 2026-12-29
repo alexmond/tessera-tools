@@ -258,11 +258,11 @@ class SchemaFolder040Test {
 	}
 
 	/**
-	 * Without a schema folder the file's stamp picks the format from the jar. The 0.5.0
-	 * pair is the 0.4.0 one with the later version in its stamp and addresses.
+	 * Without a schema folder the file's stamp picks the format from the jar. The later
+	 * pairs are the 0.4.0 one with the later version in its stamp and addresses.
 	 */
 	@ParameterizedTest
-	@ValueSource(strings = { "0.4.0", "0.5.0" })
+	@ValueSource(strings = { "0.4.0", "0.5.0", "0.6.0" })
 	void theStampPicksTheFormatFromTheJar(String version) throws IOException {
 		Path folder = published();
 		Path city = restamped(folder.resolve("demo.city.json"), version);
@@ -284,7 +284,7 @@ class SchemaFolder040Test {
 	void oneBatchReadsEachLineInItsOwnFormat() throws IOException {
 		Path folder = published();
 		List<String> lines = new ArrayList<>();
-		for (String version : List.of("0.5.0", "0.6.0", "0.4.0")) {
+		for (String version : List.of("0.6.0", "0.7.0", "0.4.0")) {
 			Path city = Files.writeString(folder.resolve(version + ".city.json"),
 					Files.readString(folder.resolve("demo.city.json")).replace("0.4.0", version));
 			lines.add(MAPPER.createObjectNode().put("city", city.toString()).toString());
@@ -293,18 +293,18 @@ class SchemaFolder040Test {
 		assertThat(batch.code).isEqualTo(2);
 		String[] reports = batch.out.strip().split("\n");
 		assertThat(MAPPER.readTree(reports[0]).get("valid").asBoolean()).as(reports[0]).isTrue();
-		assertThat(MAPPER.readTree(reports[1]).at("/validators/0/findings/0/message").asString()).contains("0.6.0")
-			.contains("0.3.0, 0.4.0, 0.5.0");
+		assertThat(MAPPER.readTree(reports[1]).at("/validators/0/findings/0/message").asString()).contains("0.7.0")
+			.contains("0.3.0, 0.4.0, 0.5.0, 0.6.0");
 		assertThat(MAPPER.readTree(reports[2]).get("valid").asBoolean()).as(reports[2]).isTrue();
 	}
 
 	@Test
 	void anUnknownStampStopsOnlyTheFormatCheck() throws IOException {
 		Path folder = folder("base");
-		Path city = restamped(folder.resolve("demo.city.json"), "0.6.0");
+		Path city = restamped(folder.resolve("demo.city.json"), "0.7.0");
 		Result stopped = run(city.toString());
 		assertThat(stopped.code).isEqualTo(2);
-		assertThat(stopped.err).contains("this jar holds the tessera formats 0.3.0, 0.4.0, 0.5.0");
+		assertThat(stopped.err).contains("this jar holds the tessera formats 0.3.0, 0.4.0, 0.5.0, 0.6.0");
 		assertThat(run(city.toString(), "--format", "llm").code).isEqualTo(2);
 		Result geometry = run(city.toString(), "--only", "geometry");
 		assertThat(geometry.code).as(geometry.out + geometry.err).isZero();

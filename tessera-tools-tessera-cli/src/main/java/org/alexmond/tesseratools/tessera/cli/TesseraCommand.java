@@ -146,8 +146,8 @@ public final class TesseraCommand {
 				               [-r|--report] [-s|--summary] [--format text|llm] [--max-ids N] [--max-lines N]
 				               [--rules FILE] [--waivers FILE] [--profile tessera-quality]
 
-				Checks a Tessera model file against the format its stamp names (0.3.0, 0.4.0
-				or 0.5.0; another needs --schema-dir): the JSON Schema, the format
+				Checks a Tessera model file against the format its stamp names (0.3.0, 0.4.0,
+				0.5.0 or 0.6.0; another needs --schema-dir): the JSON Schema, the format
 				stamp, and cjval on the + copy with the tessera extensions. With --geojson, the
 				GeoJSON file and its plan twins too. Each --copy is a publication copy: it must
 				say what the main file says and pass cjval with the extensions it names.
