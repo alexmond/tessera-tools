@@ -56,7 +56,7 @@ class TesseraSchemaTest {
 
 	/**
 	 * The files of formats 0.4.0 (as published in tessera-formats, commit 701da0e) and
-	 * 0.5.0 (core commit 2b966364), and the core's draft of 0.6.0, byte for byte.
+	 * 0.5.0 (core commit 2b966364), and of 0.6.0 (core branch s060), byte for byte.
 	 */
 	@ParameterizedTest
 	@ValueSource(strings = { "0.4.0/format.json 540e5a993ac0c79ecdbc2c036d7d41652447badfad986f2561bb7de603291a12",

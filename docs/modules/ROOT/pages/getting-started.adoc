@@ -79,7 +79,7 @@ When the folder's `format.json` stamps format 0.4.0 or later, the folder holds o
 The plan twins then come from the declared extensions' `tesseraVocabulary` (`twinOf`), else from `format.json`.
 
 The `vocabulary` check covers what the format 0.4.0 extension files cannot state themselves: undeclared kinds and facets, kind objects on the wrong kind, and a field with the facet of `+assessment` that judges it.
-The pairs come from the `tesseraVocabulary.facetFields` of the applied extensions (format 0.5.0): `use`, `diameter_m`, `material` and `spolia`. A format 0.4.0 extension lists none, and only a room's `use` is checked.
+The pairs come from the `tesseraVocabulary.facetFields` of the applied extensions (format 0.5.0): `use`, `diameter_m`, `material` and `spolia`; format 0.6.0 adds `roof`, for some of its values. A format 0.4.0 extension lists none, and only a room's `use` is checked.
 A pair with `fieldValues` counts only when the field has one of these values.
 The codes are `facet-missing`, `field-missing`, `facet-incomplete` (for example no `basis`) and `facet-field-own-kind` (for example a `+use` on a passage).
 On a main file and its GeoJSON file the format check reports a wrong pair from its JSON Schemas, so the `vocabulary` check leaves the pairs to it when both run.
